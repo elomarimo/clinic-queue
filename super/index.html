@@ -245,6 +245,10 @@
       upd['index/' + slug] = { name: name || nameAr, nameAr: nameAr, type: type, created: now };
       upd['biz/' + slug + '/acct'] = { active: true, paidUntil: endOfDay($('n-paid').value), created: now, plan: 'standard' };
       upd['biz/' + slug + '/pub/profile'] = { name: name || nameAr, nameAr: nameAr, type: type, brand: tp.brand, accent: tp.accent, ticketMode: tp.ticketMode, prefix: tp.prefix, perTeam: tp.perTeam, lang: 'ar' };
+      if (type === 'spa' || type === 'beauty') {
+        var pr = upd['biz/' + slug + '/pub/profile'];
+        pr.booking = true; pr.hours = VQ.book.DEFAULT_HOURS; pr.bookDays = 30; pr.minNotice = 2;
+      }
       upd['biz/' + slug + '/pub/services'] = svcs;
       upd['biz/' + slug + '/pub/state'] = { day: VQ.dayKey(), counter: 0 };
       if (uid) upd['users/' + uid] = { biz: slug, role: 'manager', email: email };

@@ -574,3 +574,203 @@
     downloadCsv: downloadCsv, makeQr: makeQr, getStored: getStored, setStored: setStored
   };
 })();
+
+/* ---------- Booking: texts and availability engine ---------- */
+(function () {
+  'use strict';
+  var VQ = window.VQ;
+  Object.assign(VQ.STR.en, {
+    bookBtn: 'Book an appointment',
+    myBooking: 'My booking',
+    bkStepService: 'Choose a service',
+    bkStepTeam: 'Choose {team}',
+    bkAnyone: 'Anyone available',
+    bkStepDay: 'Choose a day',
+    bkStepTime: 'Choose a time',
+    bkStepDetails: 'Your details',
+    bkNoTimes: 'No free times on this day.',
+    bkNextAvail: 'Next available days',
+    bkNoDays: 'There are no free times in the coming days. Please call the business.',
+    bkName: 'Your name',
+    bkPhone: 'Phone number',
+    bkNote: 'Note (optional)',
+    bkNeedName: 'Enter your name and phone number.',
+    bkConfirm: 'Confirm booking',
+    bkTaken: 'Sorry, this time was just taken. Please choose another time.',
+    bkDone: 'Your booking is confirmed',
+    bkDoneSub: 'Take a screenshot of this page. Show the code when you arrive.',
+    bkCode: 'Booking code',
+    bkCallToChange: 'To change or cancel, call',
+    bkContactToChange: 'To change or cancel, contact the business.',
+    bkAddCal: 'Add to my calendar',
+    bkStatus_ok: 'Confirmed',
+    bkStatus_arr: 'Checked in',
+    bkStatus_ns: 'Missed',
+    bkStatus_x: 'Cancelled',
+    bkAnother: 'Book another appointment',
+    bkMin: 'min',
+    bkMorning: 'Morning',
+    bkAfternoon: 'Afternoon',
+    bkEvening: 'Evening',
+    bookingOff: 'Online booking is not available here.',
+    tabBookings: 'Bookings',
+    bkToday: 'Today',
+    bkNoneDay: 'No bookings on this day.',
+    colTime: 'Time',
+    colSource: 'Source',
+    actArrived: 'Arrived',
+    actCancel: 'Cancel',
+    bkCancelConfirm: 'Cancel this booking? The time becomes free for others.',
+    bkAddTitle: 'Add a booking',
+    bkAdded: 'Booking added',
+    bkFromWeb: 'Online',
+    bkFromStaff: 'By staff',
+    bkArrivedToast: 'Added {tk} to the queue',
+    bkPickTime: 'Choose a time',
+    bkUpcoming: 'Upcoming bookings',
+    sBooking: 'Online booking',
+    sBookingOn: 'Let customers book appointments',
+    sPhone: 'Business phone (shown to customers)',
+    sBookDays: 'Days ahead customers can book',
+    sMinNotice: 'Minimum notice (hours)',
+    sHours: 'Working hours',
+    sClosedDays: 'Closed dates (holidays)',
+    sOpenDay: 'Open'
+  });
+  Object.assign(VQ.STR.ar, {
+    bookBtn: 'احجز موعداً',
+    myBooking: 'حجزي',
+    bkStepService: 'اختر الخدمة',
+    bkStepTeam: 'اختر {team}',
+    bkAnyone: 'أي شخص متاح',
+    bkStepDay: 'اختر اليوم',
+    bkStepTime: 'اختر الوقت',
+    bkStepDetails: 'بياناتك',
+    bkNoTimes: 'لا توجد أوقات متاحة في هذا اليوم.',
+    bkNextAvail: 'أقرب الأيام المتاحة',
+    bkNoDays: 'لا توجد أوقات متاحة في الأيام القادمة. يرجى الاتصال بالمركز.',
+    bkName: 'الاسم',
+    bkPhone: 'رقم الهاتف',
+    bkNote: 'ملاحظة (اختياري)',
+    bkNeedName: 'أدخل اسمك ورقم هاتفك.',
+    bkConfirm: 'تأكيد الحجز',
+    bkTaken: 'عذراً، تم حجز هذا الوقت للتو. اختر وقتاً آخر.',
+    bkDone: 'تم تأكيد حجزك',
+    bkDoneSub: 'التقط صورة لهذه الصفحة، واعرض الرمز عند وصولك.',
+    bkCode: 'رمز الحجز',
+    bkCallToChange: 'للتعديل أو الإلغاء اتصل على',
+    bkContactToChange: 'للتعديل أو الإلغاء تواصل مع المركز.',
+    bkAddCal: 'أضف إلى التقويم',
+    bkStatus_ok: 'مؤكد',
+    bkStatus_arr: 'تم الحضور',
+    bkStatus_ns: 'لم يحضر',
+    bkStatus_x: 'ملغي',
+    bkAnother: 'احجز موعداً آخر',
+    bkMin: 'دقيقة',
+    bkMorning: 'صباحاً',
+    bkAfternoon: 'ظهراً',
+    bkEvening: 'مساءً',
+    bookingOff: 'الحجز عبر الإنترنت غير متاح هنا.',
+    tabBookings: 'الحجوزات',
+    bkToday: 'اليوم',
+    bkNoneDay: 'لا توجد حجوزات في هذا اليوم.',
+    colTime: 'الوقت',
+    colSource: 'المصدر',
+    actArrived: 'حضر',
+    actCancel: 'إلغاء',
+    bkCancelConfirm: 'إلغاء هذا الحجز؟ سيصبح الوقت متاحاً للآخرين.',
+    bkAddTitle: 'إضافة حجز',
+    bkAdded: 'تمت إضافة الحجز',
+    bkFromWeb: 'عبر الإنترنت',
+    bkFromStaff: 'من الموظف',
+    bkArrivedToast: 'تمت إضافة {tk} إلى الطابور',
+    bkPickTime: 'اختر الوقت',
+    bkUpcoming: 'الحجوزات القادمة',
+    sBooking: 'الحجز عبر الإنترنت',
+    sBookingOn: 'السماح للعملاء بحجز المواعيد',
+    sPhone: 'هاتف النشاط (يظهر للعملاء)',
+    sBookDays: 'عدد الأيام المتاحة للحجز مسبقاً',
+    sMinNotice: 'أقل مدة قبل الموعد (ساعات)',
+    sHours: 'ساعات العمل',
+    sClosedDays: 'أيام الإغلاق (العطلات)',
+    sOpenDay: 'مفتوح'
+  });
+
+  var STEP = 15;
+  // 0 = Sunday ... 6 = Saturday. Friday closed by default.
+  var DEFAULT_HOURS = {};
+  for (var i = 0; i < 7; i++) DEFAULT_HOURS[i] = { on: i !== 5, o: '10:00', c: '20:00' };
+  var WEEK_ORDER = [6, 0, 1, 2, 3, 4, 5];   // Saturday first
+
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  function toMin(s) { var p = String(s || '0:0').split(':'); return (+p[0] || 0) * 60 + (+p[1] || 0); }
+  function key(min) { return p2(Math.floor(min / 60)) + p2(min % 60); }
+  function dateOf(d) { var p = d.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function addDays(d, n) { var x = dateOf(d); x.setDate(x.getDate() + n); return VQ.dayKey(x.getTime()); }
+  function locale() { return VQ.getLang() === 'ar' ? 'ar-LY-u-nu-latn' : 'en-GB'; }
+  function fmtClock(min) {
+    var h = Math.floor(min / 60), m = min % 60, h12 = ((h + 11) % 12) + 1;
+    var suf = VQ.getLang() === 'ar' ? (h < 12 ? 'ص' : 'م') : (h < 12 ? 'AM' : 'PM');
+    return h12 + ':' + p2(m) + ' ' + suf;
+  }
+  function fmtDay(d, opts) { return dateOf(d).toLocaleDateString(locale(), opts || { weekday: 'long', day: 'numeric', month: 'long' }); }
+  function weekdayName(i, short) { var x = new Date(2024, 0, 7 + i); return x.toLocaleDateString(locale(), { weekday: short ? 'short' : 'long' }); }
+
+  function hoursOf(profile) { return (profile && profile.hours) || DEFAULT_HOURS; }
+  function dayHours(profile, d) {
+    if (profile.closed && profile.closed[d]) return null;
+    var h = hoursOf(profile)[dateOf(d).getDay()];
+    if (!h || !h.on) return null;
+    var o = toMin(h.o), c = toMin(h.c);
+    return c > o ? { o: o, c: c } : null;
+  }
+  function roundLen(len) { return Math.max(STEP, Math.ceil((+len || 30) / STEP) * STEP); }
+  function lockKeys(s, len) { var a = []; for (var b = s; b < s + roundLen(len); b += STEP) a.push(key(b)); return a; }
+
+  /* Start times (minutes from midnight) when this specialist is free for the whole service */
+  function freeStarts(profile, locks, d, tm, len, now) {
+    var h = dayHours(profile, d); if (!h) return [];
+    var taken = (locks && locks[d] && locks[d][tm]) || {};
+    var L = roundLen(len), notice = (+profile.minNotice || 0) * 60000 * 60, base = dateOf(d).getTime(), out = [];
+    for (var s = Math.ceil(h.o / STEP) * STEP; s + L <= h.c; s += STEP) {
+      if (base + s * 60000 < now + notice) continue;
+      var ok = true;
+      for (var b = s; b < s + L; b += STEP) { if (taken[key(b)]) { ok = false; break; } }
+      if (ok) out.push(s);
+    }
+    return out;
+  }
+  function teamIds(team) { var k = Object.keys(team || {}); return k.length ? k : ['_']; }
+  /* All start times for a choice of specialist ('' = anyone) */
+  function slotsFor(profile, locks, team, d, tm, len, now) {
+    var ids = tm ? [tm] : teamIds(team), set = {};
+    ids.forEach(function (id) { freeStarts(profile, locks, d, id, len, now).forEach(function (s) { set[s] = 1; }); });
+    return Object.keys(set).map(Number).sort(function (a, b) { return a - b; });
+  }
+  /* Pick a free specialist for a time; prefers the one with the fewest bookings that day */
+  function pickTeam(profile, locks, team, d, tm, s, len, now) {
+    var ids = tm ? [tm] : teamIds(team);
+    ids = ids.filter(function (id) { return freeStarts(profile, locks, d, id, len, now).indexOf(s) >= 0; });
+    ids.sort(function (a, b) {
+      var la = Object.keys((locks[d] || {})[a] || {}).length, lb = Object.keys((locks[d] || {})[b] || {}).length;
+      return la - lb;
+    });
+    return ids[0] || null;
+  }
+  function shortCode(id) { return id.replace(/[^A-Za-z0-9]/g, '').slice(-5).toUpperCase(); }
+  function ics(title, d, s, e, where) {
+    function dt(m) { return d.replace(/-/g, '') + 'T' + key(m) + '00'; }
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//VQ//Booking//EN', 'BEGIN:VEVENT',
+      'UID:' + Date.now() + '@vqueue.io', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+      'DTSTART:' + dt(s), 'DTEND:' + dt(e), 'SUMMARY:' + title, 'LOCATION:' + (where || ''),
+      'BEGIN:VALARM', 'TRIGGER:-PT1H', 'ACTION:DISPLAY', 'DESCRIPTION:' + title, 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  }
+
+  VQ.book = {
+    STEP: STEP, DEFAULT_HOURS: DEFAULT_HOURS, WEEK_ORDER: WEEK_ORDER, toMin: toMin, key: key, dateOf: dateOf, addDays: addDays,
+    fmtClock: fmtClock, fmtDay: fmtDay, weekdayName: weekdayName, hoursOf: hoursOf, dayHours: dayHours, roundLen: roundLen,
+    lockKeys: lockKeys, freeStarts: freeStarts, slotsFor: slotsFor, pickTeam: pickTeam, teamIds: teamIds, shortCode: shortCode, ics: ics,
+    enabledFor: function (p) { return !!p && p.booking === true; }
+  };
+})();

@@ -55,6 +55,7 @@
     <span class="live" id="h-live">Live</span>
     <nav class="tabs" role="tablist">
       <button class="tab on" type="button" data-tab="queue" data-t="tabQueue"></button>
+      <button class="tab" type="button" data-tab="bookings" data-t="tabBookings" id="tab-bookings" hidden></button>
       <button class="tab" type="button" data-tab="history" data-t="tabHistory"></button>
       <button class="tab" type="button" data-tab="reports" data-t="tabReports"></button>
       <button class="tab" type="button" data-tab="settings" data-t="tabSettings" id="tab-settings"></button>
@@ -130,6 +131,49 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOOKINGS -->
+    <section id="p-bookings" hidden>
+      <div class="admin-grid">
+        <div class="card">
+          <div class="card-head" style="flex-wrap:wrap">
+            <h2 id="bk-day-label"></h2>
+            <div class="bk-day-nav">
+              <button class="btn btn-ghost btn-sm" type="button" id="bk-prev" aria-label="Previous day">&lsaquo;</button>
+              <input type="date" id="bk-date" style="width:160px;padding:6px 8px">
+              <button class="btn btn-ghost btn-sm" type="button" id="bk-next" aria-label="Next day">&rsaquo;</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="bk-today" data-t="bkToday"></button>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table class="tbl cards">
+              <thead><tr>
+                <th data-t="colTime"></th><th data-t="colName"></th><th data-t="colService"></th><th data-t="colTeam" id="bk-th-team"></th>
+                <th data-t="bkCode"></th><th data-t="colSource"></th><th data-t="colStatus"></th><th></th>
+              </tr></thead>
+              <tbody id="bk-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="side">
+          <form class="card" id="bk-form" novalidate>
+            <h2 data-t="bkAddTitle"></h2>
+            <label class="field"><span data-t="colService"></span><select id="bkf-svc"></select></label>
+            <label class="field" id="bkf-tm-wrap"><span data-t="colTeam"></span><select id="bkf-tm"></select></label>
+            <div class="row2">
+              <label class="field"><span data-t="historyDate"></span><input type="date" id="bkf-date"></label>
+              <label class="field"><span data-t="colTime"></span><select id="bkf-time"></select></label>
+            </div>
+            <p class="muted small" id="bkf-none" data-t="bkNoTimes" hidden></p>
+            <label class="field"><span data-t="colName"></span><input type="text" id="bkf-name" autocomplete="off"></label>
+            <label class="field"><span data-t="colPhone"></span><input type="tel" id="bkf-phone" dir="ltr" autocomplete="off"></label>
+            <label class="field"><span data-t="bkNote"></span><input type="text" id="bkf-note" autocomplete="off"></label>
+            <p class="err" id="bkf-err"></p>
+            <button class="btn btn-accent btn-block" type="submit" data-t="bkAddTitle"></button>
+          </form>
         </div>
       </div>
     </section>
@@ -214,6 +258,20 @@
               <div id="s-tm-list"></div>
               <button class="btn btn-ghost btn-sm" type="button" id="s-tm-add" data-t="sAdd"></button>
             </div>
+            <div class="card">
+              <h2 data-t="sBooking"></h2>
+              <label class="check" style="margin-bottom:12px"><input type="checkbox" id="s-booking"><span data-t="sBookingOn"></span></label>
+              <label class="field"><span data-t="sPhone"></span><input type="tel" id="s-phone" dir="ltr"></label>
+              <div class="row2">
+                <label class="field"><span data-t="sBookDays"></span><input type="number" id="s-bookdays" min="1" max="90"></label>
+                <label class="field"><span data-t="sMinNotice"></span><input type="number" id="s-notice" min="0" max="72"></label>
+              </div>
+              <div class="field"><span data-t="sHours"></span><div id="s-hours"></div></div>
+              <div class="field"><span data-t="sClosedDays"></span>
+                <div class="toolbar" style="margin:0"><input type="date" id="s-closed-new" style="max-width:180px"><button class="btn btn-ghost btn-sm" type="button" id="s-closed-add" data-t="sAdd"></button></div>
+                <div class="closed-list" id="s-closed"></div>
+              </div>
+            </div>
             <button class="btn btn-accent btn-block" type="submit" data-t="sSave"></button>
           </div>
         </div>
@@ -294,25 +352,29 @@
       profile = s.val() || {};
       VQ.setType(profile.type); VQ.applyBrand(profile, slug);
       if ($('v-app').hidden) view('v-app');
-      renderHeader(); renderForm(); renderQueue(); renderQr();
+      renderHeader(); renderForm(); renderQueue(); renderQr(); renderBookTab(); renderBookings();
       if (tab === 'settings') fillSettings();
     });
     on(base.child('pub/services'), function (s) { services = s.val() || {}; renderForm(); renderQueue(); });
     on(base.child('pub/team'), function (s) { team = s.val() || {}; renderForm(); renderQueue(); });
     on(base.child('pub/q'), function (s) { pubQ = s.val() || {}; renderQueue(); });
     on(base.child('priv/q'), function (s) { privQ = s.val() || {}; renderQueue(); });
+    on(base.child('pub/bk'), function (s) { pubBk = s.val() || {}; renderBookings(); });
+    on(base.child('priv/bk'), function (s) { privBk = s.val() || {}; renderBookings(); });
+    on(base.child('pub/lock'), function (s) { locks = s.val() || {}; renderBookings(); });
     on(base.child('priv/hist/' + VQ.monthKey()), function (s) { todayHist = s.val() || {}; renderStats(); });
     on(db.ref('.info/connected'), function (s) { $('h-live').classList.toggle('off', s.val() === false); });
     $('tab-settings').hidden = !(role === 'manager' || role === 'owner');
     $('btn-reset').hidden = !(role === 'manager' || role === 'owner');
     $('h-date').value = VQ.dayKey();
     $('r-month').value = VQ.monthKey();
+    $('bk-date').value = VQ.dayKey();
   }
 
   function locked() { return !!acct && (acct.active === false || (acct.paidUntil && acct.paidUntil < Date.now())); }
   function renderLock() { $('lock').hidden = !locked(); $('f-submit').disabled = locked(); }
 
-  function renderAll() { renderHeader(); renderForm(); renderQueue(); renderQr(); renderLock(); if (tab === 'history') loadHistory(); if (tab === 'reports') loadReport(); if (tab === 'settings') fillSettings(); }
+  function renderAll() { renderHeader(); renderForm(); renderQueue(); renderQr(); renderLock(); renderBookings(); if (tab === 'history') loadHistory(); if (tab === 'reports') loadReport(); if (tab === 'settings') fillSettings(); }
 
   function renderHeader() {
     $('h-name').textContent = VQ.bizName(profile) || slug;
@@ -325,7 +387,8 @@
     b.addEventListener('click', function () {
       tab = b.getAttribute('data-tab');
       document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === b); });
-      ['queue', 'history', 'reports', 'settings'].forEach(function (p) { $('p-' + p).hidden = p !== tab; });
+      ['queue', 'bookings', 'history', 'reports', 'settings'].forEach(function (p) { $('p-' + p).hidden = p !== tab; });
+      if (tab === 'bookings') { pruneLocks(); renderBookings(); }
       if (tab === 'history') loadHistory();
       if (tab === 'reports') loadReport();
       if (tab === 'settings') fillSettings();
@@ -366,16 +429,7 @@
     if (manual && !tk) { err.textContent = t('ticketRequired'); $('f-tk').focus(); return; }
     if (manual && entries().some(function (x) { return String(x.tk).toUpperCase() === tk; })) { err.textContent = t('ticketDup'); return; }
     var btn = $('f-submit'); btn.disabled = true;
-    var getTk = manual ? Promise.resolve(tk) : base.child('pub/state').transaction(function (cur) {
-      cur = cur || {};
-      var d = VQ.dayKey();
-      if (cur.day !== d) { cur.day = d; cur.counter = 0; }
-      cur.counter = (cur.counter || 0) + 1;
-      return cur;
-    }).then(function (res) {
-      var n = res.snapshot.val().counter;
-      return (profile.prefix || '') + (n < 10 ? '00' : n < 100 ? '0' : '') + n;
-    });
+    var getTk = manual ? Promise.resolve(tk) : nextTicket();
     getTk.then(function (ticket) {
       var id = base.child('pub/q').push().key;
       var now = Date.now();
@@ -390,6 +444,21 @@
       });
     }).catch(fail).then(function () { btn.disabled = locked(); });
   });
+
+  /* Next automatic ticket number (restarts each day). In manual mode the fallback is used. */
+  function nextTicket(fallback) {
+    if (profile.ticketMode === 'manual') return Promise.resolve(String(fallback || '').toUpperCase());
+    return base.child('pub/state').transaction(function (cur) {
+      cur = cur || {};
+      var d = VQ.dayKey();
+      if (cur.day !== d) { cur.day = d; cur.counter = 0; }
+      cur.counter = (cur.counter || 0) + 1;
+      return cur;
+    }).then(function (res) {
+      var n = res.snapshot.val().counter;
+      return (profile.prefix || '') + (n < 10 ? '00' : n < 100 ? '0' : '') + n;
+    });
+  }
 
   /* ---------- queue actions ---------- */
   function finishUpd(upd, id, res, now) {
@@ -647,6 +716,7 @@
     $('s-perteam').checked = !!profile.perTeam;
     $('s-svc-list').innerHTML = svcList().map(svcRow).join('');
     $('s-tm-list').innerHTML = teamList(false).map(tmRow).join('');
+    fillBookingSettings();
     VQ.applyI18n($('set-form'));
   }
   $('s-mode').addEventListener('change', function () { $('s-prefix-wrap').hidden = this.value === 'manual'; });
@@ -684,10 +754,165 @@
       'pub/team': tms
     };
     if (pendingLogo) upd['pub/profile/logo'] = pendingLogo;
+    bookingSettingsUpd(upd);
     document.activeElement && document.activeElement.blur();
     base.update(upd).then(function () { pendingLogo = null; VQ.toast(t('saved')); fillSettings(); })
       .catch(function (err) { console.warn(err); VQ.toast(t('saveFailed'), true); });
   });
+
+  /* ---------- bookings (spas, beauty centers) ---------- */
+  var B = VQ.book;
+  var pubBk = {}, privBk = {}, locks = {}, closedSet = {};
+  function bookingOn() { return B.enabledFor(profile); }
+  function renderBookTab() {
+    var on = bookingOn();
+    $('tab-bookings').hidden = !on;
+    if (!on && tab === 'bookings') document.querySelector('.tab[data-tab=queue]').click();
+  }
+  function selDay() { return $('bk-date').value || VQ.dayKey(); }
+  function bkTeamName(tm) { return tm && tm !== '_' ? teamName(tm) : ''; }
+
+  function renderBookings() {
+    if (!base || tab !== 'bookings') return;
+    var d = selDay();
+    $('bk-day-label').textContent = B.fmtDay(d);
+    var rows = VQ.toList(pubBk).filter(function (b) { return b.d === d && b.st !== 'x'; }).sort(function (a, b) { return a.s - b.s; });
+    var showTeam = teamList(false).length > 0;
+    $('bk-th-team').hidden = !showTeam;
+    $('bk-body').innerHTML = rows.length ? rows.map(function (b) {
+      var p = privBk[b.id] || {}, st = b.st || 'ok';
+      var pillCls = st === 'ok' ? 'ok' : st === 'arr' ? '' : 'bad';
+      var acts = st === 'ok'
+        ? '<button class="btn btn-sm btn-accent" type="button" data-b="arr" data-id="' + b.id + '">' + esc(t('actArrived')) + '</button>' +
+          '<button class="btn btn-sm btn-ghost" type="button" data-b="ns" data-id="' + b.id + '">' + esc(t('actSkip')) + '</button>' +
+          '<button class="btn btn-sm btn-danger" type="button" data-b="x" data-id="' + b.id + '">' + esc(t('actCancel')) + '</button>'
+        : '';
+      return '<tr><td data-l="' + esc(t('colTime')) + '" class="ltr"><b>' + esc(B.fmtClock(b.s)) + '</b><div class="muted small">' + esc(B.fmtClock(b.e)) + '</div></td>' +
+        '<td data-l="' + esc(t('colName')) + '">' + esc(p.name || t('guest')) + (p.phone ? '<div class="muted small ltr">' + esc(p.phone) + '</div>' : '') + (p.note ? '<div class="muted small">' + esc(p.note) + '</div>' : '') + '</td>' +
+        '<td data-l="' + esc(t('colService')) + '">' + esc(svcLabel(b.svc)) + '</td>' +
+        (showTeam ? '<td data-l="' + esc(t('colTeam')) + '">' + esc(bkTeamName(b.tm) || '—') + '</td>' : '') +
+        '<td data-l="' + esc(t('bkCode')) + '" class="ltr">' + esc(b.code || '') + '</td>' +
+        '<td data-l="' + esc(t('colSource')) + '"><span class="pill">' + esc(t(b.src === 'web' ? 'bkFromWeb' : 'bkFromStaff')) + '</span></td>' +
+        '<td data-l="' + esc(t('colStatus')) + '"><span class="pill ' + pillCls + '">' + esc(t('bkStatus_' + st)) + '</span></td>' +
+        '<td class="acts-cell"><div class="acts">' + acts + '</div></td></tr>';
+    }).join('') : '<tr><td colspan="8" class="empty-row">' + esc(t('bkNoneDay')) + '</td></tr>';
+    renderBkForm();
+  }
+
+  function renderBkForm() {
+    var sv = $('bkf-svc').value, tv = $('bkf-tm').value, dv = $('bkf-date').value || selDay(), tmv = $('bkf-time').value;
+    $('bkf-svc').innerHTML = svcList().map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(VQ.svcName(s)) + ' · ' + (+s.min || 30) + ' ' + esc(t('bkMin')) + '</option>'; }).join('');
+    if (sv && services[sv]) $('bkf-svc').value = sv;
+    var tl = teamList(false);
+    $('bkf-tm-wrap').hidden = !tl.length;
+    $('bkf-tm').innerHTML = '<option value="">' + esc(t('bkAnyone')) + '</option>' + tl.map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>'; }).join('');
+    if (tv && team[tv]) $('bkf-tm').value = tv;
+    $('bkf-date').value = dv;
+    var staffProfile = Object.assign({}, profile, { minNotice: 0 });
+    var len = services[$('bkf-svc').value] ? +services[$('bkf-svc').value].min || 30 : 30;
+    var sl = B.slotsFor(staffProfile, locks, team, dv, $('bkf-tm').value, len, Date.now());
+    $('bkf-time').innerHTML = '<option value="">' + esc(t('bkPickTime')) + '</option>' + sl.map(function (s) { return '<option value="' + s + '">' + esc(B.fmtClock(s)) + '</option>'; }).join('');
+    if (tmv && sl.indexOf(+tmv) >= 0) $('bkf-time').value = tmv;
+    $('bkf-none').hidden = sl.length > 0;
+  }
+  ['bkf-svc', 'bkf-tm', 'bkf-date'].forEach(function (id) { $(id).addEventListener('change', renderBkForm); });
+
+  $('bk-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (locked()) return;
+    var err = $('bkf-err'); err.textContent = '';
+    var name = $('bkf-name').value.trim(), phone = $('bkf-phone').value.trim(), s = $('bkf-time').value;
+    if (!name || !phone) { err.textContent = t('bkNeedName'); return; }
+    if (s === '') { err.textContent = t('bkPickTime'); return; }
+    s = +s;
+    var d = $('bkf-date').value, svc = $('bkf-svc').value, len = services[svc] ? +services[svc].min || 30 : 30;
+    var staffProfile = Object.assign({}, profile, { minNotice: 0 });
+    var tm = B.pickTeam(staffProfile, locks, team, d, $('bkf-tm').value, s, len, Date.now());
+    if (!tm) { err.textContent = t('bkTaken'); renderBkForm(); return; }
+    var id = base.child('pub/bk').push().key, upd = {};
+    upd['pub/bk/' + id] = { d: d, s: s, e: s + B.roundLen(len), tm: tm, svc: svc, st: 'ok', src: 'staff', k: B.key(s), code: B.shortCode(id), c: Date.now() };
+    upd['priv/bk/' + id] = { name: name, phone: phone, note: $('bkf-note').value.trim(), by: userEmail };
+    B.lockKeys(s, len).forEach(function (k) { upd['pub/lock/' + d + '/' + tm + '/' + k] = id; });
+    base.update(upd).then(function () {
+      VQ.toast(t('bkAdded'));
+      ['bkf-name', 'bkf-phone', 'bkf-note'].forEach(function (f) { $(f).value = ''; });
+      $('bk-date').value = d; renderBookings();
+    }).catch(function () { err.textContent = t('bkTaken'); });
+  });
+
+  function freeLocks(upd, b) {
+    B.lockKeys(b.s, b.e - b.s).forEach(function (k) { if (locks[b.d] && locks[b.d][b.tm] && locks[b.d][b.tm][k] === b.id) upd['pub/lock/' + b.d + '/' + b.tm + '/' + k] = null; });
+  }
+  $('bk-body').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-b]'); if (!btn || locked()) return;
+    var id = btn.getAttribute('data-id'), a = btn.getAttribute('data-b'), b = pubBk[id]; if (!b) return;
+    b.id = id;
+    if (a === 'x' && !confirm(t('bkCancelConfirm'))) return;
+    if (a === 'arr') {
+      var p = privBk[id] || {};
+      nextTicket(b.code).then(function (tk) {
+        var qid = base.child('pub/q').push().key, upd = {};
+        upd['pub/q/' + qid] = { tk: tk, st: 'w', svc: b.svc || '', tm: b.tm === '_' ? '' : (b.tm || ''), vip: true, t: Date.now(), bk: id };
+        upd['priv/q/' + qid] = { name: p.name || '', phone: p.phone || '', addr: '', note: p.note || '', by: userEmail };
+        upd['pub/bk/' + id + '/st'] = 'arr';
+        return base.update(upd).then(function () { VQ.toast(t('bkArrivedToast', { tk: tk })); });
+      }).catch(fail);
+      return;
+    }
+    var upd = {}; upd['pub/bk/' + id + '/st'] = a; freeLocks(upd, b);
+    base.update(upd).catch(fail);
+  });
+
+  function shiftDay(n) { $('bk-date').value = B.addDays(selDay(), n); renderBookings(); }
+  $('bk-prev').addEventListener('click', function () { shiftDay(-1); });
+  $('bk-next').addEventListener('click', function () { shiftDay(1); });
+  $('bk-today').addEventListener('click', function () { $('bk-date').value = VQ.dayKey(); renderBookings(); });
+  $('bk-date').addEventListener('change', function () { $('bkf-date').value = selDay(); renderBookings(); });
+
+  function pruneLocks() {   // remove lock records for past days so the list stays small
+    var today = VQ.dayKey(), upd = {};
+    Object.keys(locks).forEach(function (d) { if (d < today) upd['pub/lock/' + d] = null; });
+    if (Object.keys(upd).length && !locked()) base.update(upd).catch(function () {});
+  }
+
+  /* booking settings */
+  function hoursRows(h) {
+    return B.WEEK_ORDER.map(function (w) {
+      var x = h[w] || { on: false, o: '10:00', c: '20:00' };
+      return '<div class="hours-row" data-w="' + w + '"><span>' + esc(B.weekdayName(w)) + '</span>' +
+        '<label class="check small"><input type="checkbox" class="h-on"' + (x.on ? ' checked' : '') + '>' + esc(t('sOpenDay')) + '</label>' +
+        '<input type="time" class="h-o" value="' + esc(x.o) + '" step="900"><input type="time" class="h-c" value="' + esc(x.c) + '" step="900"></div>';
+    }).join('');
+  }
+  function renderClosed() {
+    $('s-closed').innerHTML = Object.keys(closedSet).sort().map(function (d) {
+      return '<span>' + esc(d) + '<button type="button" data-rmday="' + d + '" aria-label="' + esc(t('sRemove')) + '">&times;</button></span>';
+    }).join('');
+  }
+  function fillBookingSettings() {
+    var on = profile.booking != null ? profile.booking : (profile.type === 'spa' || profile.type === 'beauty');
+    $('s-booking').checked = !!on;
+    $('s-phone').value = profile.phone || '';
+    $('s-bookdays').value = profile.bookDays || 30;
+    $('s-notice').value = profile.minNotice != null ? profile.minNotice : 2;
+    $('s-hours').innerHTML = hoursRows(B.hoursOf(profile));
+    closedSet = Object.assign({}, profile.closed || {});
+    renderClosed();
+  }
+  $('s-closed-add').addEventListener('click', function () { var v = $('s-closed-new').value; if (v) { closedSet[v] = true; $('s-closed-new').value = ''; renderClosed(); } });
+  $('s-closed').addEventListener('click', function (e) { var b = e.target.closest('[data-rmday]'); if (b) { delete closedSet[b.getAttribute('data-rmday')]; renderClosed(); } });
+  function bookingSettingsUpd(upd) {
+    var hours = {};
+    $('s-hours').querySelectorAll('.hours-row').forEach(function (r) {
+      hours[r.getAttribute('data-w')] = { on: r.querySelector('.h-on').checked, o: r.querySelector('.h-o').value || '10:00', c: r.querySelector('.h-c').value || '20:00' };
+    });
+    upd['pub/profile/booking'] = $('s-booking').checked;
+    upd['pub/profile/phone'] = $('s-phone').value.trim();
+    upd['pub/profile/bookDays'] = Math.min(90, Math.max(1, parseInt($('s-bookdays').value, 10) || 30));
+    upd['pub/profile/minNotice'] = Math.min(72, Math.max(0, parseInt($('s-notice').value, 10) || 0));
+    upd['pub/profile/hours'] = hours;
+    upd['pub/profile/closed'] = Object.keys(closedSet).length ? closedSet : null;
+  }
 
   // keep "waited" minutes fresh
   setInterval(function () { if (tab === 'queue') renderQueue(); }, 30000);
