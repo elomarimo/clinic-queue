@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VQ</title>
+<meta name="theme-color" content="#1B2BA6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="../assets/vq-logo.png">
+<link rel="apple-touch-icon" href="../assets/vq-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/vq.css">
+</head>
+<body class="cust">
+
+<div id="alert-banner" class="alert-banner" hidden role="alert">
+  <strong data-t="yourTurn"></strong>
+  <span id="alert-sub"></span>
+</div>
+
+<div id="cust-app">
+  <header class="cust-head">
+    <img id="biz-logo" src="../assets/vq-logo.png" alt="">
+    <span id="biz-name">VQ</span>
+    <button class="lang-btn" type="button"></button>
+  </header>
+
+  <main class="cust-main">
+    <section id="s-loading" class="screen-msg"><p data-t="loading"></p></section>
+
+    <section id="s-missing" class="screen-msg" hidden>
+      <h1 data-t="bizNotFound"></h1>
+      <p data-t="bizNotFoundSub"></p>
+    </section>
+
+    <section id="s-off" class="screen-msg" hidden>
+      <h1 data-t="bizOff"></h1>
+      <p data-t="bizOffSub"></p>
+    </section>
+
+    <section id="s-enter" hidden>
+      <div class="card">
+        <h1 data-t="trackTitle"></h1>
+        <p class="muted" data-t="trackSub"></p>
+        <label class="field">
+          <span data-t="yourTicket"></span>
+          <input id="tk-input" type="text" autocomplete="off" autocapitalize="characters" dir="ltr" style="font-size:20px;text-align:center;font-weight:700">
+        </label>
+        <p class="err" id="tk-err"></p>
+        <button class="btn btn-accent btn-block" id="tk-go" type="button" data-t="checkPosition"></button>
+        <div style="height:10px"></div>
+        <button class="btn btn-ghost btn-block" id="go-general" type="button" data-t="viewGeneral"></button>
+      </div>
+    </section>
+
+    <section id="s-status" hidden>
+      <div class="card status-card">
+        <p class="muted" style="margin:0" data-t="yourTicket"></p>
+        <div class="big-ticket" id="my-tk"></div>
+        <div class="state" id="my-state"></div>
+        <div class="pair" id="my-pair">
+          <div><b id="my-pos">0</b><span data-t="aheadOfYou"></span></div>
+          <div><b id="my-wait">0</b><span id="my-wait-l"></span></div>
+        </div>
+        <p class="muted small" id="my-meta" style="margin:12px 0 0"></p>
+      </div>
+      <div class="card">
+        <h2 data-t="nowServing"></h2>
+        <div class="chips" id="st-serving"></div>
+        <h2 style="margin-top:16px" data-t="waitingList"></h2>
+        <div class="chips" id="st-waiting"></div>
+      </div>
+      <p class="cust-note" data-t="keepOpen"></p>
+      <button class="btn btn-ghost btn-block" id="track-other" type="button" data-t="trackOther" style="background:#fff"></button>
+    </section>
+
+    <section id="s-done" hidden>
+      <div class="card center">
+        <h1 data-t="doneTitle"></h1>
+        <p class="muted" data-t="doneSub"></p>
+        <button class="btn btn-accent btn-block" id="done-back" type="button" data-t="trackOther"></button>
+      </div>
+    </section>
+
+    <section id="s-general" hidden>
+      <div class="card">
+        <h2 data-t="nowServing"></h2>
+        <div class="chips" id="g-serving"></div>
+        <h2 style="margin-top:16px"><span data-t="waitingList"></span> · <span id="g-count" class="ltr">0</span></h2>
+        <div class="chips" id="g-waiting"></div>
+      </div>
+      <div style="height:12px"></div>
+      <button class="btn btn-ghost btn-block" id="g-back" type="button" data-t="back" style="background:#fff"></button>
+    </section>
+  </main>
+
+  <footer class="powered"><span data-t="poweredBy"></span> <img src="../assets/vq-logo.png" alt=""> VQ</footer>
+</div>
+
+<div id="disp-app" hidden>
+  <div class="disp">
+    <div class="disp-head">
+      <img id="d-logo" src="../assets/vq-logo.png" alt="">
+      <h1 id="d-name">VQ</h1>
+      <div class="disp-clock" id="d-clock"></div>
+    </div>
+    <div class="disp-body">
+      <div>
+        <div class="disp-label" data-t="nowServing"></div>
+        <div class="disp-serving" id="d-serving"></div>
+      </div>
+      <div class="disp-next">
+        <div class="disp-label" data-t="upNext"></div>
+        <ol id="d-next"></ol>
+      </div>
+    </div>
+  </div>
+  <div class="disp-foot"><span data-t="poweredBy"></span> <img src="../assets/vq-logo.png" alt=""> VQ</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
+<script src="../assets/vq.js"></script>
+<script>
+(function () {
+  'use strict';
+  var t = VQ.t, esc = VQ.esc;
+  var P = new URLSearchParams(location.search);
+  var slug = (P.get('b') || '').toLowerCase().trim();
+  var isDisplay = P.has('display');
+  var $ = function (id) { return document.getElementById(id); };
+
+  var profile = null, services = {}, team = {}, queue = {}, active = true, loaded = { profile: false, q: false };
+  var mode = 'enter';          // enter | status | general | done
+  var myTk = null, seenMine = false, lastCt = null;
+  var dispSeen = {};
+
+  VQ.setLang(VQ.getLang());
+  VQ.bindLangButtons();
+  VQ.onLang(function () { render(); });
+
+  var screens = ['s-loading', 's-missing', 's-off', 's-enter', 's-status', 's-done', 's-general'];
+  function show(id) { screens.forEach(function (s) { $(s).hidden = s !== id; }); }
+
+  if (isDisplay) { document.body.className = 'display'; $('cust-app').hidden = true; $('disp-app').hidden = false; tickClock(); setInterval(tickClock, 15000); }
+
+  if (!slug) { show('s-missing'); return; }
+
+  var db = VQ.initFirebase().db;
+  var base = db.ref('biz/' + slug);
+
+  base.child('acct/active').on('value', function (s) { active = s.val() !== false; render(); }, function () {});
+  base.child('pub/profile').on('value', function (s) {
+    profile = s.val(); loaded.profile = true;
+    if (profile) {
+      VQ.setType(profile.type);
+      if (!VQ.hasStoredLang()) VQ.setLang(profile.lang || 'ar');
+      VQ.applyBrand(profile);
+    }
+    render();
+  }, function () { loaded.profile = true; profile = null; render(); });
+  base.child('pub/services').on('value', function (s) { services = s.val() || {}; render(); }, function () {});
+  base.child('pub/team').on('value', function (s) { team = s.val() || {}; render(); }, function () {});
+  base.child('pub/q').on('value', function (s) { queue = s.val() || {}; loaded.q = true; render(); }, function () { loaded.q = true; render(); });
+
+  // Restore the ticket this phone was tracking
+  var startTk = (P.get('t') || VQ.getStored('vq_tk_' + slug) || '').toUpperCase().trim();
+  if (startTk) { myTk = startTk; mode = 'status'; }
+
+  /* ---------- helpers ---------- */
+  function list() { return VQ.toList(queue); }
+  function waiting() { return VQ.sortQueue(list().filter(function (e) { return e.st !== 'c'; })); }
+  function called() { return list().filter(function (e) { return e.st === 'c'; }).sort(function (a, b) { return (b.ct || 0) - (a.ct || 0); }); }
+  function svcMin(e) { var s = services[e.svc]; return (s && +s.min) || 10; }
+  function teamName(id) { return team[id] ? team[id].name : ''; }
+  function onTeamCount() { return Object.keys(team).filter(function (k) { return team[k] && team[k].on !== false; }).length; }
+
+  function findMine(tk) {
+    var all = list();
+    var exact = all.filter(function (e) { return String(e.tk).toUpperCase() === tk; });
+    if (exact.length) return exact[0];
+    if (/^\d+$/.test(tk)) {   // "5" matches "A005"
+      var n = +tk;
+      var byNum = all.filter(function (e) { var m = String(e.tk).match(/(\d+)$/); return m && +m[1] === n; });
+      if (byNum.length === 1) return byNum[0];
+    }
+    return null;
+  }
+
+  function chipsHtml(arr, cls, mineId) {
+    if (!arr.length) return '<span class="empty">' + esc(t('nobody')) + '</span>';
+    return arr.map(function (e) {
+      return '<span class="chip ' + cls + (e.id === mineId ? ' mine' : '') + '">' + esc(e.tk) + '</span>';
+    }).join('');
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    if (!loaded.profile) return;
+    if (!profile) { show('s-missing'); return; }
+    document.title = VQ.bizName(profile) + ' · VQ';
+    $('biz-name').textContent = VQ.bizName(profile);
+    if (profile.logo) { $('biz-logo').src = profile.logo; $('d-logo').src = profile.logo; }
+    $('d-name').textContent = VQ.bizName(profile);
+    if (!active) { show('s-off'); return; }
+    if (isDisplay) { renderDisplay(); return; }
+    if (!loaded.q) return;
+    if (mode === 'status') renderStatus();
+    else if (mode === 'general') renderGeneral();
+    else if (mode === 'done') show('s-done');
+    else show('s-enter');
+  }
+
+  function renderStatus() {
+    var me = findMine(myTk);
+    if (!me) {
+      if (seenMine) { mode = 'done'; VQ.setStored('vq_tk_' + slug, null); show('s-done'); return; }
+      mode = 'enter'; $('tk-input').value = myTk || ''; $('tk-err').textContent = t('notFound');
+      VQ.setStored('vq_tk_' + slug, null); show('s-enter'); return;
+    }
+    seenMine = true;
+    myTk = String(me.tk).toUpperCase();
+    show('s-status');
+    $('my-tk').textContent = me.tk;
+
+    var st = $('my-state'), pair = $('my-pair');
+    if (me.st === 'c') {
+      var tn = profile.perTeam && me.tm ? teamName(me.tm) : '';
+      st.className = 'state called';
+      st.textContent = tn ? t('stCalledTeam', { name: tn }) : t('stCalled');
+      pair.hidden = true;
+      if (me.ct && me.ct !== lastCt) { lastCt = me.ct; alertTurn(st.textContent); }
+    } else {
+      pair.hidden = false;
+      var lane = profile.perTeam && me.tm ? me.tm : null;
+      var ahead = [];
+      var w = waiting();
+      for (var i = 0; i < w.length && w[i].id !== me.id; i++) {
+        if (!lane || !w[i].tm || w[i].tm === lane) ahead.push(w[i]);
+      }
+      var mins = ahead.reduce(function (s, e) { return s + svcMin(e); }, 0);
+      if (profile.perTeam && !lane) mins = Math.ceil(mins / Math.max(1, onTeamCount()));
+      $('my-pos').textContent = ahead.length;
+      $('my-wait').textContent = mins;
+      $('my-wait-l').textContent = t('estWait') + ' (' + t('minutes') + ')';
+      if (ahead.length === 0) { st.className = 'state next'; st.textContent = t('youAreNext'); }
+      else { st.className = 'state'; st.textContent = t('stWaiting'); }
+    }
+    var meta = [];
+    if (services[me.svc]) meta.push(VQ.svcName(services[me.svc]));
+    if (me.tm && teamName(me.tm)) meta.push(teamName(me.tm));
+    $('my-meta').textContent = meta.join(' · ');
+    $('st-serving').innerHTML = chipsHtml(called(), 'serving', me.id);
+    $('st-waiting').innerHTML = chipsHtml(waiting(), '', me.id);
+  }
+
+  function renderGeneral() {
+    show('s-general');
+    var w = waiting();
+    $('g-serving').innerHTML = chipsHtml(called(), 'serving');
+    $('g-waiting').innerHTML = chipsHtml(w, '');
+    $('g-count').textContent = w.length;
+  }
+
+  function renderDisplay() {
+    var c = called();
+    var now = Date.now();
+    $('d-serving').innerHTML = c.length ? c.slice(0, 8).map(function (e) {
+      var fresh = e.ct && now - e.ct < 15000;
+      var sub = (profile.perTeam && e.tm && teamName(e.tm)) ? teamName(e.tm) : (services[e.svc] ? VQ.svcName(services[e.svc]) : '');
+      return '<div class="disp-tile' + (fresh ? ' fresh' : '') + '"><div class="tk">' + esc(e.tk) + '</div>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>';
+    }).join('') : '<div class="disp-empty">' + esc(t('nobody')) + '</div>';
+    var w = waiting();
+    $('d-next').innerHTML = w.length ? w.slice(0, 8).map(function (e) { return '<li>' + esc(e.tk) + '</li>'; }).join('')
+      : '<li class="disp-empty" style="border:0">' + esc(t('emptyQueue')) + '</li>';
+    // chime once for each new call
+    var newCall = c.some(function (e) { return e.ct && !dispSeen[e.id + ':' + e.ct] && now - e.ct < 20000; });
+    c.forEach(function (e) { dispSeen[e.id + ':' + e.ct] = 1; });
+    if (newCall) chime(3);
+    setTimeout(function () { document.querySelectorAll('.disp-tile.fresh').forEach(function (x) { x.classList.remove('fresh'); }); }, 15000);
+  }
+
+  function tickClock() { var d = new Date(); $('d-clock').textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+
+  /* ---------- actions ---------- */
+  function track() {
+    var v = $('tk-input').value.toUpperCase().trim();
+    if (!v) { $('tk-err').textContent = t('enterTicket'); return; }
+    unlockAudio();
+    var me = findMine(v);
+    if (!me) { $('tk-err').textContent = t('notFound'); return; }
+    $('tk-err').textContent = '';
+    myTk = String(me.tk).toUpperCase(); seenMine = false; lastCt = me.st === 'c' ? null : me.ct || null;
+    VQ.setStored('vq_tk_' + slug, myTk);
+    mode = 'status'; render();
+  }
+  $('tk-go').addEventListener('click', track);
+  $('tk-input').addEventListener('keydown', function (e) { if (e.key === 'Enter') track(); });
+  $('go-general').addEventListener('click', function () { mode = 'general'; render(); });
+  $('g-back').addEventListener('click', function () { mode = myTk && findMine(myTk) ? 'status' : 'enter'; render(); });
+  function reset() { myTk = null; seenMine = false; lastCt = null; VQ.setStored('vq_tk_' + slug, null); $('tk-input').value = ''; $('tk-err').textContent = ''; mode = 'enter'; render(); }
+  $('track-other').addEventListener('click', reset);
+  $('done-back').addEventListener('click', reset);
+
+  /* ---------- turn alert: banner 30s, vibration, beeps ---------- */
+  var audioCtx = null;
+  function unlockAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var b = audioCtx.createBuffer(1, 1, 22050), s = audioCtx.createBufferSource();
+      s.buffer = b; s.connect(audioCtx.destination); s.start(0);
+      if (audioCtx.resume) audioCtx.resume();
+    } catch (e) {}
+  }
+  document.addEventListener('touchstart', unlockAudio, { once: true, passive: true });
+  document.addEventListener('click', unlockAudio, { once: true });
+
+  function beep(i) {
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    o.frequency.value = i % 2 ? 1050 : 880; o.type = 'sine';
+    g.gain.setValueAtTime(1, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+    o.start(audioCtx.currentTime); o.stop(audioCtx.currentTime + 0.55);
+  }
+  function chime(n) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var p = audioCtx.resume ? audioCtx.resume() : Promise.resolve();
+      p.then(function () { var c = 0; (function next() { if (c >= n) return; beep(c++); setTimeout(next, 600); })(); });
+    } catch (e) {}
+  }
+  var bannerTimer = null;
+  function alertTurn(sub) {
+    if (navigator.vibrate) { var pat = []; for (var i = 0; i < 30; i++) pat.push(400, 200); navigator.vibrate(pat); }
+    $('alert-sub').textContent = sub || '';
+    $('alert-banner').hidden = false;
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(function () { $('alert-banner').hidden = true; }, 30000);
+    chime(50);
+  }
+  $('alert-banner').addEventListener('click', function () { $('alert-banner').hidden = true; });
+})();
+</script>
+</body>
+</html>

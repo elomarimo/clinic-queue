@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VQ Owner</title>
+<meta name="theme-color" content="#111111">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/vq-logo.png">
+<link rel="apple-touch-icon" href="../assets/vq-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/vq.css">
+<style>
+  :root { --brand: #111111; --accent: #F08A24; }
+  .create-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
+  @media (max-width: 980px) { .create-grid { grid-template-columns: 1fr; } }
+  .type-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .type-pick label { border: 1px solid var(--line); border-radius: 10px; padding: 10px; cursor: pointer; display: flex; gap: 8px; align-items: center; font-weight: 600; }
+  .type-pick input { accent-color: var(--accent); }
+  .type-pick label:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, #fff); }
+  .slug-preview { font-size: 12px; color: var(--muted); direction: ltr; text-align: start; margin-top: 4px; word-break: break-all; }
+  .add-login { display: grid; grid-template-columns: 1fr 1fr 110px auto; gap: 6px; margin-top: 6px; }
+  @media (max-width: 720px) { .add-login { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div id="v-login" class="login" hidden>
+  <form class="card" id="login-form" novalidate>
+    <img class="logo" src="../assets/vq-logo.png" alt="VQ">
+    <h1 data-t="ownerSignInTitle"></h1>
+    <div style="height:10px"></div>
+    <label class="field"><span data-t="email"></span><input type="email" id="l-email" autocomplete="username" dir="ltr"></label>
+    <label class="field"><span data-t="password"></span><input type="password" id="l-pw" autocomplete="current-password" dir="ltr"></label>
+    <p class="err" id="l-err"></p>
+    <button class="btn btn-accent btn-block" type="submit" data-t="signIn"></button>
+    <button class="lang-btn" type="button"></button>
+  </form>
+</div>
+
+<div id="v-loading" class="login"><p style="color:#fff" data-t="loading"></p></div>
+
+<div id="v-denied" class="login" hidden>
+  <div class="card center">
+    <img class="logo" src="../assets/vq-logo.png" alt="VQ">
+    <p data-t="notOwner"></p>
+    <button class="btn btn-ghost" type="button" data-signout data-t="signOut"></button>
+  </div>
+</div>
+
+<div id="v-app" hidden>
+  <header class="app-head">
+    <div class="brand"><img src="../assets/vq-logo.png" alt=""><span data-t="superTitle"></span></div>
+    <button class="lang-btn" type="button"></button>
+    <button class="head-btn" type="button" data-signout data-t="signOut"></button>
+  </header>
+  <div class="wrap">
+    <div class="create-grid">
+      <div class="card">
+        <div class="card-head"><h2><span data-t="businesses"></span> <span class="muted small" id="b-count"></span></h2></div>
+        <div id="b-list"></div>
+      </div>
+
+      <form class="card" id="new-form" novalidate>
+        <h2 data-t="newBusiness"></h2>
+        <div class="field"><span data-t="bType"></span></div>
+        <div class="type-pick" id="type-pick"></div>
+        <label class="field"><span data-t="sNameEn"></span><input type="text" id="n-name" dir="ltr" autocomplete="off"></label>
+        <label class="field"><span data-t="sNameAr"></span><input type="text" id="n-nameAr" dir="rtl" autocomplete="off"></label>
+        <label class="field"><span data-t="bSlug"></span><input type="text" id="n-slug" dir="ltr" autocomplete="off" spellcheck="false">
+          <div class="slug-preview" id="n-slug-prev"></div>
+          <div class="muted small" data-t="bSlugHelp"></div>
+        </label>
+        <label class="field"><span data-t="bPaidUntil"></span><input type="date" id="n-paid"></label>
+        <label class="field"><span data-t="bManagerEmail"></span><input type="email" id="n-email" dir="ltr" autocomplete="off"></label>
+        <label class="field"><span data-t="bManagerPassword"></span><input type="text" id="n-pw" dir="ltr" autocomplete="off"></label>
+        <p class="err" id="n-err"></p>
+        <button class="btn btn-accent btn-block" type="submit" id="n-submit" data-t="bCreate"></button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
+<script src="../assets/vq.js"></script>
+<script>
+(function () {
+  'use strict';
+  var t = VQ.t, esc = VQ.esc;
+  var $ = function (id) { return document.getElementById(id); };
+  var fb = VQ.initFirebase(), db = fb.db, auth = fb.auth;
+  var index = {}, accts = {}, users = {}, subs = [];
+
+  VQ.setLang(VQ.getLang());
+  VQ.bindLangButtons();
+  VQ.onLang(function () { renderTypes(); renderList(); });
+
+  function view(id) { ['v-login', 'v-loading', 'v-denied', 'v-app'].forEach(function (v) { $(v).hidden = v !== id; }); }
+
+  $('login-form').addEventListener('submit', function (e) {
+    e.preventDefault(); $('l-err').textContent = '';
+    auth.signInWithEmailAndPassword($('l-email').value.trim(), $('l-pw').value).catch(function () { $('l-err').textContent = t('wrongLogin'); });
+  });
+  document.querySelectorAll('[data-signout]').forEach(function (b) { b.addEventListener('click', function () { auth.signOut(); }); });
+
+  auth.onAuthStateChanged(function (u) {
+    subs.forEach(function (r) { r.off(); }); subs = [];
+    if (!u) { view('v-login'); return; }
+    view('v-loading');
+    db.ref('owners/' + u.uid).once('value').then(function (s) { return s.val() === true; }).catch(function () { return false; }).then(function (ok) {
+      if (!ok) { view('v-denied'); return; }
+      view('v-app');
+      listen(db.ref('index'), function (s) { index = s.val() || {}; syncAccts(); renderList(); });
+      listen(db.ref('users'), function (s) { users = s.val() || {}; renderList(); });
+    });
+  });
+  function listen(ref, cb) { ref.on('value', cb, function (e) { console.warn(e); }); subs.push(ref); }
+  var acctRefs = {};
+  function syncAccts() {
+    Object.keys(index).forEach(function (slug) {
+      if (acctRefs[slug]) return;
+      acctRefs[slug] = db.ref('biz/' + slug + '/acct');
+      listen(acctRefs[slug], function (s) { accts[slug] = s.val() || {}; renderList(); });
+    });
+  }
+
+  /* ---------- list ---------- */
+  function status(a) {
+    if (!a || a.active === false) return { k: 'bOff', c: 'bad' };
+    if (a.paidUntil && a.paidUntil < Date.now()) return { k: 'bExpired', c: 'bad' };
+    return { k: 'bActive', c: 'ok' };
+  }
+  function renderList() {
+    var slugs = Object.keys(index).sort(function (a, b) { return (index[b].created || 0) - (index[a].created || 0); });
+    $('b-count').textContent = slugs.length ? '(' + slugs.length + ')' : '';
+    if (!slugs.length) { $('b-list').innerHTML = '<p class="muted">' + esc(t('noBusinesses')) + '</p>'; return; }
+    $('b-list').innerHTML = slugs.map(function (slug) {
+      var b = index[slug], a = accts[slug] || {}, st = status(a), tp = VQ.TYPES[b.type] || VQ.TYPES.restaurant;
+      var logins = Object.keys(users).filter(function (u) { return users[u].biz === slug; });
+      var paid = a.paidUntil ? VQ.dayKey(a.paidUntil) : '';
+      var cust = VQ.customerUrl(slug);
+      return '<div class="biz-row" data-slug="' + esc(slug) + '">' +
+        '<div class="ic">' + tp.icon + '</div>' +
+        '<div><b>' + esc(VQ.getLang() === 'ar' && b.nameAr ? b.nameAr : b.name) + '</b> <span class="pill ' + st.c + '">' + esc(t(st.k)) + '</span>' +
+          '<div class="meta">' + esc(tp.label[VQ.getLang()]) + ' · <span class="ltr">' + esc(slug) + '</span></div>' +
+          '<div class="meta"><a href="' + esc(cust) + '" target="_blank" rel="noopener">' + esc(t('openCustomer')) + '</a> · ' +
+          '<a href="' + esc(VQ.siteUrl('admin/?b=' + encodeURIComponent(slug))) + '" target="_blank" rel="noopener">' + esc(t('bOpenAdmin')) + '</a> · ' +
+          '<a href="' + esc(cust + '&display=1') + '" target="_blank" rel="noopener">' + esc(t('openDisplay')) + '</a></div></div>' +
+        '<div class="ctrl"><label class="small muted">' + esc(t('bPaidUntil')) + ' <input type="date" data-paid value="' + paid + '"></label>' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-month>' + esc(t('bAddMonth')) + '</button>' +
+          (a.active === false ? '<button class="btn btn-sm" type="button" data-on>' + esc(t('bTurnOn')) + '</button>'
+                              : '<button class="btn btn-danger btn-sm" type="button" data-off>' + esc(t('bTurnOff')) + '</button>') + '</div>' +
+        '<div class="logins"><b>' + esc(t('bLogins')) + '</b><ul>' + logins.map(function (u) {
+            return '<li><span class="ltr">' + esc(users[u].email || u) + '</span> <span class="pill">' + esc(t(users[u].role === 'manager' ? 'roleManager' : 'roleStaff')) + '</span>' +
+              '<button class="btn btn-danger btn-sm" type="button" data-rmuser="' + esc(u) + '">' + esc(t('bRemoveAccess')) + '</button></li>';
+          }).join('') + '</ul>' +
+          '<div class="add-login"><input type="email" dir="ltr" placeholder="' + esc(t('email')) + '" data-le><input type="text" dir="ltr" placeholder="' + esc(t('password')) + '" data-lp>' +
+          '<select data-lr><option value="staff">' + esc(t('roleStaff')) + '</option><option value="manager">' + esc(t('roleManager')) + '</option></select>' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-addlogin>' + esc(t('bAddLogin')) + '</button></div></div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function endOfDay(dateStr) { var p = dateStr.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 23, 59, 59).getTime(); }
+  function fail(e) { console.warn(e); VQ.toast(t('actionFailed'), true); }
+
+  $('b-list').addEventListener('click', function (e) {
+    var row = e.target.closest('.biz-row'); if (!row) return;
+    var slug = row.getAttribute('data-slug'), ref = db.ref('biz/' + slug + '/acct');
+    if (e.target.closest('[data-off]')) ref.update({ active: false }).catch(fail);
+    else if (e.target.closest('[data-on]')) ref.update({ active: true }).catch(fail);
+    else if (e.target.closest('[data-month]')) {
+      var a = accts[slug] || {};
+      var from = new Date(Math.max(a.paidUntil || 0, Date.now()));
+      from.setMonth(from.getMonth() + 1);
+      ref.update({ paidUntil: endOfDay(VQ.dayKey(from.getTime())) }).catch(fail);
+    } else if (e.target.closest('[data-rmuser]')) {
+      var uid = e.target.closest('[data-rmuser]').getAttribute('data-rmuser');
+      if (confirm(t('removeAccessConfirm'))) db.ref('users/' + uid).remove().catch(fail);
+    } else if (e.target.closest('[data-addlogin]')) {
+      var em = row.querySelector('[data-le]').value.trim(), pw = row.querySelector('[data-lp]').value, rl = row.querySelector('[data-lr]').value;
+      createLogin(em, pw).then(function (uid) { return db.ref('users/' + uid).set({ biz: slug, role: rl, email: em }); })
+        .then(function () { VQ.toast(t('loginAdded')); }).catch(function (err) { VQ.toast(loginError(err), true); });
+    }
+  });
+  $('b-list').addEventListener('change', function (e) {
+    if (!e.target.matches('[data-paid]') || !e.target.value) return;
+    var slug = e.target.closest('.biz-row').getAttribute('data-slug');
+    db.ref('biz/' + slug + '/acct').update({ paidUntil: endOfDay(e.target.value) }).catch(fail);
+  });
+
+  /* ---------- create logins without signing the owner out ---------- */
+  function createLogin(email, pw) {
+    if (!pw || pw.length < 6) return Promise.reject({ code: 'auth/weak-password' });
+    var sec = firebase.apps.filter(function (a) { return a.name === 'creator'; })[0] || firebase.initializeApp(VQ.CONFIG, 'creator');
+    return sec.auth().createUserWithEmailAndPassword(email, pw).then(function (cred) {
+      var uid = cred.user.uid;
+      return sec.auth().signOut().then(function () { return uid; });
+    });
+  }
+  function loginError(err) {
+    var c = err && err.code;
+    if (c === 'auth/email-already-in-use') return t('bEmailUsed');
+    if (c === 'auth/weak-password') return t('bWeakPw');
+    if (c === 'auth/invalid-email') return t('wrongLogin');
+    return t('actionFailed');
+  }
+
+  /* ---------- new business ---------- */
+  function renderTypes() {
+    var cur = (document.querySelector('input[name=btype]:checked') || {}).value || 'restaurant';
+    $('type-pick').innerHTML = Object.keys(VQ.TYPES).map(function (k) {
+      var tp = VQ.TYPES[k];
+      return '<label><input type="radio" name="btype" value="' + k + '"' + (k === cur ? ' checked' : '') + '> ' + tp.icon + ' ' + esc(tp.label[VQ.getLang()]) + '</label>';
+    }).join('');
+  }
+  renderTypes();
+  var slugTouched = false;
+  function slugify(s) { return s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
+  function updSlugPrev() { $('n-slug-prev').textContent = $('n-slug').value ? VQ.customerUrl($('n-slug').value) : ''; }
+  $('n-name').addEventListener('input', function () { if (!slugTouched) { $('n-slug').value = slugify(this.value); updSlugPrev(); } });
+  $('n-slug').addEventListener('input', function () { slugTouched = true; updSlugPrev(); });
+  var d = new Date(); d.setMonth(d.getMonth() + 1); $('n-paid').value = VQ.dayKey(d.getTime());
+
+  $('new-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = $('n-err'); err.textContent = '';
+    var type = document.querySelector('input[name=btype]:checked').value, tp = VQ.TYPES[type];
+    var name = $('n-name').value.trim(), nameAr = $('n-nameAr').value.trim(), slug = $('n-slug').value.trim().toLowerCase();
+    var email = $('n-email').value.trim(), pw = $('n-pw').value;
+    if (!name && !nameAr) { err.textContent = t('bNeedName'); return; }
+    if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(slug)) { err.textContent = t('bSlugBad'); return; }
+    if (index[slug]) { err.textContent = t('bSlugTaken'); return; }
+    if (!$('n-paid').value) { $('n-paid').focus(); return; }
+    var btn = $('n-submit'); btn.disabled = true;
+    var mk = email ? createLogin(email, pw) : Promise.resolve(null);
+    mk.then(function (uid) {
+      var now = Date.now(), upd = {};
+      var svcs = {};
+      tp.services.forEach(function (s) { svcs[db.ref('x').push().key] = { en: s.en, ar: s.ar, min: s.min }; });
+      upd['index/' + slug] = { name: name || nameAr, nameAr: nameAr, type: type, created: now };
+      upd['biz/' + slug + '/acct'] = { active: true, paidUntil: endOfDay($('n-paid').value), created: now, plan: 'standard' };
+      upd['biz/' + slug + '/pub/profile'] = { name: name || nameAr, nameAr: nameAr, type: type, brand: tp.brand, accent: tp.accent, ticketMode: tp.ticketMode, prefix: tp.prefix, perTeam: tp.perTeam, lang: 'ar' };
+      upd['biz/' + slug + '/pub/services'] = svcs;
+      upd['biz/' + slug + '/pub/state'] = { day: VQ.dayKey(), counter: 0 };
+      if (uid) upd['users/' + uid] = { biz: slug, role: 'manager', email: email };
+      return db.ref().update(upd);
+    }).then(function () {
+      VQ.toast(t('bCreated'));
+      ['n-name', 'n-nameAr', 'n-slug', 'n-email', 'n-pw'].forEach(function (f) { $(f).value = ''; });
+      slugTouched = false; updSlugPrev();
+    }).catch(function (er) { console.warn(er); err.textContent = er && er.code && er.code.indexOf('auth/') === 0 ? loginError(er) : t('actionFailed'); })
+      .then(function () { btn.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>

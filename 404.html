@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VQ</title>
+<script>
+  // Pretty links: /c/burger-boss  ->  /c/?b=burger-boss
+  (function () {
+    var m = location.pathname.match(/^(.*)\/c\/([a-z0-9-]+)\/?$/i);
+    if (m) {
+      var extra = location.search ? '&' + location.search.slice(1) : '';
+      location.replace(m[1] + '/c/?b=' + m[2].toLowerCase() + extra + location.hash);
+    }
+  })();
+</script>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #111; color: #fff; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; text-align: center; padding: 16px; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { color: #bbb; margin: 0; }
+</style>
+</head>
+<body>
+  <div>
+    <h1>هذه الصفحة غير موجودة · Page not found</h1>
+    <p>امسح رمز QR مرة أخرى · Scan the QR code again</p>
+  </div>
+</body>
+</html>
