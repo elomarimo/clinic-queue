@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VQ</title>
-<meta name="theme-color" content="#1B2BA6">
+<meta name="theme-color" content="#17181D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="../assets/vq-logo.png">
@@ -13,6 +13,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/vq.css">
+<script>
+  // Use this business's colors from the last visit, so the page never shows another business's colors
+  (function () { try {
+    var b = new URLSearchParams(location.search).get('b');
+    var c = b && JSON.parse(localStorage.getItem('vq_brand_' + b.toLowerCase()) || 'null');
+    if (c) { var s = document.documentElement.style; s.setProperty('--brand', c[0]); s.setProperty('--accent', c[1]); }
+  } catch (e) {} })();
+</script>
 </head>
 <body class="cust">
 
@@ -158,7 +166,7 @@
     if (profile) {
       VQ.setType(profile.type);
       if (!VQ.hasStoredLang()) VQ.setLang(profile.lang || 'ar');
-      VQ.applyBrand(profile);
+      VQ.applyBrand(profile, slug);
     }
     render();
   }, function () { loaded.profile = true; profile = null; render(); });

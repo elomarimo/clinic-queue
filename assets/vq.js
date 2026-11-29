@@ -477,12 +477,14 @@
   function bizName(p) { if (!p) return ''; return (lang === 'ar' && p.nameAr) ? p.nameAr : (p.name || p.nameAr || ''); }
   function svcName(s) { if (!s) return ''; return (lang === 'ar' && s.ar) ? s.ar : (s.en || s.ar || ''); }
 
-  function applyBrand(p) {
+  function applyBrand(p, slug) {
+    var brand = (p && p.brand) || '#17181D', accent = (p && p.accent) || '#F08A24';
     var r = document.documentElement.style;
-    r.setProperty('--brand', (p && p.brand) || '#1B2BA6');
-    r.setProperty('--accent', (p && p.accent) || '#E3101C');
+    r.setProperty('--brand', brand);
+    r.setProperty('--accent', accent);
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', (p && p.brand) || '#1B2BA6');
+    if (m) m.setAttribute('content', brand);
+    if (slug) setStored('vq_brand_' + slug, JSON.stringify([brand, accent]));
   }
 
   function initFirebase() {
