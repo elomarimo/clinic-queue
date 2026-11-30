@@ -496,7 +496,7 @@
     var tm = B.pickTeam(profile, locks, team, bk.d, bk.tm, bk.s, len, now);
     if (!tm) { taken(); return; }
     var id = base.child('pub/bk').push().key, upd = {};
-    upd['pub/bk/' + id] = { d: bk.d, s: bk.s, e: bk.s + B.roundLen(len), tm: tm, svc: bk.svc, st: 'ok', src: 'web', k: B.key(bk.s), code: B.shortCode(id), c: now };
+    upd['pub/bk/' + id] = { d: bk.d, s: bk.s, e: bk.s + B.roundLen(len), tm: tm, svc: bk.svc, st: 'ok', src: 'web', k: B.key(bk.s), code: B.shortCode(id), c: now, lg: VQ.getLang() };
     upd['priv/bk/' + id] = { name: name, phone: phone, note: bk.note.trim() };
     B.lockKeys(bk.s, len).forEach(function (k) { upd['pub/lock/' + bk.d + '/' + tm + '/' + k] = id; });
     submitting = true; $('bk-submit').disabled = true;

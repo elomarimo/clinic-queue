@@ -938,7 +938,7 @@
     var b = pubBk[id], p = privBk[id] || {};
     if (!b) return;
     if (!p.phone) { VQ.toast(t('waNoPhone'), true); return; }
-    var msg = VQ.withLang(custLang(), function () {
+    var msg = VQ.withLang(b.lg || custLang(), function () {
       var tn = b.tm && b.tm !== '_' ? teamName(b.tm) : '';
       var m = t('waBooking', {
         biz: VQ.bizName(profile), svc: svcLabel(b.svc), team: tn ? ' - ' + tn : '',
