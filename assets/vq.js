@@ -444,6 +444,12 @@
     });
   }
 
+  /* Run fn with another language (used for messages written in the business's customer language) */
+  function withLang(l, fn) {
+    var keep = lang; lang = l === 'en' ? 'en' : 'ar';
+    try { return fn(); } finally { lang = keep; }
+  }
+
   function applyI18n(root) {
     root = root || document;
     root.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
@@ -571,7 +577,24 @@
     esc: esc, bizName: bizName, svcName: svcName, applyBrand: applyBrand, initFirebase: initFirebase,
     toast: toast, dayKey: dayKey, monthKey: monthKey, fmtTime: fmtTime, fmtDate: fmtDate, minsBetween: minsBetween,
     sortQueue: sortQueue, toList: toList, siteUrl: siteUrl, customerUrl: customerUrl, resizeImage: resizeImage,
-    downloadCsv: downloadCsv, makeQr: makeQr, getStored: getStored, setStored: setStored
+    downloadCsv: downloadCsv, makeQr: makeQr, getStored: getStored, setStored: setStored, withLang: withLang,
+    /* WhatsApp: local Libyan numbers (09x...) become 2189x...; other countries need their code typed */
+    waNumber: function (phone, cc) {
+      var d = String(phone || '').replace(/\D/g, '');
+      cc = String(cc || '218');
+      if (!d) return '';
+      if (d.indexOf('00') === 0) return d.slice(2);
+      if (d.indexOf(cc) === 0 && d.length > 9) return d;
+      if (d.charAt(0) === '0') return cc + d.slice(1);
+      if (d.length <= 9) return cc + d;
+      return d;
+    },
+    waOpen: function (phone, text, cc) {
+      var n = window.VQ.waNumber(phone, cc);
+      if (!n) return false;
+      window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+      return true;
+    }
   };
 })();
 
@@ -773,4 +796,27 @@
     lockKeys: lockKeys, freeStarts: freeStarts, slotsFor: slotsFor, pickTeam: pickTeam, teamIds: teamIds, shortCode: shortCode, ics: ics,
     enabledFor: function (p) { return !!p && p.booking === true; }
   };
+})();
+
+/* ---------- WhatsApp message texts ---------- */
+(function () {
+  var VQ = window.VQ;
+  Object.assign(VQ.STR.en, {
+    actWa: 'WhatsApp',
+    waTrack: '{biz}: your number is {tk}.\nTrack your turn here:\n{url}',
+    waReady: "{biz}: it's your turn! Number {tk}, please come to {place}.",
+    waReadyTeam: "{biz}: it's your turn! Number {tk}, please come to {name}.",
+    waBooking: '{biz}: your booking is confirmed.\n{svc}{team}\n{day} at {time}\nBooking code: {code}\nYour booking: {url}',
+    waBookingCall: '\nTo change or cancel, call {phone}.',
+    waNoPhone: 'Add a phone number first.'
+  });
+  Object.assign(VQ.STR.ar, {
+    actWa: 'واتساب',
+    waTrack: '{biz}: رقمك هو {tk}.\nتابع دورك من هنا:\n{url}',
+    waReady: '{biz}: جاء دورك! الرقم {tk}، تفضل إلى {place}.',
+    waReadyTeam: '{biz}: جاء دورك! الرقم {tk}، تفضل إلى {name}.',
+    waBooking: '{biz}: تم تأكيد حجزك.\n{svc}{team}\n{day} الساعة {time}\nرمز الحجز: {code}\nحجزك: {url}',
+    waBookingCall: '\nللتعديل أو الإلغاء اتصل على {phone}.',
+    waNoPhone: 'أضف رقم الهاتف أولاً.'
+  });
 })();

@@ -370,7 +370,9 @@
     myBkRef = base.child('pub/bk/' + id);
     myBkRef.on('value', function (s) { myBkData = s.val(); render(); }, function () {});
   }
-  var savedBk = VQ.getStored('vq_bk_' + slug);
+  var linkBk = P.get('bk');
+  if (linkBk) { VQ.setStored('vq_bk_' + slug, linkBk); mode = 'booked'; }
+  var savedBk = linkBk || VQ.getStored('vq_bk_' + slug);
   if (savedBk) watchMine(savedBk);
 
   function renderEntry() {

@@ -265,3 +265,5 @@ body.display { background: var(--brand); color: #fff; min-height: 100vh; overflo
 .closed-list span { background: var(--bg); border-radius: 999px; padding: 3px 4px 3px 10px; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; direction: ltr; }
 .closed-list button { appearance: none; border: 0; background: transparent; cursor: pointer; color: var(--bad); font-size: 15px; }
 .enter-actions { display: grid; gap: 10px; }
+
+.btn-wa { background: #1FA855; color: #fff; }

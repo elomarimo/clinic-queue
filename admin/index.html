@@ -494,6 +494,7 @@
     var b = e.target.closest('button[data-a]'); if (!b) return;
     var id = b.getAttribute('data-id'), a = b.getAttribute('data-a');
     if (a === 'qr') { showTicketQr(id); return; }
+    if (a === 'wa') { sendQueueWa(id); return; }
     act(function (upd, now) {
       if (a === 'call') callUpd(upd, id, pubQ[id] && pubQ[id].tm, now);
       else if (a === 'recall') upd['pub/q/' + id + '/ct'] = now;
@@ -533,6 +534,7 @@
           '<button class="btn btn-sm" type="button" data-a="done" data-id="' + e.id + '">' + esc(t('actDone')) + '</button>'
         : '<button class="btn btn-sm btn-accent" type="button" data-a="call" data-id="' + e.id + '">' + esc(t('actCall')) + '</button>' +
           '<button class="btn btn-sm btn-ghost" type="button" data-a="skip" data-id="' + e.id + '">' + esc(t('actSkip')) + '</button>';
+      if (p.phone) acts += '<button class="btn btn-sm btn-wa" type="button" data-a="wa" data-id="' + e.id + '">' + esc(t('actWa')) + '</button>';
       acts += '<button class="btn btn-sm btn-ghost" type="button" data-a="qr" data-id="' + e.id + '">QR</button>';
       return '<tr>' +
         '<td data-l="' + esc(t('colTicket')) + '"><span class="tk" style="font-size:17px">' + esc(e.tk) + '</span></td>' +
@@ -787,6 +789,7 @@
           '<button class="btn btn-sm btn-ghost" type="button" data-b="ns" data-id="' + b.id + '">' + esc(t('actSkip')) + '</button>' +
           '<button class="btn btn-sm btn-danger" type="button" data-b="x" data-id="' + b.id + '">' + esc(t('actCancel')) + '</button>'
         : '';
+      if (p.phone && st !== 'x') acts += '<button class="btn btn-sm btn-wa" type="button" data-b="wa" data-id="' + b.id + '">' + esc(t('actWa')) + '</button>';
       return '<tr><td data-l="' + esc(t('colTime')) + '" class="ltr"><b>' + esc(B.fmtClock(b.s)) + '</b><div class="muted small">' + esc(B.fmtClock(b.e)) + '</div></td>' +
         '<td data-l="' + esc(t('colName')) + '">' + esc(p.name || t('guest')) + (p.phone ? '<div class="muted small ltr">' + esc(p.phone) + '</div>' : '') + (p.note ? '<div class="muted small">' + esc(p.note) + '</div>' : '') + '</td>' +
         '<td data-l="' + esc(t('colService')) + '">' + esc(svcLabel(b.svc)) + '</td>' +
@@ -847,6 +850,7 @@
     var btn = e.target.closest('button[data-b]'); if (!btn || locked()) return;
     var id = btn.getAttribute('data-id'), a = btn.getAttribute('data-b'), b = pubBk[id]; if (!b) return;
     b.id = id;
+    if (a === 'wa') { sendBookingWa(id); return; }
     if (a === 'x' && !confirm(t('bkCancelConfirm'))) return;
     if (a === 'arr') {
       var p = privBk[id] || {};
@@ -912,6 +916,39 @@
     upd['pub/profile/minNotice'] = Math.min(72, Math.max(0, parseInt($('s-notice').value, 10) || 0));
     upd['pub/profile/hours'] = hours;
     upd['pub/profile/closed'] = Object.keys(closedSet).length ? closedSet : null;
+  }
+
+  /* ---------- WhatsApp messages (written in the business's customer language) ---------- */
+  function custLang() { return profile.lang || 'ar'; }
+  function sendQueueWa(id) {
+    var e = pubQ[id], p = privQ[id] || {};
+    if (!e) return;
+    if (!p.phone) { VQ.toast(t('waNoPhone'), true); return; }
+    var msg = VQ.withLang(custLang(), function () {
+      var biz = VQ.bizName(profile);
+      if (e.st === 'c') {
+        var tn = profile.perTeam && e.tm ? teamName(e.tm) : '';
+        return tn ? t('waReadyTeam', { biz: biz, tk: e.tk, name: tn }) : t('waReady', { biz: biz, tk: e.tk });
+      }
+      return t('waTrack', { biz: biz, tk: e.tk, url: VQ.customerUrl(slug, e.tk) });
+    });
+    VQ.waOpen(p.phone, msg, profile.cc);
+  }
+  function sendBookingWa(id) {
+    var b = pubBk[id], p = privBk[id] || {};
+    if (!b) return;
+    if (!p.phone) { VQ.toast(t('waNoPhone'), true); return; }
+    var msg = VQ.withLang(custLang(), function () {
+      var tn = b.tm && b.tm !== '_' ? teamName(b.tm) : '';
+      var m = t('waBooking', {
+        biz: VQ.bizName(profile), svc: svcLabel(b.svc), team: tn ? ' - ' + tn : '',
+        day: B.fmtDay(b.d), time: B.fmtClock(b.s), code: b.code || '',
+        url: VQ.customerUrl(slug) + '&bk=' + encodeURIComponent(id)
+      });
+      if (profile.phone) m += t('waBookingCall', { phone: profile.phone });
+      return m;
+    });
+    VQ.waOpen(p.phone, msg, profile.cc);
   }
 
   // keep "waited" minutes fresh
