@@ -820,3 +820,39 @@
     waNoPhone: 'أضف رقم الهاتف أولاً.'
   });
 })();
+
+/* ---------- Customer cancel / change booking ---------- */
+(function () {
+  var VQ = window.VQ;
+  VQ.book.token = function () {
+    var a = new Uint8Array(18), c = window.crypto || window.msCrypto;
+    if (c && c.getRandomValues) c.getRandomValues(a); else for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+    return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  };
+  Object.assign(VQ.STR.en, {
+    bkCancelBtn: 'Cancel booking',
+    bkChangeBtn: 'Change day or time',
+    bkCancelAsk: 'Cancel this booking? The time will be given to someone else.',
+    bkCancelledToast: 'Your booking was cancelled',
+    bkTooLate: 'Your appointment is too close to change it online.',
+    bkConfirmChange: 'Confirm new time',
+    bkMovedTitle: 'This booking was moved',
+    bkOpenNew: 'View my new booking',
+    bkMovedTo: 'Moved to {when}',
+    bkByCustomer: 'Cancelled by customer',
+    bkChangedToast: 'Your booking was changed'
+  });
+  Object.assign(VQ.STR.ar, {
+    bkCancelBtn: 'إلغاء الحجز',
+    bkChangeBtn: 'تغيير اليوم أو الوقت',
+    bkCancelAsk: 'هل تريد إلغاء هذا الحجز؟ سيصبح الوقت متاحاً لغيرك.',
+    bkCancelledToast: 'تم إلغاء حجزك',
+    bkTooLate: 'موعدك قريب جداً ولا يمكن تغييره عبر الإنترنت.',
+    bkConfirmChange: 'تأكيد الموعد الجديد',
+    bkMovedTitle: 'تم نقل هذا الحجز',
+    bkOpenNew: 'عرض حجزي الجديد',
+    bkMovedTo: 'نُقل إلى {when}',
+    bkByCustomer: 'ألغاه العميل',
+    bkChangedToast: 'تم تغيير حجزك'
+  });
+})();

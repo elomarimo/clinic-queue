@@ -362,6 +362,7 @@
     on(base.child('pub/bk'), function (s) { pubBk = s.val() || {}; renderBookings(); });
     on(base.child('priv/bk'), function (s) { privBk = s.val() || {}; renderBookings(); });
     on(base.child('pub/lock'), function (s) { locks = s.val() || {}; renderBookings(); });
+    on(base.child('sec'), function (s) { secs = s.val() || {}; });
     on(base.child('priv/hist/' + VQ.monthKey()), function (s) { todayHist = s.val() || {}; renderStats(); });
     on(db.ref('.info/connected'), function (s) { $('h-live').classList.toggle('off', s.val() === false); });
     $('tab-settings').hidden = !(role === 'manager' || role === 'owner');
@@ -764,7 +765,7 @@
 
   /* ---------- bookings (spas, beauty centers) ---------- */
   var B = VQ.book;
-  var pubBk = {}, privBk = {}, locks = {}, closedSet = {};
+  var pubBk = {}, privBk = {}, locks = {}, closedSet = {}, secs = {};
   function bookingOn() { return B.enabledFor(profile); }
   function renderBookTab() {
     var on = bookingOn();
@@ -778,25 +779,30 @@
     if (!base || tab !== 'bookings') return;
     var d = selDay();
     $('bk-day-label').textContent = B.fmtDay(d);
-    var rows = VQ.toList(pubBk).filter(function (b) { return b.d === d && b.st !== 'x'; }).sort(function (a, b) { return a.s - b.s; });
+    var rows = VQ.toList(pubBk).filter(function (b) { return b.d === d; }).sort(function (a, b) { return (a.st === 'x') - (b.st === 'x') || a.s - b.s; });
     var showTeam = teamList(false).length > 0;
     $('bk-th-team').hidden = !showTeam;
     $('bk-body').innerHTML = rows.length ? rows.map(function (b) {
       var p = privBk[b.id] || {}, st = b.st || 'ok';
       var pillCls = st === 'ok' ? 'ok' : st === 'arr' ? '' : 'bad';
+      var stText = t('bkStatus_' + st);
+      if (st === 'x' && b.by === 'c') {
+        var nb = b.mv && pubBk[b.mv];
+        stText = nb ? t('bkMovedTo', { when: B.fmtDay(nb.d, { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + B.fmtClock(nb.s) }) : t('bkByCustomer');
+      }
       var acts = st === 'ok'
         ? '<button class="btn btn-sm btn-accent" type="button" data-b="arr" data-id="' + b.id + '">' + esc(t('actArrived')) + '</button>' +
           '<button class="btn btn-sm btn-ghost" type="button" data-b="ns" data-id="' + b.id + '">' + esc(t('actSkip')) + '</button>' +
           '<button class="btn btn-sm btn-danger" type="button" data-b="x" data-id="' + b.id + '">' + esc(t('actCancel')) + '</button>'
         : '';
       if (p.phone && st !== 'x') acts += '<button class="btn btn-sm btn-wa" type="button" data-b="wa" data-id="' + b.id + '">' + esc(t('actWa')) + '</button>';
-      return '<tr><td data-l="' + esc(t('colTime')) + '" class="ltr"><b>' + esc(B.fmtClock(b.s)) + '</b><div class="muted small">' + esc(B.fmtClock(b.e)) + '</div></td>' +
+      return '<tr' + (st === 'x' ? ' class="row-off"' : '') + '><td data-l="' + esc(t('colTime')) + '" class="ltr"><b>' + esc(B.fmtClock(b.s)) + '</b><div class="muted small">' + esc(B.fmtClock(b.e)) + '</div></td>' +
         '<td data-l="' + esc(t('colName')) + '">' + esc(p.name || t('guest')) + (p.phone ? '<div class="muted small ltr">' + esc(p.phone) + '</div>' : '') + (p.note ? '<div class="muted small">' + esc(p.note) + '</div>' : '') + '</td>' +
         '<td data-l="' + esc(t('colService')) + '">' + esc(svcLabel(b.svc)) + '</td>' +
         (showTeam ? '<td data-l="' + esc(t('colTeam')) + '">' + esc(bkTeamName(b.tm) || '—') + '</td>' : '') +
         '<td data-l="' + esc(t('bkCode')) + '" class="ltr">' + esc(b.code || '') + '</td>' +
         '<td data-l="' + esc(t('colSource')) + '"><span class="pill">' + esc(t(b.src === 'web' ? 'bkFromWeb' : 'bkFromStaff')) + '</span></td>' +
-        '<td data-l="' + esc(t('colStatus')) + '"><span class="pill ' + pillCls + '">' + esc(t('bkStatus_' + st)) + '</span></td>' +
+        '<td data-l="' + esc(t('colStatus')) + '"><span class="pill ' + pillCls + '">' + esc(stText) + '</span></td>' +
         '<td class="acts-cell"><div class="acts">' + acts + '</div></td></tr>';
     }).join('') : '<tr><td colspan="8" class="empty-row">' + esc(t('bkNoneDay')) + '</td></tr>';
     renderBkForm();
@@ -835,6 +841,7 @@
     var id = base.child('pub/bk').push().key, upd = {};
     upd['pub/bk/' + id] = { d: d, s: s, e: s + B.roundLen(len), tm: tm, svc: svc, st: 'ok', src: 'staff', k: B.key(s), code: B.shortCode(id), c: Date.now() };
     upd['priv/bk/' + id] = { name: name, phone: phone, note: $('bkf-note').value.trim(), by: userEmail };
+    upd['sec/' + id] = B.token();
     B.lockKeys(s, len).forEach(function (k) { upd['pub/lock/' + d + '/' + tm + '/' + k] = id; });
     base.update(upd).then(function () {
       VQ.toast(t('bkAdded'));
@@ -943,7 +950,7 @@
       var m = t('waBooking', {
         biz: VQ.bizName(profile), svc: svcLabel(b.svc), team: tn ? ' - ' + tn : '',
         day: B.fmtDay(b.d), time: B.fmtClock(b.s), code: b.code || '',
-        url: VQ.customerUrl(slug) + '&bk=' + encodeURIComponent(id)
+        url: VQ.customerUrl(slug) + '&bk=' + encodeURIComponent(id) + (secs[id] ? '&k=' + secs[id] : '')
       });
       if (profile.phone) m += t('waBookingCall', { phone: profile.phone });
       return m;

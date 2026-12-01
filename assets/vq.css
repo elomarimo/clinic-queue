@@ -267,3 +267,5 @@ body.display { background: var(--brand); color: #fff; min-height: 100vh; overflo
 .enter-actions { display: grid; gap: 10px; }
 
 .btn-wa { background: #1FA855; color: #fff; }
+
+.tbl tr.row-off td { opacity: .5; }

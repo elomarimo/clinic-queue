@@ -85,6 +85,14 @@
         <div class="code-box" id="bkd-code"></div>
         <div class="summary" id="bkd-summary" style="text-align:start"></div>
         <p class="small" id="bkd-call"></p>
+        <div id="bkd-manage" hidden>
+          <button class="btn btn-block" id="bkd-change" type="button" data-t="bkChangeBtn"></button>
+          <div style="height:10px"></div>
+          <button class="btn btn-danger btn-block" id="bkd-cancel" type="button" data-t="bkCancelBtn"></button>
+          <div style="height:10px"></div>
+        </div>
+        <button class="btn btn-block" id="bkd-newbk" type="button" data-t="bkOpenNew" hidden></button>
+        <div style="height:10px" id="bkd-newbk-gap" hidden></div>
         <button class="btn btn-ghost btn-block" id="bkd-cal" type="button" data-t="bkAddCal"></button>
         <div style="height:10px"></div>
         <button class="btn btn-accent btn-block" id="bkd-again" type="button" data-t="bkAnother"></button>
@@ -350,7 +358,8 @@
   var pendingBook = P.has('book');
   function bookingOn() { return B.enabledFor(profile); }
   function hasTeam() { return Object.keys(team).length > 0; }
-  function stepList() { return hasTeam() ? [1, 2, 3, 4, 5] : [1, 3, 4, 5]; }
+  function stepList() { if (bk && bk.moveFrom) return [3, 4, 5]; return hasTeam() ? [1, 2, 3, 4, 5] : [1, 3, 4, 5]; }
+  function tokOf(id) { return VQ.getStored('vq_bkk_' + id); }
   function svcMins(id) { var s = services[id]; return (s && +s.min) || 30; }
   function bookDays() {
     var n = Math.min(90, Math.max(1, +profile.bookDays || 30)), out = [], d = VQ.dayKey();
@@ -371,7 +380,7 @@
     myBkRef.on('value', function (s) { myBkData = s.val(); render(); }, function () {});
   }
   var linkBk = P.get('bk');
-  if (linkBk) { VQ.setStored('vq_bk_' + slug, linkBk); mode = 'booked'; }
+  if (linkBk) { VQ.setStored('vq_bk_' + slug, linkBk); mode = 'booked'; if (P.get('k')) VQ.setStored('vq_bkk_' + linkBk, P.get('k')); }
   var savedBk = linkBk || VQ.getStored('vq_bk_' + slug);
   if (savedBk) watchMine(savedBk);
 
@@ -460,7 +469,7 @@
         '<label class="field"><span>' + esc(t('bkPhone')) + '</span><input type="tel" id="bk-phone" dir="ltr" autocomplete="tel" value="' + esc(bk.phone) + '"></label>' +
         '<label class="field"><span>' + esc(t('bkNote')) + '</span><input type="text" id="bk-note" value="' + esc(bk.note) + '"></label>' +
         '<p class="err" id="bk-err">' + esc(bkError) + '</p>' +
-        '<button class="btn btn-accent btn-block" type="button" id="bk-submit">' + esc(t('bkConfirm')) + '</button>';
+        '<button class="btn btn-accent btn-block" type="button" id="bk-submit">' + esc(t(bk.moveFrom ? 'bkConfirmChange' : 'bkConfirm')) + '</button>';
     }
     $('bk-body').innerHTML = body;
   }
@@ -483,7 +492,7 @@
   $('bk-back').addEventListener('click', function () {
     var list = stepList(), i = list.indexOf(bk.step);
     bkError = '';
-    if (i <= 0) { mode = 'enter'; render(); return; }
+    if (i <= 0) { mode = bk.moveFrom ? 'booked' : 'enter'; render(); return; }
     bk.step = list[i - 1]; renderBook(true);
   });
 
@@ -499,25 +508,68 @@
     upd['pub/bk/' + id] = { d: bk.d, s: bk.s, e: bk.s + B.roundLen(len), tm: tm, svc: bk.svc, st: 'ok', src: 'web', k: B.key(bk.s), code: B.shortCode(id), c: now, lg: VQ.getLang() };
     upd['priv/bk/' + id] = { name: name, phone: phone, note: bk.note.trim() };
     B.lockKeys(bk.s, len).forEach(function (k) { upd['pub/lock/' + bk.d + '/' + tm + '/' + k] = id; });
+    var tok = B.token();
+    upd['sec/' + id] = tok;
+    var moving = bk.moveFrom;
+    if (moving) cancelUpd(upd, moving, bk.moveFromData, id);
     submitting = true; $('bk-submit').disabled = true;
     base.update(upd).then(function () {
+      VQ.setStored('vq_bkk_' + id, tok);
+      VQ.setStored('vq_bkp_' + id, JSON.stringify({ name: name, phone: phone }));
+      if (moving) VQ.toast(t('bkChangedToast'));
       VQ.setStored('vq_bk_' + slug, id); watchMine(id);
       mode = 'booked'; render(); window.scrollTo(0, 0);
     }).catch(function () { taken(); }).then(function () { submitting = false; var x = $('bk-submit'); if (x) x.disabled = false; });
   }
 
+  /* Cancel my booking (also used when moving it): needs the secret key saved on this phone */
+  function cancelUpd(upd, id, b, movedTo) {
+    upd['pub/bk/' + id + '/st'] = 'x';
+    upd['pub/bk/' + id + '/cx'] = tokOf(id);
+    upd['pub/bk/' + id + '/by'] = 'c';
+    if (movedTo) upd['pub/bk/' + id + '/mv'] = movedTo;
+    B.lockKeys(b.s, b.e - b.s).forEach(function (k) {
+      if (locks[b.d] && locks[b.d][b.tm] && locks[b.d][b.tm][k] === id) upd['pub/lock/' + b.d + '/' + b.tm + '/' + k] = null;
+    });
+  }
+  function canManage(b) {
+    if (!b || (b.st || 'ok') !== 'ok' || !tokOf(myBk)) return false;
+    var start = B.dateOf(b.d).getTime() + b.s * 60000;
+    return start - Date.now() > (+profile.minNotice || 0) * 3600000;
+  }
+  $('bkd-cancel').addEventListener('click', function () {
+    var b = myBkData; if (!canManage(b) || !confirm(t('bkCancelAsk'))) return;
+    var upd = {}; cancelUpd(upd, myBk, b);
+    base.update(upd).then(function () { VQ.toast(t('bkCancelledToast')); }).catch(function () { VQ.toast(t('actionFailed'), true); });
+  });
+  $('bkd-change').addEventListener('click', function () {
+    var b = myBkData; if (!canManage(b)) return;
+    var who = {}; try { who = JSON.parse(VQ.getStored('vq_bkp_' + myBk) || '{}') || {}; } catch (e) {}
+    bk = { step: 3, svc: b.svc, tm: b.tm === '_' ? '' : b.tm, d: '', s: null, name: who.name || '', phone: who.phone || '', note: '', moveFrom: myBk, moveFromData: b };
+    bkError = ''; watchLocks(); mode = 'book'; render(); window.scrollTo(0, 0);
+  });
+  $('bkd-newbk').addEventListener('click', function () {
+    var b = myBkData; if (!b || !b.mv) return;
+    VQ.setStored('vq_bk_' + slug, b.mv);
+    watchMine(b.mv); render();
+  });
+
   function renderBooked() {
     show('s-booked');
     var b = myBkData;
-    if (!b) { $('bkd-title').textContent = t('loading'); $('bkd-summary').innerHTML = ''; return; }
+    if (!b) { $('bkd-title').textContent = t('loading'); $('bkd-summary').innerHTML = ''; $('bkd-manage').hidden = true; return; }
     var st = b.st || 'ok';
+    var manage = canManage(b);
+    $('bkd-manage').hidden = !manage;
+    $('bkd-newbk').hidden = $('bkd-newbk-gap').hidden = !(st === 'x' && b.mv);
     $('bkd-mark').hidden = st !== 'ok' && st !== 'arr';
-    $('bkd-title').textContent = st === 'ok' ? t('bkDone') : t('bkStatus_' + st);
+    $('bkd-title').textContent = st === 'ok' ? t('bkDone') : (st === 'x' && b.mv ? t('bkMovedTitle') : t('bkStatus_' + st));
     $('bkd-sub').textContent = st === 'ok' ? t('bkDoneSub') : '';
     $('bkd-code').textContent = b.code || '';
     $('bkd-summary').innerHTML = summaryRows(b.svc, b.tm, b.d, b.s, b.e - b.s);
     var ph = profile.phone || '';
-    $('bkd-call').innerHTML = ph ? esc(t('bkCallToChange')) + ' <a class="ltr" href="tel:' + esc(ph.replace(/[^\d+]/g, '')) + '"><b>' + esc(ph) + '</b></a>' : esc(t('bkContactToChange'));
+    var late = st === 'ok' && tokOf(myBk) && !manage ? esc(t('bkTooLate')) + ' ' : '';
+    $('bkd-call').innerHTML = late + (ph ? esc(t('bkCallToChange')) + ' <a class="ltr" href="tel:' + esc(ph.replace(/[^\d+]/g, '')) + '"><b>' + esc(ph) + '</b></a>' : esc(t('bkContactToChange')));
     $('bkd-cal').hidden = st !== 'ok';
   }
   $('bkd-cal').addEventListener('click', function () {
