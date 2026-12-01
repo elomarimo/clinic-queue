@@ -2,10 +2,422 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Burger Boss · VQ</title>
-<meta http-equiv="refresh" content="0;url=./c/?b=burger-boss">
-<script>location.replace('./c/?b=burger-boss' + location.hash);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VQ · Virtual Queue</title>
+<meta name="description" content="VQ: customers follow their turn and book appointments from their phones. For restaurants, clinics, spas and beauty centers.">
+<meta name="theme-color" content="#17181D">
+<meta property="og:title" content="VQ · Virtual Queue">
+<meta property="og:description" content="Customers follow their turn and book appointments from their phones.">
+<meta property="og:image" content="https://vqueue.io/assets/vq-logo.png">
+<link rel="icon" href="assets/vq-logo.png">
+<link rel="apple-touch-icon" href="assets/vq-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/vq.css">
+<style>
+  :root { --brand: #17181D; --accent: #F08A24; --wa: #1FA855; }
+  body { background: #fff; }
+  .wrap-x { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  /* Header */
+  .h-bar { background: var(--brand); color: #fff; }
+  .h-bar .wrap-x { display: flex; align-items: center; gap: 14px; height: 64px; }
+  .h-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: #fff; text-decoration: none; margin-inline-end: auto; }
+  .h-logo img { width: 38px; height: 38px; border-radius: 9px; }
+  .h-link { color: rgba(255,255,255,.8); font-size: 14px; text-decoration: none; }
+  .h-link:hover { color: #fff; }
+
+  /* Hero */
+  .hero { background: var(--brand); color: #fff; padding: 40px 0 0; overflow: hidden; }
+  .hero .wrap-x { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 40px; align-items: end; }
+  .hero-copy { padding-bottom: 64px; }
+  .hero h1 { font-size: clamp(30px, 5vw, 50px); line-height: 1.2; margin: 0 0 16px; font-weight: 700; letter-spacing: -.01em; max-width: 15ch; }
+  .hero p.lead { font-size: 18px; color: rgba(255,255,255,.78); max-width: 46ch; margin: 0 0 28px; }
+  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-lg { padding: 14px 22px; font-size: 16px; border-radius: 12px; }
+  .btn-wa { background: var(--wa); color: #fff; }
+  .btn-line { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); }
+  .btn-line:hover { background: rgba(255,255,255,.08); filter: none; }
+  .who-line { margin-top: 26px; color: rgba(255,255,255,.6); font-size: 14px; }
+
+  /* Phone (the live demo) */
+  .phone-stage { display: flex; justify-content: center; }
+  .phone { width: 290px; height: 540px; background: #0B0B0E; border-radius: 42px 42px 0 0; padding: 12px 12px 0; box-shadow: 0 -10px 60px rgba(240,138,36,.18); position: relative; }
+  .screen { background: #5B4A7A; height: 100%; border-radius: 32px 32px 0 0; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+  .scr-head { display: flex; align-items: center; gap: 8px; color: #fff; padding: 22px 16px 10px; font-weight: 700; font-size: 14px; }
+  .scr-head i { width: 26px; height: 26px; border-radius: 7px; background: #C9A46A; display: inline-block; }
+  .scr-card { background: #fff; color: var(--ink); margin: 6px 12px; border-radius: 16px; padding: 16px; text-align: center; }
+  .scr-card small { color: var(--muted); font-size: 12px; }
+  .scr-tk { font-size: 46px; font-weight: 700; color: #5B4A7A; line-height: 1.1; direction: ltr; font-variant-numeric: tabular-nums; }
+  .scr-state { border-radius: 10px; padding: 8px; font-weight: 700; font-size: 13px; margin: 8px 0 10px; background: #EEF0F4; color: var(--muted); transition: background .3s, color .3s; }
+  .scr-state.next { background: #EFEAF6; color: #5B4A7A; }
+  .scr-state.turn { background: #C9A46A; color: #fff; }
+  .scr-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .scr-pair div { background: #F3F4F7; border-radius: 10px; padding: 8px 4px; }
+  .scr-pair b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .scr-pair span { font-size: 11px; color: var(--muted); }
+  .scr-chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+  .scr-chips span { border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px; font-size: 12px; font-weight: 700; direction: ltr; }
+  .scr-chips span.me { background: #5B4A7A; color: #fff; border-color: #5B4A7A; }
+  .scr-chips span.now { background: #C9A46A; color: #fff; border-color: #C9A46A; }
+  .scr-banner { position: absolute; top: 0; inset-inline: 0; background: #D50000; color: #fff; text-align: center; padding: 30px 10px 14px; transform: translateY(-100%); transition: transform .35s ease; }
+  .scr-banner.on { transform: none; }
+  .scr-banner b { display: block; font-size: 20px; }
+  .scr-banner span { font-size: 12px; opacity: .9; }
+  .scr-foot { margin-top: auto; color: rgba(255,255,255,.7); font-size: 11px; text-align: center; padding: 10px; }
+
+  /* Sections */
+  section.blk { padding: 72px 0; }
+  section.blk.alt { background: var(--bg); }
+  .blk h2 { font-size: clamp(24px, 3.4vw, 34px); line-height: 1.25; margin: 0 0 10px; }
+  .blk .sub { color: var(--muted); font-size: 17px; max-width: 56ch; margin: 0 0 36px; }
+
+  .types { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 2px solid var(--ink); }
+  .types div { padding: 20px 18px 6px 0; }
+  [dir=ltr] .types div { padding: 20px 0 6px 18px; }
+  .types div + div { border-inline-start: 1px solid var(--line); padding-inline-start: 18px; }
+  .types b { display: block; font-size: 18px; margin-bottom: 6px; }
+  .types p { color: var(--muted); font-size: 14px; margin: 0; }
+  .types .ic { font-size: 26px; display: block; margin-bottom: 8px; }
+
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; counter-reset: s; }
+  .steps li { counter-increment: s; }
+  .steps li::before { content: counter(s); display: flex; width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; align-items: center; justify-content: center; margin-bottom: 14px; font-size: 18px; }
+  .steps b { display: block; font-size: 18px; margin-bottom: 4px; }
+  .steps p { color: var(--muted); margin: 0; }
+
+  .feats { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
+  .feats div { padding: 18px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 34px 1fr; gap: 12px; }
+  .feats .ic { font-size: 22px; line-height: 1.3; }
+  .feats b { display: block; font-size: 16px; }
+  .feats p { color: var(--muted); font-size: 14px; margin: 2px 0 0; }
+
+  .try { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .try > div { border: 1px solid var(--line); border-radius: 18px; padding: 26px; background: #fff; }
+  .try h3 { margin: 0 0 6px; font-size: 19px; }
+  .try p { color: var(--muted); margin: 0 0 18px; }
+
+  .contact { background: var(--brand); color: #fff; text-align: center; padding: 72px 0; }
+  .contact h2 { color: #fff; }
+  .contact .sub { color: rgba(255,255,255,.72); margin: 0 auto 28px; }
+  .contact .num { display: block; margin-top: 16px; font-size: 20px; font-weight: 700; direction: ltr; color: #fff; text-decoration: none; letter-spacing: .03em; }
+
+  .f-bar { background: #0E0F13; color: rgba(255,255,255,.55); font-size: 13px; }
+  .f-bar .wrap-x { display: flex; gap: 16px; align-items: center; padding: 18px 20px; flex-wrap: wrap; }
+  .f-bar a { color: rgba(255,255,255,.75); }
+  .f-bar span { margin-inline-end: auto; }
+
+  @media (max-width: 900px) {
+    .hero .wrap-x { grid-template-columns: 1fr; gap: 10px; }
+    .hero-copy { padding-bottom: 20px; }
+    .types { grid-template-columns: 1fr 1fr; }
+    .types div:nth-child(3) { border-inline-start: 0; padding-inline-start: 0; }
+    .steps, .feats, .try { grid-template-columns: 1fr; }
+    .steps { gap: 22px; }
+  }
+  @media (max-width: 520px) {
+    .h-link.hide-sm { display: none; }
+    .types { grid-template-columns: 1fr; }
+    .types div + div { border-inline-start: 0; padding-inline-start: 0; border-top: 1px solid var(--line); }
+    .phone { width: 260px; height: 500px; }
+    section.blk { padding: 52px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .scr-banner, .scr-state { transition: none; } }
+</style>
 </head>
-<body style="background:#1B2BA6"></body>
+<body>
+
+<header class="h-bar">
+  <div class="wrap-x">
+    <a class="h-logo" href="./"><img src="assets/vq-logo.png" alt=""><span>VQ</span></a>
+    <a class="h-link hide-sm" href="admin/" data-t="hStaff"></a>
+    <button class="lang-btn" type="button"></button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap-x">
+    <div class="hero-copy">
+      <h1 data-t="hTitle"></h1>
+      <p class="lead" data-t="hLead"></p>
+      <div class="cta-row">
+        <a class="btn btn-wa btn-lg" id="wa-top" href="#" target="_blank" rel="noopener" data-t="hContact"></a>
+        <a class="btn btn-line btn-lg" href="#try" data-t="hTry"></a>
+      </div>
+      <p class="who-line" data-t="hWho"></p>
+    </div>
+    <div class="phone-stage" aria-hidden="true">
+      <div class="phone">
+        <div class="screen">
+          <div class="scr-banner" id="d-banner"><b data-t="yourTurn"></b><span data-t="hDemoGo"></span></div>
+          <div class="scr-head"><i></i><span data-t="hDemoBiz"></span></div>
+          <div class="scr-card">
+            <small data-t="hDemoYour"></small>
+            <div class="scr-tk">A012</div>
+            <div class="scr-state" id="d-state"></div>
+            <div class="scr-pair" id="d-pair">
+              <div><b id="d-pos">3</b><span data-t="aheadOfYou"></span></div>
+              <div><b id="d-wait">12</b><span data-t="hDemoMin"></span></div>
+            </div>
+          </div>
+          <div class="scr-card" style="padding:12px">
+            <small data-t="nowServing"></small>
+            <div class="scr-chips" id="d-chips"></div>
+          </div>
+          <div class="scr-foot"><span data-t="poweredBy"></span> <img src="assets/vq-logo.png" alt="VQ" style="width:16px;height:16px;border-radius:4px;vertical-align:middle"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="blk">
+  <div class="wrap-x">
+    <h2 data-t="hForTitle"></h2>
+    <p class="sub" data-t="hForSub"></p>
+    <div class="types">
+      <div><span class="ic">🍔</span><b data-t="hT1"></b><p data-t="hT1p"></p></div>
+      <div><span class="ic">🩺</span><b data-t="hT2"></b><p data-t="hT2p"></p></div>
+      <div><span class="ic">💆</span><b data-t="hT3"></b><p data-t="hT3p"></p></div>
+      <div><span class="ic">💅</span><b data-t="hT4"></b><p data-t="hT4p"></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="blk alt">
+  <div class="wrap-x">
+    <h2 data-t="hHowTitle"></h2>
+    <p class="sub" data-t="hHowSub"></p>
+    <ol class="steps">
+      <li><b data-t="hS1"></b><p data-t="hS1p"></p></li>
+      <li><b data-t="hS2"></b><p data-t="hS2p"></p></li>
+      <li><b data-t="hS3"></b><p data-t="hS3p"></p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="blk">
+  <div class="wrap-x">
+    <h2 data-t="hFeatTitle"></h2>
+    <p class="sub" data-t="hFeatSub"></p>
+    <div class="feats">
+      <div><span class="ic">📱</span><span><b data-t="hF1"></b><p data-t="hF1p"></p></span></div>
+      <div><span class="ic">🔔</span><span><b data-t="hF2"></b><p data-t="hF2p"></p></span></div>
+      <div><span class="ic">📅</span><span><b data-t="hF3"></b><p data-t="hF3p"></p></span></div>
+      <div><span class="ic">💬</span><span><b data-t="hF4"></b><p data-t="hF4p"></p></span></div>
+      <div><span class="ic">📺</span><span><b data-t="hF5"></b><p data-t="hF5p"></p></span></div>
+      <div><span class="ic">📊</span><span><b data-t="hF6"></b><p data-t="hF6p"></p></span></div>
+      <div><span class="ic">👩‍⚕️</span><span><b data-t="hF7"></b><p data-t="hF7p"></p></span></div>
+      <div><span class="ic">🌐</span><span><b data-t="hF8"></b><p data-t="hF8p"></p></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="blk alt" id="try">
+  <div class="wrap-x">
+    <h2 data-t="hTryTitle"></h2>
+    <p class="sub" data-t="hTrySub"></p>
+    <div class="try">
+      <div>
+        <h3 data-t="hTryQ"></h3>
+        <p data-t="hTryQp"></p>
+        <button class="btn btn-accent" type="button" id="replay" data-t="hReplay"></button>
+      </div>
+      <div>
+        <h3 data-t="hTryB"></h3>
+        <p data-t="hTryBp"></p>
+        <a class="btn btn-accent" href="c/?b=demo&book=1" data-t="hTryBbtn"></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact">
+  <div class="wrap-x">
+    <h2 data-t="hCTitle"></h2>
+    <p class="sub" data-t="hCSub"></p>
+    <a class="btn btn-wa btn-lg" id="wa-bottom" href="#" target="_blank" rel="noopener" data-t="hContact"></a>
+    <a class="num" href="tel:+218913199217">091 319 9217</a>
+  </div>
+</section>
+
+<footer class="f-bar">
+  <div class="wrap-x">
+    <span>© <span id="yr"></span> VQ · vqueue.io</span>
+    <a href="admin/" data-t="hStaff"></a>
+  </div>
+</footer>
+
+<script src="assets/vq.js"></script>
+<script>
+(function () {
+  'use strict';
+  var VQ = window.VQ, t = VQ.t;
+  Object.assign(VQ.STR.en, {
+    hStaff: 'Staff login',
+    hTitle: 'Let customers wait for their turn on their own phones',
+    hLead: 'No crowd at the counter. Customers scan a QR code, follow their place in line, and get an alert when it is their turn. They can also book appointments online.',
+    hContact: 'Talk to us on WhatsApp',
+    hTry: 'Try it now',
+    hWho: 'For restaurants, clinics, spas and beauty centers',
+    hDemoBiz: 'Your business',
+    hDemoYour: 'Your ticket',
+    hDemoMin: 'min wait',
+    hDemoGo: 'Please go to the counter',
+    hDemoWait: 'Waiting',
+    hDemoNext: 'You are next',
+    hDemoTurn: "It's your turn!",
+    hForTitle: 'Made for businesses where people wait',
+    hForSub: 'Each business gets its own logo, colors, services and staff. Arabic and English.',
+    hT1: 'Restaurants', hT1p: 'Customers see when their order is ready. Use the order number from your POS receipt.',
+    hT2: 'Clinics', hT2p: 'A separate line for each doctor, automatic ticket numbers, and online appointments.',
+    hT3: 'Spas', hT3p: 'Clients book online with the therapist they want, and change or cancel by themselves.',
+    hT4: 'Beauty centers', hT4p: 'Online booking by service and specialist, with working hours and holidays you control.',
+    hHowTitle: 'How it works',
+    hHowSub: 'Nothing to download for your customers. It works from the phone camera and browser.',
+    hS1: 'Scan', hS1p: 'The customer scans the QR code at your counter or receives the link on WhatsApp.',
+    hS2: 'Follow', hS2p: 'Their phone shows their number, how many are ahead, and the estimated wait.',
+    hS3: 'Get called', hS3p: 'When you call them, their phone shows a red alert and beeps.',
+    hFeatTitle: 'Everything in one simple system',
+    hFeatSub: 'Your staff run it from any computer, tablet or phone.',
+    hF1: 'Live queue on the phone', hF1p: 'Customers can sit, shop or wait in the car instead of standing at the counter.',
+    hF2: 'Turn alerts', hF2p: 'A red banner and sound on the customer’s phone when their turn comes.',
+    hF3: 'Online booking', hF3p: 'Customers pick a service, specialist, day and free time, with instant confirmation.',
+    hF4: 'WhatsApp messages', hF4p: 'Send the tracking link, turn alert or booking confirmation in one click.',
+    hF5: 'TV display', hF5p: '“Now serving” and “Up next” on a screen in your waiting area.',
+    hF6: 'Reports', hF6p: 'Daily history, monthly top customers and busiest hours, with Excel export.',
+    hF7: 'Lines per staff member', hF7p: 'Each doctor, therapist or stylist can have their own line.',
+    hF8: 'Arabic and English', hF8p: 'For your staff and for your customers.',
+    hTryTitle: 'Try it yourself',
+    hTrySub: 'See what your customers will see.',
+    hTryQ: 'The queue', hTryQp: 'Watch a customer follow their turn until they are called. Turn your sound on.',
+    hReplay: 'Play the demo',
+    hTryB: 'Online booking', hTryBp: 'Book a real appointment at our demo center from your phone.',
+    hTryBbtn: 'Try booking',
+    hCTitle: 'Want VQ for your business?',
+    hCSub: 'Message us and we will set it up for you with your logo and services, and train your staff.',
+    hWaText: 'Hello, I would like to know more about VQ for my business.'
+  });
+  Object.assign(VQ.STR.ar, {
+    hStaff: 'دخول الموظفين',
+    hTitle: 'خلّي زبائنك ينتظروا دورهم من موبايلاتهم',
+    hLead: 'بدون زحمة عند الكاونتر. الزبون يمسح رمز QR، ويتابع ترتيبه في الطابور، ويصله تنبيه لما يجي دوره. ويقدر كمان يحجز موعده أونلاين.',
+    hContact: 'تواصل معنا على واتساب',
+    hTry: 'جرّبه الآن',
+    hWho: 'للمطاعم والعيادات ومراكز السبا والتجميل',
+    hDemoBiz: 'نشاطك',
+    hDemoYour: 'رقمك',
+    hDemoMin: 'دقيقة انتظار',
+    hDemoGo: 'تفضل إلى الكاونتر',
+    hDemoWait: 'في الانتظار',
+    hDemoNext: 'أنت التالي',
+    hDemoTurn: 'جاء دورك!',
+    hForTitle: 'مصمم للأماكن اللي فيها انتظار',
+    hForSub: 'كل نشاط له شعاره وألوانه وخدماته وموظفوه. بالعربية والإنجليزية.',
+    hT1: 'المطاعم', hT1p: 'الزبون يعرف متى طلبه جاهز. باستخدام رقم الطلب من إيصال الكاشير.',
+    hT2: 'العيادات', hT2p: 'طابور خاص لكل طبيب، أرقام تلقائية، وحجز مواعيد أونلاين.',
+    hT3: 'مراكز السبا', hT3p: 'العميل يحجز أونلاين مع المعالج اللي يبيه، ويقدر يغيّر أو يلغي بنفسه.',
+    hT4: 'مراكز التجميل', hT4p: 'حجز أونلاين حسب الخدمة والمختص، مع ساعات عمل وعطلات تتحكم فيها.',
+    hHowTitle: 'كيف يشتغل',
+    hHowSub: 'زبائنك ما يحتاجوا يحمّلوا أي تطبيق. يشتغل من كاميرا الموبايل والمتصفح.',
+    hS1: 'يمسح', hS1p: 'الزبون يمسح رمز QR عند الكاونتر، أو يوصله الرابط على واتساب.',
+    hS2: 'يتابع', hS2p: 'موبايله يعرض رقمه، وكم واحد قبله، ووقت الانتظار المتوقع.',
+    hS3: 'يتنادى', hS3p: 'لما تناديه، يظهر على موبايله تنبيه أحمر مع صوت.',
+    hFeatTitle: 'كل شيء في نظام واحد بسيط',
+    hFeatSub: 'موظفينك يستخدموه من أي كمبيوتر أو تابلت أو موبايل.',
+    hF1: 'الطابور مباشر على الموبايل', hF1p: 'الزبون يقعد أو يتسوق أو ينتظر في السيارة بدل الوقوف عند الكاونتر.',
+    hF2: 'تنبيه الدور', hF2p: 'شريط أحمر وصوت على موبايل الزبون لما يجي دوره.',
+    hF3: 'الحجز أونلاين', hF3p: 'الزبون يختار الخدمة والمختص واليوم والوقت المتاح، والتأكيد فوري.',
+    hF4: 'رسائل واتساب', hF4p: 'إرسال رابط المتابعة أو تنبيه الدور أو تأكيد الحجز بضغطة واحدة.',
+    hF5: 'شاشة عرض', hF5p: '"الدور الحالي" و"التالي" على شاشة في مكان الانتظار.',
+    hF6: 'التقارير', hF6p: 'السجل اليومي، وأكثر الزبائن زيارة شهرياً، وأوقات الذروة، مع تصدير إكسل.',
+    hF7: 'طابور لكل موظف', hF7p: 'كل طبيب أو معالج أو مختص يقدر يكون له طابوره الخاص.',
+    hF8: 'عربي وإنجليزي', hF8p: 'لموظفينك ولزبائنك.',
+    hTryTitle: 'جرّبه بنفسك',
+    hTrySub: 'شوف اللي بيشوفه زبائنك.',
+    hTryQ: 'الطابور', hTryQp: 'شاهد زبون يتابع دوره لحد ما يتنادى. شغّل الصوت.',
+    hReplay: 'تشغيل العرض',
+    hTryB: 'الحجز أونلاين', hTryBp: 'احجز موعد حقيقي في مركزنا التجريبي من موبايلك.',
+    hTryBbtn: 'جرّب الحجز',
+    hCTitle: 'تبي VQ لنشاطك؟',
+    hCSub: 'راسلنا ونجهزه لك بشعارك وخدماتك، وندرّب موظفينك.',
+    hWaText: 'مرحباً، أبي أعرف أكثر عن VQ لنشاطي.'
+  });
+
+  var WA = '218913199217';
+  function setWa() {
+    var href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t('hWaText'));
+    document.getElementById('wa-top').href = href;
+    document.getElementById('wa-bottom').href = href;
+    document.title = VQ.getLang() === 'ar' ? 'VQ · الطابور الافتراضي' : 'VQ · Virtual Queue';
+  }
+  VQ.setLang(VQ.getLang());
+  VQ.bindLangButtons();
+  VQ.onLang(function () { setWa(); paint(); });
+  setWa();
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  /* ---------- animated phone demo ---------- */
+  var $ = function (id) { return document.getElementById(id); };
+  var pos = 3, timer = null, audio = null;
+  var serving = ['A009', 'A010', 'A011', 'A012'];
+  function paint() {
+    var st = $('d-state');
+    if (pos > 0) {
+      st.className = 'scr-state' + (pos === 1 ? ' next' : '');
+      st.textContent = t(pos === 1 ? 'hDemoNext' : 'hDemoWait');
+      $('d-pair').style.visibility = 'visible';
+    } else {
+      st.className = 'scr-state turn';
+      st.textContent = t('hDemoTurn');
+      $('d-pair').style.visibility = 'hidden';
+    }
+    $('d-pos').textContent = Math.max(0, pos - 1);
+    $('d-wait').textContent = Math.max(0, (pos - 1) * 4);
+    var now = serving[3 - pos];
+    var chips = '';
+    if (pos > 0) chips = '<span class="now">' + now + '</span>';
+    else chips = '<span class="me">A012</span>';
+    $('d-chips').innerHTML = chips;
+  }
+  function beep(n) {
+    if (!audio) return;
+    var i = 0;
+    (function one() {
+      if (i++ >= n) return;
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.connect(g); g.connect(audio.destination);
+      o.frequency.value = i % 2 ? 880 : 1050;
+      g.gain.setValueAtTime(.6, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .45);
+      o.start(); o.stop(audio.currentTime + .5);
+      setTimeout(one, 550);
+    })();
+  }
+  function run(withSound) {
+    clearInterval(timer);
+    pos = 3; $('d-banner').classList.remove('on'); paint();
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    timer = setInterval(function () {
+      pos--; paint();
+      if (pos === 0) {
+        clearInterval(timer);
+        $('d-banner').classList.add('on');
+        if (withSound) beep(6);
+        if (navigator.vibrate && withSound) navigator.vibrate([300, 150, 300, 150, 300]);
+        setTimeout(function () { $('d-banner').classList.remove('on'); }, 6000);
+      }
+    }, reduce ? 900 : 1800);
+  }
+  $('replay').addEventListener('click', function () {
+    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.resume) audio.resume(); } catch (e) {}
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(function () { run(true); }, 500);
+  });
+  paint();
+  setTimeout(function () { run(false); }, 1200);
+})();
+</script>
+</body>
 </html>
