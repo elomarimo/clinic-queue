@@ -24,7 +24,7 @@
   .h-bar { background: var(--brand); color: #fff; }
   .h-bar .wrap-x { display: flex; align-items: center; gap: 14px; height: 64px; }
   .h-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: #fff; text-decoration: none; margin-inline-end: auto; }
-  .h-logo img { width: 38px; height: 38px; border-radius: 9px; }
+  .h-logo img { width: 44px; height: 44px; border-radius: 10px; display: block; }
   .h-link { color: rgba(255,255,255,.8); font-size: 14px; text-decoration: none; }
   .h-link:hover { color: #fff; }
 
@@ -130,7 +130,7 @@
 
 <header class="h-bar">
   <div class="wrap-x">
-    <a class="h-logo" href="./"><img src="assets/vq-logo.png" alt=""><span>VQ</span></a>
+    <a class="h-logo" href="./" aria-label="VQ"><img src="assets/vq-logo.png" alt="VQ"></a>
     <a class="h-link hide-sm" href="admin/" data-t="hStaff"></a>
     <button class="lang-btn" type="button"></button>
   </div>
