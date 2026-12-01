@@ -856,3 +856,20 @@
     bkChangedToast: 'تم تغيير حجزك'
   });
 })();
+
+/* ---------- Owner: clear test data ---------- */
+(function () {
+  var VQ = window.VQ;
+  Object.assign(VQ.STR.en, {
+    bClear: 'Clear test data',
+    bClearAsk: 'This deletes the queue, history and all bookings of {name}, and restarts ticket numbers at 1. Settings, logo, services, staff and logins are kept. This cannot be undone.\n\nType {slug} to confirm:',
+    bClearWrong: 'The name did not match. Nothing was deleted.',
+    bClearDone: 'Test data cleared'
+  });
+  Object.assign(VQ.STR.ar, {
+    bClear: 'مسح بيانات التجربة',
+    bClearAsk: 'سيتم حذف الطابور والسجل وكل الحجوزات الخاصة بـ {name}، وإعادة ترقيم التذاكر من 1. الإعدادات والشعار والخدمات والموظفون وحسابات الدخول تبقى كما هي. لا يمكن التراجع عن هذا.\n\nاكتب {slug} للتأكيد:',
+    bClearWrong: 'الاسم غير مطابق. لم يتم حذف أي شيء.',
+    bClearDone: 'تم مسح بيانات التجربة'
+  });
+})();

@@ -152,6 +152,7 @@
           '<a href="' + esc(cust + '&display=1') + '" target="_blank" rel="noopener">' + esc(t('openDisplay')) + '</a></div></div>' +
         '<div class="ctrl"><label class="small muted">' + esc(t('bPaidUntil')) + ' <input type="date" data-paid value="' + paid + '"></label>' +
           '<button class="btn btn-ghost btn-sm" type="button" data-month>' + esc(t('bAddMonth')) + '</button>' +
+          '<button class="btn btn-danger btn-sm" type="button" data-clear>' + esc(t('bClear')) + '</button>' +
           (a.active === false ? '<button class="btn btn-sm" type="button" data-on>' + esc(t('bTurnOn')) + '</button>'
                               : '<button class="btn btn-danger btn-sm" type="button" data-off>' + esc(t('bTurnOff')) + '</button>') + '</div>' +
         '<div class="logins"><b>' + esc(t('bLogins')) + '</b><ul>' + logins.map(function (u) {
@@ -173,6 +174,16 @@
     var slug = row.getAttribute('data-slug'), ref = db.ref('biz/' + slug + '/acct');
     if (e.target.closest('[data-off]')) ref.update({ active: false }).catch(fail);
     else if (e.target.closest('[data-on]')) ref.update({ active: true }).catch(fail);
+    else if (e.target.closest('[data-clear]')) {
+      var bn = index[slug] ? (VQ.getLang() === 'ar' && index[slug].nameAr ? index[slug].nameAr : index[slug].name) : slug;
+      var typed = prompt(t('bClearAsk', { name: bn, slug: slug }));
+      if (typed == null) return;
+      if (typed.trim().toLowerCase() !== slug) { VQ.toast(t('bClearWrong'), true); return; }
+      var p = 'biz/' + slug + '/', upd = {};
+      ['pub/q', 'pub/bk', 'pub/lock', 'priv/q', 'priv/hist', 'priv/bk', 'sec'].forEach(function (k) { upd[p + k] = null; });
+      upd[p + 'pub/state'] = { day: VQ.dayKey(), counter: 0, resetAt: Date.now() };
+      db.ref().update(upd).then(function () { VQ.toast(t('bClearDone')); }).catch(fail);
+    }
     else if (e.target.closest('[data-month]')) {
       var a = accts[slug] || {};
       var from = new Date(Math.max(a.paidUntil || 0, Date.now()));
