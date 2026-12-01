@@ -276,6 +276,8 @@ input, select, textarea,
 input[type=text], input[type=email], input[type=password], input[type=tel], input[type=number], input[type=date], input[type=month], input[type=time] { font-size: 16px; }
 body.cust { padding-bottom: env(safe-area-inset-bottom); }
 .cust-head { padding-top: calc(14px + env(safe-area-inset-top)); }
+.app-head { padding-top: calc(10px + env(safe-area-inset-top)); }
+.login { padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 .fab-next { display: none; }
 @media (max-width: 720px) {
   /* bottom tab bar like phone apps */
