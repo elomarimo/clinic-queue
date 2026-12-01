@@ -1,6 +1,6 @@
 {
   "name": "VQ Admin",
-  "short_name": "VQ",
+  "short_name": "VQ Admin",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

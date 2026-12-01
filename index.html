@@ -6,11 +6,16 @@
 <title>VQ · Virtual Queue</title>
 <meta name="description" content="VQ: customers follow their turn and book appointments from their phones. For restaurants, clinics, spas and beauty centers.">
 <meta name="theme-color" content="#17181D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VQ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.json">
 <meta property="og:title" content="VQ · Virtual Queue">
 <meta property="og:description" content="Customers follow their turn and book appointments from their phones.">
 <meta property="og:image" content="https://vqueue.io/assets/vq-logo.png">
 <link rel="icon" href="assets/vq-logo.png">
-<link rel="apple-touch-icon" href="assets/vq-logo.png">
+<link rel="apple-touch-icon" href="assets/vq-icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,7 +26,7 @@
   .wrap-x { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 
   /* Header */
-  .h-bar { background: var(--brand); color: #fff; }
+  .h-bar { background: var(--brand); color: #fff; padding-top: env(safe-area-inset-top); }
   .h-bar .wrap-x { display: flex; align-items: center; gap: 14px; height: 64px; }
   .h-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: #fff; text-decoration: none; margin-inline-end: auto; }
   .h-logo img { width: 44px; height: 44px; border-radius: 10px; display: block; }
@@ -103,7 +108,7 @@
   .contact .sub { color: rgba(255,255,255,.72); margin: 0 auto 28px; }
   .contact .num { display: block; margin-top: 16px; font-size: 20px; font-weight: 700; direction: ltr; color: #fff; text-decoration: none; letter-spacing: .03em; }
 
-  .f-bar { background: #0E0F13; color: rgba(255,255,255,.55); font-size: 13px; }
+  .f-bar { background: #0E0F13; color: rgba(255,255,255,.55); font-size: 13px; padding-bottom: env(safe-area-inset-bottom); }
   .f-bar .wrap-x { display: flex; gap: 16px; align-items: center; padding: 18px 20px; flex-wrap: wrap; }
   .f-bar a { color: rgba(255,255,255,.75); }
   .f-bar span { margin-inline-end: auto; }
@@ -417,6 +422,7 @@
   });
   paint();
   setTimeout(function () { run(false); }, 1200);
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
 </script>
 </body>
