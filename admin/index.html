@@ -2,7 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
 <title>VQ Admin</title>
 <meta name="theme-color" content="#17181D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -289,6 +290,8 @@
   </div>
 </div>
 
+<button class="btn btn-accent fab-next" type="button" id="fab-next" hidden data-t="callNext"></button>
+
 <div id="print-area" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -387,6 +390,7 @@
   document.querySelectorAll('.tab').forEach(function (b) {
     b.addEventListener('click', function () {
       tab = b.getAttribute('data-tab');
+      $('fab-next').hidden = true; window.scrollTo(0, 0);
       document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === b); });
       ['queue', 'bookings', 'history', 'reports', 'settings'].forEach(function (p) { $('p-' + p).hidden = p !== tab; });
       if (tab === 'bookings') { pruneLocks(); renderBookings(); }
@@ -562,6 +566,8 @@
         '<button class="btn btn-accent btn-block" type="button" data-next=""' + (locked() || !w.length ? ' disabled' : '') + '>' + esc(t('callNext')) + '</button>';
     }
     $('serve-body').innerHTML = html;
+    var fab = $('fab-next');
+    fab.hidden = !(tab === 'queue' && !profile.perTeam && w.length > 0 && !locked());
     renderStats();
   }
 
@@ -957,6 +963,9 @@
     });
     VQ.waOpen(p.phone, msg, profile.cc);
   }
+
+  $('fab-next').addEventListener('click', function () { callNext(''); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 
   // keep "waited" minutes fresh
   setInterval(function () { if (tab === 'queue') renderQueue(); }, 30000);

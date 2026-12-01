@@ -269,3 +269,25 @@ body.display { background: var(--brand); color: #fff; min-height: 100vh; overflo
 .btn-wa { background: #1FA855; color: #fff; }
 
 .tbl tr.row-off td { opacity: .5; }
+
+/* ---------- Phone polish ---------- */
+/* iPhone zooms into any input with text smaller than 16px */
+input, select, textarea,
+input[type=text], input[type=email], input[type=password], input[type=tel], input[type=number], input[type=date], input[type=month], input[type=time] { font-size: 16px; }
+body.cust { padding-bottom: env(safe-area-inset-bottom); }
+.cust-head { padding-top: calc(14px + env(safe-area-inset-top)); }
+.fab-next { display: none; }
+@media (max-width: 720px) {
+  /* bottom tab bar like phone apps */
+  #v-app { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .app-head { padding-top: calc(10px + env(safe-area-inset-top)); }
+  .app-head .tabs { position: fixed; bottom: 0; inset-inline: 0; z-index: 60; background: var(--brand); flex-wrap: nowrap; gap: 0;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(255,255,255,.12); }
+  .app-head .tab { flex: 1 1 0; min-width: 0; padding: 10px 2px; font-size: 12px; line-height: 1.2; text-align: center; white-space: normal; }
+  .app-head .tab[hidden] { display: none; }
+  /* Call next always at hand */
+  .fab-next:not([hidden]) { display: flex; position: fixed; inset-inline: 16px; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 59;
+    padding: 15px; font-size: 16px; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  #p-queue { padding-bottom: 70px; }
+  #vq-toast { bottom: calc(140px + env(safe-area-inset-bottom)); }
+}
