@@ -198,7 +198,7 @@
       var uid = e.target.closest('[data-rmuser]').getAttribute('data-rmuser');
       if (confirm(t('removeAccessConfirm'))) db.ref('users/' + uid).remove().catch(fail);
     } else if (e.target.closest('[data-addlogin]')) {
-      var em = row.querySelector('[data-le]').value.trim(), pw = row.querySelector('[data-lp]').value, rl = row.querySelector('[data-lr]').value;
+      var em = row.querySelector('[data-le]').value.replace(/\s+/g, '').toLowerCase(), pw = row.querySelector('[data-lp]').value, rl = row.querySelector('[data-lr]').value;
       createLogin(em, pw).then(function (uid) { return db.ref('users/' + uid).set({ biz: slug, role: rl, email: em }); })
         .then(function () { VQ.toast(t('loginAdded')); }).catch(function (err) { VQ.toast(loginError(err), true); });
     }
@@ -222,7 +222,7 @@
     var c = err && err.code;
     if (c === 'auth/email-already-in-use') return t('bEmailUsed');
     if (c === 'auth/weak-password') return t('bWeakPw');
-    if (c === 'auth/invalid-email') return t('wrongLogin');
+    if (c === 'auth/invalid-email') return t('bEmailBad');
     return t('actionFailed');
   }
 
@@ -247,7 +247,9 @@
     var err = $('n-err'); err.textContent = '';
     var type = document.querySelector('input[name=btype]:checked').value, tp = VQ.TYPES[type];
     var name = $('n-name').value.trim(), nameAr = $('n-nameAr').value.trim(), slug = $('n-slug').value.trim().toLowerCase();
-    var email = $('n-email').value.trim(), pw = $('n-pw').value;
+    var email = $('n-email').value.replace(/\s+/g, '').toLowerCase(), pw = $('n-pw').value;
+    $('n-email').value = email;
+    if (email && !/^[^@]+@[^@]+\.[^@]+$/.test(email)) { $('n-err').textContent = t('bEmailBad'); return; }
     if (!name && !nameAr) { err.textContent = t('bNeedName'); return; }
     if (!/^[a-z0-9][a-z0-9-]{1,39}$/.test(slug)) { err.textContent = t('bSlugBad'); return; }
     if (index[slug]) { err.textContent = t('bSlugTaken'); return; }

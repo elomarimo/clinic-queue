@@ -873,3 +873,10 @@
     bClearDone: 'تم مسح بيانات التجربة'
   });
 })();
+
+/* ---------- Owner page: email check ---------- */
+(function () {
+  var VQ = window.VQ;
+  VQ.STR.en.bEmailBad = 'This email address is not valid. Check it has no spaces, for example manager@business.com';
+  VQ.STR.ar.bEmailBad = 'عنوان البريد الإلكتروني غير صحيح. تأكد أنه بدون مسافات، مثل manager@business.com';
+})();
