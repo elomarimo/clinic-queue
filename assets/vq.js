@@ -1024,3 +1024,36 @@
   });
   VQ.STR.en.waInvite = '{biz}: we miss you! It has been a while since your last visit. We would love to see you again.\n{url}';
 })();
+
+/* ---------- Written summary and no-show warning ---------- */
+(function () {
+  var VQ = window.VQ;
+  Object.assign(VQ.STR.en, {
+    sumTitle: 'Summary',
+    sumEmpty: 'Not enough visits this month yet for a summary.',
+    sumServed: 'You served {n} {customers} this month ({chg} vs last month).',
+    sumServedNew: 'You served {n} {customers} this month.',
+    sumPeak: 'Busiest time: {day}, {from} – {to}.',
+    sumPeakWait: 'Waits then average {w} minutes.',
+    sumPeakLong: 'That is much longer than your usual {avg} minutes, so consider adding staff at that time.',
+    sumNs: '{p}% did not show up. A WhatsApp reminder before visits can reduce this.',
+    sumBestStaff: '{name} has the best rating ({r} ★).',
+    sumOnline: '{p}% of bookings were made online.',
+    sumLapsed: '{n} regular {customers} have not come back in 60 days. Invite them back from the list below.',
+    nsBadge: 'Missed {m} of {v} visits'
+  });
+  Object.assign(VQ.STR.ar, {
+    sumTitle: 'الملخص',
+    sumEmpty: 'لا توجد زيارات كافية هذا الشهر بعد لإعداد ملخص.',
+    sumServed: 'تمت خدمة {n} زيارة هذا الشهر ({chg} عن الشهر الماضي).',
+    sumServedNew: 'تمت خدمة {n} زيارة هذا الشهر.',
+    sumPeak: 'أكثر وقت ازدحاماً: {day}، من {from} إلى {to}.',
+    sumPeakWait: 'ومتوسط الانتظار فيه {w} دقيقة.',
+    sumPeakLong: 'وهذا أطول بكثير من المعتاد ({avg} دقيقة)، لذا يُنصح بإضافة موظف في هذا الوقت.',
+    sumNs: '{p}% لم يحضروا. تذكير عبر واتساب قبل الموعد يمكن أن يقلل ذلك.',
+    sumBestStaff: 'أعلى تقييم: {name} ({r} ★).',
+    sumOnline: '{p}% من الحجوزات تمت عبر الإنترنت.',
+    sumLapsed: '{n} من ال{customers} المتكررين لم يعودوا منذ 60 يوماً. ادعُهم للعودة من القائمة أدناه.',
+    nsBadge: 'لم يحضر {m} {mw} من أصل {v} {vw}'
+  });
+})();

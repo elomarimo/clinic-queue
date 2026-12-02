@@ -111,7 +111,7 @@
               <label class="field" id="f-tm-wrap"><span data-t="colTeam"></span><select id="f-tm"></select></label>
             </div>
             <div class="row2">
-              <label class="field"><span data-t="phoneOptional"></span><input type="tel" id="f-phone" dir="ltr" autocomplete="off"></label>
+              <label class="field"><span data-t="phoneOptional"></span><input type="tel" id="f-phone" dir="ltr" autocomplete="off"><span class="ns-hint" id="f-phone-hint"></span></label>
               <label class="field"><span data-t="addressOptional"></span><input type="text" id="f-addr" autocomplete="off"></label>
             </div>
             <label class="field"><span data-t="noteOptional"></span><input type="text" id="f-note" autocomplete="off"></label>
@@ -171,7 +171,7 @@
             </div>
             <p class="muted small" id="bkf-none" data-t="bkNoTimes" hidden></p>
             <label class="field"><span data-t="colName"></span><input type="text" id="bkf-name" autocomplete="off"></label>
-            <label class="field"><span data-t="colPhone"></span><input type="tel" id="bkf-phone" dir="ltr" autocomplete="off"></label>
+            <label class="field"><span data-t="colPhone"></span><input type="tel" id="bkf-phone" dir="ltr" autocomplete="off"><span class="ns-hint" id="bkf-phone-hint"></span></label>
             <label class="field"><span data-t="bkNote"></span><input type="text" id="bkf-note" autocomplete="off"></label>
             <p class="err" id="bkf-err"></p>
             <button class="btn btn-accent btn-block" type="submit" data-t="bkAddTitle"></button>
@@ -206,6 +206,7 @@
           <label class="field"><span data-t="reportMonth"></span><input type="month" id="r-month"></label>
           <button class="btn btn-ghost" type="button" id="r-export" data-t="exportCsv"></button>
         </div>
+        <div class="rp-summary" id="r-summary" hidden><b data-t="sumTitle"></b><p id="r-summary-text"></p></div>
         <div class="kpis" id="r-kpis"></div>
         <p class="muted small" style="margin:10px 0 0" data-t="rTrendNote"></p>
       </div>
@@ -404,11 +405,12 @@
     on(base.child('pub/team'), function (s) { team = s.val() || {}; renderForm(); renderQueue(); });
     on(base.child('pub/q'), function (s) { pubQ = s.val() || {}; renderQueue(); });
     on(base.child('priv/q'), function (s) { privQ = s.val() || {}; renderQueue(); });
-    on(base.child('pub/bk'), function (s) { pubBk = s.val() || {}; renderBookings(); });
-    on(base.child('priv/bk'), function (s) { privBk = s.val() || {}; renderBookings(); });
+    on(base.child('pub/bk'), function (s) { pubBk = s.val() || {}; buildNs(); });
+    on(base.child('priv/bk'), function (s) { privBk = s.val() || {}; buildNs(); });
     on(base.child('pub/lock'), function (s) { locks = s.val() || {}; renderBookings(); });
     on(base.child('sec'), function (s) { secs = s.val() || {}; });
-    on(base.child('priv/hist/' + VQ.monthKey()), function (s) { todayHist = s.val() || {}; renderStats(); });
+    on(base.child('priv/hist/' + VQ.monthKey()), function (s) { todayHist = s.val() || {}; renderStats(); buildNs(); });
+    loadNsIndex();
     on(db.ref('.info/connected'), function (s) { $('h-live').classList.toggle('off', s.val() === false); });
     $('tab-settings').hidden = !(role === 'manager' || role === 'owner');
     $('btn-reset').hidden = !(role === 'manager' || role === 'owner');
@@ -585,7 +587,7 @@
       acts += '<button class="btn btn-sm btn-ghost" type="button" data-a="qr" data-id="' + e.id + '">QR</button>';
       return '<tr>' +
         '<td data-l="' + esc(t('colTicket')) + '"><span class="tk" style="font-size:17px">' + esc(e.tk) + '</span></td>' +
-        '<td data-l="' + esc(t('colName')) + '">' + esc(name) + (p.phone ? '<div class="muted small ltr">' + esc(p.phone) + '</div>' : '') + (p.note ? '<div class="muted small">' + esc(p.note) + '</div>' : '') + '</td>' +
+        '<td data-l="' + esc(t('colName')) + '">' + esc(name) + (p.phone ? '<div class="muted small ltr">' + esc(p.phone) + '</div>' + nsBadge(p.phone) : '') + (p.note ? '<div class="muted small">' + esc(p.note) + '</div>' : '') + '</td>' +
         '<td data-l="' + esc(t('colService')) + '">' + esc(svcLabel(e.svc)) + '</td>' +
         (showTeam ? '<td data-l="' + esc(t('colTeam')) + '">' + esc(teamName(e.tm) || '—') + '</td>' : '') +
         '<td data-l="' + esc(t('colWaited')) + '">' + VQ.minsBetween(e.t, isC ? e.ct : null) + ' ' + esc(t('minutes')) + '</td>' +
@@ -813,6 +815,7 @@
     k.push(kpi(t('rAvgRating'), avR == null ? '—' : avR.toFixed(1) + ' ★', rTr));
     $('r-kpis').innerHTML = k.join('');
 
+    renderSummary(cur, prv, bkC, rC, nsC);
     renderHeat(cur.all);
     renderWaitSvc(cur.done);
     renderNoShow(cur.all, bkC.list);
@@ -1075,6 +1078,63 @@
     VQ.downloadCsv(slug + '-report-' + ($('r-month').value || VQ.monthKey()) + '.csv', [head].concat(rows));
   });
 
+
+  /* ---------- no-show warning (from this business's own history) ---------- */
+  var nsIdx = {}, histPast = {};
+  function loadNsIndex() { base.child('priv/hist').once('value').then(function (s) { histPast = s.val() || {}; buildNs(); }).catch(function () {}); }
+  function phoneKey(ph) { var d = String(ph || '').replace(/\D/g, ''); return d.length >= 7 ? d.slice(-9) : null; }
+  function buildNs() {
+    nsIdx = {};
+    function add(ph, miss) { var k = phoneKey(ph); if (!k) return; var o = nsIdx[k] || (nsIdx[k] = { v: 0, m: 0 }); o.v++; if (miss) o.m++; }
+    var cm = VQ.monthKey();
+    Object.keys(histPast).forEach(function (mk) { if (mk !== cm) VQ.toList(histPast[mk]).forEach(function (h) { add(h.phone, h.res === 'skip'); }); });
+    VQ.toList(todayHist).forEach(function (h) { add(h.phone, h.res === 'skip'); });
+    Object.keys(pubBk).forEach(function (id) { if ((pubBk[id] || {}).st === 'ns' && privBk[id]) add(privBk[id].phone, true); });
+    renderQueue(); renderBookings(); nsHint('f-phone'); nsHint('bkf-phone');
+  }
+  function arCount(n, one, few, many) { return n === 1 ? one : (n >= 3 && n <= 10 ? few : many); }
+  function nsText(ph) {
+    var k = phoneKey(ph), o = k && nsIdx[k];
+    if (!o || !o.m) return '';
+    return t('nsBadge', { m: o.m, v: o.v, mw: arCount(o.m, 'مرة', 'مرات', 'مرة'), vw: arCount(o.v, 'زيارة', 'زيارات', 'زيارة') });
+  }
+  function nsBadge(ph) { var x = nsText(ph); return x ? '<div><span class="pill warn">⚠ ' + esc(x) + '</span></div>' : ''; }
+  function nsHint(id) { var el = $(id + '-hint'); if (el) el.textContent = nsText($(id).value) ? '⚠ ' + nsText($(id).value) : ''; }
+  ['f-phone', 'bkf-phone'].forEach(function (id) { $(id).addEventListener('input', function () { nsHint(id); }); });
+
+  /* ---------- written monthly summary (from the report's own numbers) ---------- */
+  function renderSummary(cur, prv, bkC, rC, nsRate) {
+    var out = [];
+    if (cur.all.length < 5) { $('r-summary').hidden = false; $('r-summary-text').textContent = t('sumEmpty'); return; }
+    var n = cur.done.length, pn = prv.done.length;
+    if (pn) { var ch = Math.round(100 * (n - pn) / pn); out.push(t('sumServed', { n: n, chg: (ch > 0 ? '+' : '') + ch + '%' })); }
+    else out.push(t('sumServedNew', { n: n }));
+    // busiest 2-hour window and its wait
+    var grid = {}, best = null;
+    cur.all.forEach(function (h) { var k = wd(h.t) + ':' + new Date(h.t).getHours(); grid[k] = (grid[k] || 0) + 1; });
+    Object.keys(grid).forEach(function (k) {
+      var p = k.split(':').map(Number), v = grid[k] + (grid[p[0] + ':' + (p[1] + 1)] || 0);
+      if (!best || v > best.v) best = { d: p[0], h: p[1], v: v };
+    });
+    if (best) {
+      var w = avg(cur.done.filter(function (h) { var hr = new Date(h.t).getHours(); return h.ct && wd(h.t) === best.d && (hr === best.h || hr === best.h + 1); }).map(function (h) { return mins(h.t, h.ct); }));
+      var s = t('sumPeak', { day: B.weekdayName(B.WEEK_ORDER[best.d]), from: B.fmtClock(best.h * 60), to: B.fmtClock((best.h + 2) * 60) });
+      if (w != null) s += ' ' + t('sumPeakWait', { w: Math.round(w) });
+      if (w != null && cur.wait != null && w > 10 && w > cur.wait * 1.4) s += ' ' + t('sumPeakLong', { avg: Math.round(cur.wait) });
+      out.push(s);
+    }
+    if (nsRate != null && nsRate >= 10) out.push(t('sumNs', { p: nsRate }));
+    var st = {};
+    rC.forEach(function (x) { var nm = x.h.tmName; if (nm) (st[nm] = st[nm] || []).push(+x.r); });
+    var top = Object.keys(st).filter(function (k) { return st[k].length >= 3; }).sort(function (a, b) { return avg(st[b]) - avg(st[a]); })[0];
+    if (top) out.push(t('sumBestStaff', { name: top, r: avg(st[top]).toFixed(1) }));
+    if (bkC.total >= 3) out.push(t('sumOnline', { p: pct(bkC.web, bkC.total) }));
+    var cutoff = Date.now() - 60 * 86400000, lost = Object.keys(R.people).filter(function (k) { var v = R.people[k].visits; return v.length >= 2 && v[v.length - 1] < cutoff; }).length;
+    if (lost) out.push(t('sumLapsed', { n: lost }));
+    $('r-summary').hidden = false;
+    $('r-summary-text').textContent = out.join(' ');
+  }
+
   /* ---------- settings ---------- */
   var pendingLogo = null;
   function svcRow(s) {
@@ -1184,7 +1244,7 @@
         : '';
       if (p.phone && st !== 'x') acts += '<button class="btn btn-sm btn-wa" type="button" data-b="wa" data-id="' + b.id + '">' + esc(t('actWa')) + '</button>';
       return '<tr' + (st === 'x' ? ' class="row-off"' : '') + '><td data-l="' + esc(t('colTime')) + '" class="ltr"><b>' + esc(B.fmtClock(b.s)) + '</b><div class="muted small">' + esc(B.fmtClock(b.e)) + '</div></td>' +
-        '<td data-l="' + esc(t('colName')) + '">' + esc(p.name || t('guest')) + (p.phone ? '<div class="muted small ltr">' + esc(p.phone) + '</div>' : '') + (p.note ? '<div class="muted small">' + esc(p.note) + '</div>' : '') + '</td>' +
+        '<td data-l="' + esc(t('colName')) + '">' + esc(p.name || t('guest')) + (p.phone ? '<div class="muted small ltr">' + esc(p.phone) + '</div>' + nsBadge(p.phone) : '') + (p.note ? '<div class="muted small">' + esc(p.note) + '</div>' : '') + '</td>' +
         '<td data-l="' + esc(t('colService')) + '">' + esc(svcLabel(b.svc)) + '</td>' +
         (showTeam ? '<td data-l="' + esc(t('colTeam')) + '">' + esc(bkTeamName(b.tm) || '—') + '</td>' : '') +
         '<td data-l="' + esc(t('bkCode')) + '" class="ltr">' + esc(b.code || '') + '</td>' +
