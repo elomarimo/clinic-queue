@@ -219,6 +219,8 @@
   }, function () { loaded.profile = true; profile = null; render(); });
   base.child('pub/services').on('value', function (s) { services = s.val() || {}; render(); }, function () {});
   base.child('pub/team').on('value', function (s) { team = s.val() || {}; render(); }, function () {});
+  var stats = {};
+  base.child('pub/stats').on('value', function (s) { stats = s.val() || {}; render(); }, function () {});
   base.child('pub/q').on('value', function (s) { queue = s.val() || {}; loaded.q = true; render(); }, function () { loaded.q = true; render(); });
 
   // Restore the ticket this phone was tracking
@@ -232,7 +234,12 @@
   function list() { return VQ.toList(queue); }
   function waiting() { return VQ.sortQueue(list().filter(function (e) { return e.st !== 'c'; })); }
   function called() { return list().filter(function (e) { return e.st === 'c'; }).sort(function (a, b) { return (b.ct || 0) - (a.ct || 0); }); }
-  function svcMin(e) { var s = services[e.svc]; return (s && +s.min) || 10; }
+  /* Learned from this business's real visits when there is enough history, else the minutes in Settings */
+  function svcMin(e) {
+    var l = (stats.ts && e.tm && stats.ts[e.tm + '_' + e.svc]) || (stats.svc && stats.svc[e.svc]);
+    if (l) return l;
+    var s = services[e.svc]; return (s && +s.min) || 10;
+  }
   function teamName(id) { return team[id] ? team[id].name : ''; }
   function onTeamCount() { return Object.keys(team).filter(function (k) { return team[k] && team[k].on !== false; }).length; }
 
@@ -303,6 +310,7 @@
       }
       var mins = ahead.reduce(function (s, e) { return s + svcMin(e); }, 0);
       if (profile.perTeam && !lane) mins = Math.ceil(mins / Math.max(1, onTeamCount()));
+      if (!profile.perTeam && stats.gap) mins = ahead.length * stats.gap;   // one shared line: learned time between calls
       $('my-pos').textContent = ahead.length;
       $('my-wait').textContent = mins;
       $('my-wait-l').textContent = t('estWait') + ' (' + t('minutes') + ')';

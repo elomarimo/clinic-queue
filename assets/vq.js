@@ -1057,3 +1057,24 @@
     nsBadge: 'لم يحضر {m} {mw} من أصل {v} {vw}'
   });
 })();
+
+/* ---------- Staffing tips ---------- */
+(function () {
+  var VQ = window.VQ;
+  Object.assign(VQ.STR.en, {
+    tipsTitle: 'Tips for this month',
+    tipWhen: '{day} {from}–{to}',
+    tipBusy: '{when}: waits average {w} min (usual {avg} min) while service time is normal. Consider adding one staff member at that time.',
+    tipQuiet: '{when} is quiet. A good time for offers or discounts to bring in more {customers}.',
+    tipNs: '{when}: {p}% did not show up. Send WhatsApp reminders to {customers} booked at that time.',
+    tipUtil: '{a} is {pa}% booked while {b} is {pb}%. Suggest {b} to {customers} who have no preference.'
+  });
+  Object.assign(VQ.STR.ar, {
+    tipsTitle: 'نصائح لهذا الشهر',
+    tipWhen: '{day} {from}–{to}',
+    tipBusy: '{when}: متوسط الانتظار {w} دقيقة (المعتاد {avg} دقيقة) بينما مدة الخدمة طبيعية. يُنصح بإضافة موظف في هذا الوقت.',
+    tipQuiet: '{when} وقت هادئ. مناسب للعروض أو الخصومات لجذب المزيد من ال{customers}.',
+    tipNs: '{when}: {p}% لم يحضروا. أرسل تذكيراً عبر واتساب لل{customers} المحجوزين في هذا الوقت.',
+    tipUtil: '{a} محجوز بنسبة {pa}% بينما {b} بنسبة {pb}%. اقترح {b} على ال{customers} الذين ليس لديهم تفضيل.'
+  });
+})();

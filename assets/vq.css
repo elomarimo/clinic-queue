@@ -386,3 +386,7 @@ input[type=time]::-webkit-date-and-time-value { text-align: start; margin: 0; }
 .rp-summary p { margin: 0; line-height: 1.75; color: var(--ink); }
 .pill.warn { background: #FFF3D6; color: #8a5a00; margin-top: 4px; }
 .ns-hint { display: block; color: #8a5a00; font-size: 13px; font-weight: 600; margin-top: 4px; min-height: 0; }
+
+.tips { list-style: none; margin: 0; padding: 0; }
+.tips li { display: grid; grid-template-columns: 28px 1fr; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); line-height: 1.6; }
+.tips li:last-child { border-bottom: 0; }

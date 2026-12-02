@@ -212,6 +212,10 @@
       </div>
 
       <div class="rp-grid">
+        <div class="card rp-wide" id="r-tips-card" hidden>
+          <h2 data-t="tipsTitle"></h2>
+          <ul class="tips" id="r-tips"></ul>
+        </div>
         <div class="card rp-wide">
           <h2 data-t="rBusy"></h2>
           <p class="rp-lead" id="r-peak"></p>
@@ -816,6 +820,7 @@
     $('r-kpis').innerHTML = k.join('');
 
     renderSummary(cur, prv, bkC, rC, nsC);
+    renderTips(cur, bkC);
     renderHeat(cur.all);
     renderWaitSvc(cur.done);
     renderNoShow(cur.all, bkC.list);
@@ -1081,7 +1086,7 @@
 
   /* ---------- no-show warning (from this business's own history) ---------- */
   var nsIdx = {}, histPast = {};
-  function loadNsIndex() { base.child('priv/hist').once('value').then(function (s) { histPast = s.val() || {}; buildNs(); }).catch(function () {}); }
+  function loadNsIndex() { base.child('priv/hist').once('value').then(function (s) { histPast = s.val() || {}; buildNs(); learnTimes(); }).catch(function () {}); }
   function phoneKey(ph) { var d = String(ph || '').replace(/\D/g, ''); return d.length >= 7 ? d.slice(-9) : null; }
   function buildNs() {
     nsIdx = {};
@@ -1133,6 +1138,90 @@
     if (lost) out.push(t('sumLapsed', { n: lost }));
     $('r-summary').hidden = false;
     $('r-summary-text').textContent = out.join(' ');
+  }
+
+
+  /* ---------- smart staffing tips (rules on this month's numbers) ---------- */
+  function renderTips(cur, bkC) {
+    var tips = [];
+    var done = cur.done.filter(function (h) { return h.ct; });
+    var allWait = avg(done.map(function (h) { return mins(h.t, h.ct); }));
+    var allSvc = avg(done.filter(function (h) { return h.dt; }).map(function (h) { return mins(h.ct, h.dt); }));
+    // 2-hour blocks per weekday
+    var blk = {};
+    cur.all.forEach(function (h) {
+      var k = wd(h.t) + ':' + (Math.floor(new Date(h.t).getHours() / 2) * 2);
+      var b = blk[k] || (blk[k] = { n: 0, w: [], s: [], miss: 0 });
+      b.n++; if (h.res === 'skip') b.miss++;
+      if (h.res === 'done' && h.ct) { b.w.push(mins(h.t, h.ct)); if (h.dt) b.s.push(mins(h.ct, h.dt)); }
+    });
+    function lbl(k) { var p = k.split(':').map(Number); return t('tipWhen', { day: B.weekdayName(B.WEEK_ORDER[p[0]]), from: B.fmtClock(p[1] * 60), to: B.fmtClock((p[1] + 2) * 60) }); }
+    // 1. busy: long waits but normal service -> not enough staff
+    if (allWait != null) {
+      Object.keys(blk).map(function (k) { var b = blk[k]; return { k: k, n: b.n, w: avg(b.w), s: avg(b.s) }; })
+        .filter(function (x) { return x.n >= 5 && x.w != null && x.w > Math.max(15, allWait * 1.5) && (x.s == null || allSvc == null || x.s <= allSvc * 1.25); })
+        .sort(function (a, b) { return b.w - a.w; }).slice(0, 2)
+        .forEach(function (x) { tips.push({ i: '👥', t: t('tipBusy', { when: lbl(x.k), w: Math.round(x.w), avg: Math.round(allWait) }) }); });
+    }
+    // 2. quiet: open weekday blocks with far fewer visits than usual -> good for offers
+    var counts = Object.keys(blk).map(function (k) { return blk[k].n; });
+    var mean = avg(counts);
+    if (mean && counts.length >= 6) {
+      var quiet = [];
+      for (var d = 0; d < 7; d++) {
+        // 4 Jan 2026 is a Sunday, so 4 + weekday gives a date with that weekday
+        var dh = profile.hours ? B.dayHours({ hours: profile.hours }, '2026-01-' + ('0' + (4 + B.WEEK_ORDER[d])).slice(-2)) : { o: 600, c: 1200 };
+        if (!dh) continue;
+        var o = Math.ceil(dh.o / 120) * 2, c = Math.floor(dh.c / 120) * 2;
+        for (var h = o; h + 2 <= c; h += 2) {
+          var k = d + ':' + h, n = blk[k] ? blk[k].n : 0;
+          if (n <= mean * 0.3) quiet.push({ k: k, n: n });
+        }
+      }
+      quiet.sort(function (a, b) { return a.n - b.n; }).slice(0, 2).forEach(function (x) { tips.push({ i: '📣', t: t('tipQuiet', { when: lbl(x.k) }) }); });
+    }
+    // 3. no-shows concentrated in one block
+    Object.keys(blk).map(function (k) { var b = blk[k]; return { k: k, n: b.n, p: b.n ? Math.round(100 * b.miss / b.n) : 0 }; })
+      .filter(function (x) { return x.n >= 5 && x.p >= 25; }).sort(function (a, b) { return b.p - a.p; }).slice(0, 1)
+      .forEach(function (x) { tips.push({ i: '⏰', t: t('tipNs', { when: lbl(x.k), p: x.p }) }); });
+    // 4. one specialist much busier than another
+    var util = utilization(bkC.list, R.m);
+    if (util) {
+      var ids = Object.keys(util).filter(function (id) { return util[id] != null; }).sort(function (a, b) { return util[b] - util[a]; });
+      if (ids.length >= 2 && util[ids[0]] - util[ids[ids.length - 1]] >= 30) {
+        tips.push({ i: '⚖️', t: t('tipUtil', { a: teamName(ids[0]), pa: util[ids[0]], b: teamName(ids[ids.length - 1]), pb: util[ids[ids.length - 1]] }) });
+      }
+    }
+    $('r-tips-card').hidden = !tips.length;
+    $('r-tips').innerHTML = tips.map(function (x) { return '<li><span aria-hidden="true">' + x.i + '</span><span>' + esc(x.t) + '</span></li>'; }).join('');
+  }
+
+  /* ---------- learn real times for customer wait estimates ---------- */
+  function learnTimes() {
+    if (!base || locked()) return;
+    var since = Date.now() - 60 * 86400000, svc = {}, ts = {}, gaps = [], byDay = {};
+    Object.keys(histPast).forEach(function (mk) {
+      VQ.toList(histPast[mk]).forEach(function (h) {
+        if (h.res !== 'done' || !h.ct || h.dt < since) return;
+        var m = (h.dt - h.ct) / 60000;
+        if (h.dt && m >= 1 && m <= 240) {
+          (svc[h.svc] = svc[h.svc] || []).push(m);
+          if (h.tm) (ts[h.tm + '|' + h.svc] = ts[h.tm + '|' + h.svc] || []).push(m);
+        }
+        (byDay[VQ.dayKey(h.ct)] = byDay[VQ.dayKey(h.ct)] || []).push(h.ct);
+      });
+    });
+    Object.keys(byDay).forEach(function (d) {
+      var c = byDay[d].sort(function (a, b) { return a - b; });
+      for (var i = 1; i < c.length; i++) { var g = (c[i] - c[i - 1]) / 60000; if (g > 0 && g <= 60) gaps.push(g); }
+    });
+    function median(a) { a = a.slice().sort(function (x, y) { return x - y; }); return a.length ? a[Math.floor(a.length / 2)] : null; }
+    var out = { svc: {}, ts: {}, at: Date.now() };
+    Object.keys(svc).forEach(function (k) { if (svc[k].length >= 5) out.svc[k] = Math.round(median(svc[k])); });
+    Object.keys(ts).forEach(function (k) { if (ts[k].length >= 5) out.ts[k.replace('|', '_')] = Math.round(median(ts[k])); });
+    if (gaps.length >= 10) out.gap = Math.max(1, Math.round(median(gaps)));
+    if (!Object.keys(out.svc).length && !out.gap) return;
+    base.child('pub/stats').set(out).catch(function () {});
   }
 
   /* ---------- settings ---------- */
