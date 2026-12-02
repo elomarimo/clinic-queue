@@ -191,7 +191,7 @@
             <thead><tr>
               <th data-t="colTicket"></th><th data-t="colName"></th><th data-t="colPhone"></th><th data-t="colService"></th>
               <th data-t="colTeam"></th><th data-t="colJoined"></th><th data-t="colCalled"></th><th data-t="colFinished"></th>
-              <th data-t="colWaited"></th><th data-t="colResult"></th>
+              <th data-t="colWaited"></th><th data-t="colResult"></th><th></th>
             </tr></thead>
             <tbody id="h-body"></tbody>
           </table>
@@ -206,14 +206,55 @@
           <label class="field"><span data-t="reportMonth"></span><input type="month" id="r-month"></label>
           <button class="btn btn-ghost" type="button" id="r-export" data-t="exportCsv"></button>
         </div>
-        <div class="stats-row" style="margin:0">
-          <div class="stat"><span data-t="totalServed"></span><b id="r-served">0</b></div>
-          <div class="stat"><span data-t="totalSkipped"></span><b id="r-skipped">0</b></div>
-          <div class="stat"><span data-t="avgWaitStat"></span><b id="r-avg">—</b></div>
-          <div class="stat"><span data-t="busiestHour"></span><b id="r-hour" class="ltr">—</b></div>
+        <div class="kpis" id="r-kpis"></div>
+        <p class="muted small" style="margin:10px 0 0" data-t="rTrendNote"></p>
+      </div>
+
+      <div class="rp-grid">
+        <div class="card rp-wide">
+          <h2 data-t="rBusy"></h2>
+          <p class="rp-lead" id="r-peak"></p>
+          <div id="r-heat"></div>
+        </div>
+        <div class="card">
+          <h2 data-t="rWaitSvc"></h2>
+          <p class="muted small" data-t="rWaitSvcSub"></p>
+          <div id="r-ws"></div>
+        </div>
+        <div class="card">
+          <h2 data-t="rNoShow"></h2>
+          <p class="rp-lead" id="r-ns-lead"></p>
+          <div id="r-ns"></div>
+        </div>
+        <div class="card rp-wide">
+          <h2 data-t="rStaff"></h2>
+          <div class="tbl-wrap"><table class="tbl cards"><thead id="r-st-head"></thead><tbody id="r-st-body"></tbody></table></div>
+          <p class="muted small" id="r-util-note" style="margin:10px 0 0"></p>
+        </div>
+        <div class="card rp-wide" id="r-bk-card">
+          <h2 data-t="rBookings"></h2>
+          <div id="r-bk"></div>
+        </div>
+        <div class="card">
+          <h2 data-t="rCustomers"></h2>
+          <div id="r-cust"></div>
+        </div>
+        <div class="card">
+          <h2 data-t="rRatings"></h2>
+          <div id="r-rate"></div>
+        </div>
+        <div class="card rp-wide">
+          <div class="card-head" style="flex-wrap:wrap">
+            <h2 data-t="rLapsed"></h2>
+            <label class="small muted" style="display:flex;align-items:center;gap:6px"><span data-t="rLapsedDays"></span>
+              <select id="r-lapsed-days" style="width:auto;min-height:38px;padding:6px 10px"><option value="30">30</option><option value="60" selected>60</option><option value="90">90</option></select></label>
+          </div>
+          <p class="muted small" data-t="rLapsedSub"></p>
+          <div class="tbl-wrap"><table class="tbl cards"><thead id="r-lp-head"></thead><tbody id="r-lp-body"></tbody></table></div>
         </div>
       </div>
-      <div class="card">
+
+      <div class="card" style="margin-top:16px">
         <h2 data-t="topCustomers"></h2>
         <p class="muted small" data-t="reportNote"></p>
         <div class="tbl-wrap">
@@ -613,13 +654,23 @@
   });
 
   /* ---------- history ---------- */
+  var histRows = [], histMonth = '';
   $('h-date').addEventListener('change', loadHistory);
+  $('h-body').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rate]'); if (!b) return;
+    var h = histRows[+b.getAttribute('data-rate')]; if (!h || !h.phone) return;
+    var msg = VQ.withLang(custLang(), function () {
+      return t('waRate', { biz: VQ.bizName(profile), url: VQ.customerUrl(slug) + '&rate=' + histMonth + ':' + h.id });
+    });
+    VQ.waOpen(h.phone, msg, profile.cc);
+  });
   function loadHistory() {
     if (!base) return;
     var d = $('h-date').value || VQ.dayKey();
     base.child('priv/hist/' + d.slice(0, 7)).once('value').then(function (s) {
       var rows = VQ.toList(s.val()).filter(function (h) { return VQ.dayKey(h.dt) === d; }).sort(function (a, b) { return b.dt - a.dt; });
-      $('h-body').innerHTML = rows.length ? rows.map(function (h) {
+      histRows = rows; histMonth = d.slice(0, 7);
+      $('h-body').innerHTML = rows.length ? rows.map(function (h, i) {
         return '<tr><td data-l="' + esc(t('colTicket')) + '"><span class="tk">' + esc(h.tk) + '</span></td>' +
           '<td data-l="' + esc(t('colName')) + '">' + esc(h.name || t('guest')) + '</td>' +
           '<td data-l="' + esc(t('colPhone')) + '" class="ltr">' + esc(h.phone || '—') + '</td>' +
@@ -629,68 +680,397 @@
           '<td data-l="' + esc(t('colCalled')) + '" class="ltr">' + VQ.fmtTime(h.ct) + '</td>' +
           '<td data-l="' + esc(t('colFinished')) + '" class="ltr">' + VQ.fmtTime(h.dt) + '</td>' +
           '<td data-l="' + esc(t('colWaited')) + '">' + (h.ct ? VQ.minsBetween(h.t, h.ct) + ' ' + esc(t('minutes')) : '—') + '</td>' +
-          '<td data-l="' + esc(t('colResult')) + '">' + (h.res === 'skip' ? '<span class="pill bad">' + esc(t('resSkip')) + '</span>' : '<span class="pill ok">' + esc(t('resDone')) + '</span>') + '</td></tr>';
-      }).join('') : '<tr><td colspan="10" class="empty-row">' + esc(t('historyEmpty')) + '</td></tr>';
+          '<td data-l="' + esc(t('colResult')) + '">' + (h.res === 'skip' ? '<span class="pill bad">' + esc(t('resSkip')) + '</span>' : '<span class="pill ok">' + esc(t('resDone')) + '</span>') + '</td>' +
+          '<td class="acts-cell"><div class="acts">' + (h.phone && h.res === 'done' ? '<button class="btn btn-sm btn-wa" type="button" data-rate="' + i + '">' + esc(t('rAskRating')) + '</button>' : '') + '</div></td></tr>';
+      }).join('') : '<tr><td colspan="11" class="empty-row">' + esc(t('historyEmpty')) + '</td></tr>';
     }).catch(fail);
   }
 
-  /* ---------- monthly report ---------- */
-  var reportRows = [], reportSvcCols = [];
+  /* ---------- reports & insights ---------- */
+  var reportRows = [], reportSvcCols = [], R = null;
+  var C1 = '#257de0', C2 = '#f47230';   // validated categorical slots 1 and 2
   $('r-month').addEventListener('change', loadReport);
+  $('r-lapsed-days').addEventListener('change', function () { if (R) renderLapsed(); });
+
+  function prevMonth(m) { var y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1; if (mo === 0) { y--; mo = 12; } return y + '-' + (mo < 10 ? '0' : '') + mo; }
+  function custKey(h) {
+    var ph = (h.phone || '').replace(/\D/g, '');
+    if (ph.length >= 7) return 'p' + ph.slice(-9);
+    if (h.name && h.name.trim()) return 'n' + h.name.trim().toLowerCase();
+    return null;
+  }
+  function avg(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; }
+  function mins(a, b) { return Math.max(0, (b - a) / 60000); }
+  function wd(ts) { return (new Date(ts).getDay() + 1) % 7; }          // 0 = Saturday
+  function wdName(i) { return B.weekdayName(B.WEEK_ORDER[i], true); }
+  function hh(h) { return (h < 10 ? '0' : '') + h + ':00'; }
+  function pct(n, d) { return d ? Math.round(100 * n / d) : null; }
+  function fmtN(v, suf) { return v == null ? '—' : (Math.round(v) + (suf || '')); }
+  function topKey(o) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; })[0] || ''; }
+
+  /* Monthly numbers from history (queue visits) */
+  function histStats(list) {
+    var done = list.filter(function (h) { return h.res === 'done'; });
+    var waits = done.filter(function (h) { return h.ct; }).map(function (h) { return mins(h.t, h.ct); });
+    var svcs = done.filter(function (h) { return h.ct && h.dt; }).map(function (h) { return mins(h.ct, h.dt); });
+    return { all: list, done: done, skips: list.length - done.length, wait: avg(waits), svc: avg(svcs) };
+  }
+  function bookingStats(m) {
+    var list = VQ.toList(pubBk).filter(function (b) { return b.d && b.d.slice(0, 7) === m; });
+    var s = { list: list, total: list.length, ok: 0, arr: 0, ns: 0, moved: 0, ccust: 0, cstaff: 0, web: 0, staff: 0 };
+    list.forEach(function (b) {
+      var st = b.st || 'ok';
+      if (st === 'ok') s.ok++; else if (st === 'arr') s.arr++; else if (st === 'ns') s.ns++;
+      else if (st === 'x') { if (b.mv) s.moved++; else if (b.by === 'c') s.ccust++; else s.cstaff++; }
+      if (b.src === 'web') s.web++; else s.staff++;
+    });
+    return s;
+  }
+
+  function trendHtml(cur, prev, goodUp, unit) {
+    if (cur == null || prev == null) return '<small class="trend">—</small>';
+    var d = Math.round(cur) - Math.round(prev);
+    if (d === 0) return '<small class="trend">= ' + esc(t('rVsLast')) + '</small>';
+    var good = goodUp ? d > 0 : d < 0;
+    return '<small class="trend ' + (good ? 'up' : 'down') + '">' + (d > 0 ? '▲ +' : '▼ ') + d + (unit || '') + ' ' + esc(t('rVsLast')) + '</small>';
+  }
+  function kpi(label, val, tr) { return '<div class="kpi"><span>' + esc(label) + '</span><b>' + val + '</b>' + tr + '</div>'; }
+
+  /* Horizontal bars: rows = [{label, values:[{v, color, name}], tip}] , one shared scale (one axis) */
+  function bars(rows, max, unit) {
+    max = max || 1;
+    return '<div class="hbars">' + rows.map(function (r) {
+      return '<div class="hb-row" title="' + esc(r.tip || '') + '"><span class="hb-label">' + esc(r.label) + '</span><span class="hb-track">' +
+        r.values.map(function (x) {
+          var w = Math.max(x.v > 0 ? 1 : 0, 82 * (x.v || 0) / max);
+          return '<span class="hb-line"><span class="hb-bar" style="width:' + w + '%;background:' + x.color + '"></span><span class="hb-val">' + (x.v == null ? '—' : Math.round(x.v) + (unit || '')) + '</span></span>';
+        }).join('') + '</span></div>';
+    }).join('') + '</div>';
+  }
+  function legend(items) { return '<div class="rp-legend">' + items.map(function (i) { return '<span><i style="background:' + i[1] + '"></i>' + esc(i[0]) + '</span>'; }).join('') + '</div>'; }
+
   function loadReport() {
     if (!base) return;
-    var m = $('r-month').value || VQ.monthKey();
-    base.child('priv/hist/' + m).once('value').then(function (s) {
-      var all = VQ.toList(s.val());
-      var done = all.filter(function (h) { return h.res === 'done'; });
-      $('r-served').textContent = done.length;
-      $('r-skipped').textContent = all.length - done.length;
-      var waits = done.filter(function (h) { return h.ct; }).map(function (h) { return VQ.minsBetween(h.t, h.ct); });
-      $('r-avg').textContent = waits.length ? Math.round(waits.reduce(function (a, b) { return a + b; }, 0) / waits.length) : '—';
-      var hours = {}; all.forEach(function (h) { var hr = new Date(h.t).getHours(); hours[hr] = (hours[hr] || 0) + 1; });
-      var best = Object.keys(hours).sort(function (a, b) { return hours[b] - hours[a]; })[0];
-      $('r-hour').textContent = best != null ? (('0' + best).slice(-2) + ':00') : '—';
-
-      // service columns: current services plus any names found in history
-      var cols = {};
-      svcList().forEach(function (sv) { cols[sv.id] = VQ.svcName(sv); });
-      done.forEach(function (h) { if (h.svc && !cols[h.svc]) cols[h.svc] = h.svcName || h.svc; });
-      reportSvcCols = Object.keys(cols).map(function (k) { return { id: k, name: cols[k] }; });
-
-      var groups = {};
-      done.forEach(function (h) {
-        var ph = (h.phone || '').replace(/\D/g, '');
-        var key = ph ? 'p' + ph : (h.name ? 'n' + h.name.trim().toLowerCase() : null);
-        if (!key) return;
-        var g = groups[key] || (groups[key] = { name: '', phone: '', visits: 0, svc: {}, team: {}, first: h.dt, last: h.dt });
-        g.visits++;
-        if (h.name) g.name = h.name;
-        if (h.phone) g.phone = h.phone;
-        if (h.svc) g.svc[h.svc] = (g.svc[h.svc] || 0) + 1;
-        if (h.tmName) g.team[h.tmName] = (g.team[h.tmName] || 0) + 1;
-        g.first = Math.min(g.first, h.dt); g.last = Math.max(g.last, h.dt);
-      });
-      reportRows = Object.keys(groups).map(function (k) { return groups[k]; }).sort(function (a, b) { return b.visits - a.visits || b.last - a.last; });
-
-      $('r-head').innerHTML = '<tr><th>#</th><th>' + esc(t('colName')) + '</th><th>' + esc(t('colPhone')) + '</th><th>' + esc(t('colVisits')) + '</th>' +
-        reportSvcCols.map(function (c) { return '<th>' + esc(c.name) + '</th>'; }).join('') +
-        '<th>' + esc(t('colTeam')) + '</th><th>' + esc(t('colFirst')) + '</th><th>' + esc(t('colLast')) + '</th></tr>';
-      $('r-body').innerHTML = reportRows.length ? reportRows.slice(0, 100).map(function (g, i) {
-        return '<tr><td data-l="#">' + (i + 1) + '</td><td data-l="' + esc(t('colName')) + '">' + esc(g.name || t('guest')) + '</td>' +
-          '<td data-l="' + esc(t('colPhone')) + '" class="ltr">' + esc(g.phone || '—') + '</td>' +
-          '<td data-l="' + esc(t('colVisits')) + '"><b>' + g.visits + '</b></td>' +
-          reportSvcCols.map(function (c) { return '<td data-l="' + esc(c.name) + '">' + (g.svc[c.id] || 0) + '</td>'; }).join('') +
-          '<td data-l="' + esc(t('colTeam')) + '">' + esc(topKey(g.team) || '—') + '</td>' +
-          '<td data-l="' + esc(t('colFirst')) + '" class="ltr">' + VQ.fmtDate(g.first) + '</td>' +
-          '<td data-l="' + esc(t('colLast')) + '" class="ltr">' + VQ.fmtDate(g.last) + '</td></tr>';
-      }).join('') : '<tr><td colspan="' + (7 + reportSvcCols.length) + '" class="empty-row">' + esc(t('reportEmpty')) + '</td></tr>';
-    }).catch(fail);
+    $('r-kpis').innerHTML = '<p class="muted">' + esc(t('loading')) + '</p>';
+    Promise.all([
+      base.child('priv/hist').once('value').then(function (s) { return s.val() || {}; }),
+      base.child('priv/rate').once('value').then(function (s) { return s.val() || {}; }).catch(function () { return {}; })
+    ]).then(function (r) { buildReport(r[0], r[1]); }).catch(fail);
   }
-  function topKey(o) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; })[0] || ''; }
+
+  function buildReport(histAll, rateAll) {
+    var m = $('r-month').value || VQ.monthKey(), pm = prevMonth(m);
+    var all = [];
+    Object.keys(histAll).forEach(function (mk) { VQ.toList(histAll[mk]).forEach(function (h) { h.m = mk; all.push(h); }); });
+    var cur = histStats(all.filter(function (h) { return h.m === m; }));
+    var prv = histStats(all.filter(function (h) { return h.m === pm; }));
+    var bkC = bookingStats(m), bkP = bookingStats(pm);
+    var rates = []; Object.keys(rateAll).forEach(function (mk) { VQ.toList(rateAll[mk]).forEach(function (x) { x.m = mk; rates.push(x); }); });
+    var byId = {}; all.forEach(function (h) { byId[h.m + ':' + h.id] = h; });
+    rates.forEach(function (x) { x.h = byId[x.m + ':' + x.id] || {}; });
+    var rC = rates.filter(function (x) { return x.m === m; }), rP = rates.filter(function (x) { return x.m === pm; });
+
+    // customers: first visit ever, visits list
+    var people = {};
+    all.filter(function (h) { return h.res === 'done'; }).sort(function (a, b) { return a.dt - b.dt; }).forEach(function (h) {
+      var k = custKey(h); if (!k) return;
+      var p = people[k] || (people[k] = { name: '', phone: '', visits: [], svc: {}, team: {} });
+      p.visits.push(h.dt); if (h.name) p.name = h.name; if (h.phone) p.phone = h.phone;
+      if (h.svc) p.svc[h.svc] = (p.svc[h.svc] || 0) + 1; if (h.tmName) p.team[h.tmName] = (p.team[h.tmName] || 0) + 1;
+    });
+    function newRet(month) {
+      var n = 0, r = 0;
+      Object.keys(people).forEach(function (k) {
+        var v = people[k].visits, inM = v.some(function (x) { return VQ.monthKey(x) === month; });
+        if (!inM) return;
+        if (VQ.monthKey(v[0]) === month) n++; else r++;
+      });
+      return { n: n, r: r };
+    }
+    function gapDays(v) { if (v.length < 2) return null; return (v[v.length - 1] - v[0]) / 86400000 / (v.length - 1); }
+    var nrC = newRet(m), nrP = newRet(pm);
+
+    R = { m: m, pm: pm, all: all, cur: cur, prv: prv, bkC: bkC, bkP: bkP, rC: rC, rP: rP, people: people, nrC: nrC, gapDays: gapDays };
+
+    /* KPIs */
+    var nsC = pct(cur.skips + bkC.ns, cur.all.length + bkC.ns), nsP = pct(prv.skips + bkP.ns, prv.all.length + bkP.ns);
+    var retC = pct(nrC.r, nrC.n + nrC.r), retP = pct(nrP.r, nrP.n + nrP.r);
+    var avR = avg(rC.map(function (x) { return +x.r; })), avRP = avg(rP.map(function (x) { return +x.r; }));
+    var k = [
+      kpi(t('totalServed'), cur.done.length, trendHtml(cur.done.length, prv.done.length, true)),
+      kpi(t('rNoShowRate'), fmtN(nsC, '%'), trendHtml(nsC, nsP, false, '%')),
+      kpi(t('rAvgWait'), fmtN(cur.wait, ' ' + t('minutes')), trendHtml(cur.wait, prv.wait, false)),
+      kpi(t('rAvgSvc'), fmtN(cur.svc, ' ' + t('minutes')), trendHtml(cur.svc, prv.svc, false)),
+      kpi(t('rNewCust'), nrC.n, trendHtml(nrC.n, nrP.n, true)),
+      kpi(t('rReturning'), fmtN(retC, '%'), trendHtml(retC, retP, true, '%'))
+    ];
+    if (bookingOn() || bkC.total || bkP.total) k.push(kpi(t('rBookingsN'), bkC.total, trendHtml(bkC.total, bkP.total, true)));
+    var rTr = '<small class="trend">—</small>';
+    if (avR != null && avRP != null) {
+      var dr = Math.round((avR - avRP) * 10) / 10;
+      rTr = dr === 0 ? '<small class="trend">= ' + esc(t('rVsLast')) + '</small>' : '<small class="trend ' + (dr > 0 ? 'up' : 'down') + '">' + (dr > 0 ? '▲ +' : '▼ ') + dr.toFixed(1) + ' ' + esc(t('rVsLast')) + '</small>';
+    }
+    k.push(kpi(t('rAvgRating'), avR == null ? '—' : avR.toFixed(1) + ' ★', rTr));
+    $('r-kpis').innerHTML = k.join('');
+
+    renderHeat(cur.all);
+    renderWaitSvc(cur.done);
+    renderNoShow(cur.all, bkC.list);
+    renderStaff(cur, bkC.list, rC, m);
+    rpBookings(bkC);
+    renderCustomers();
+    renderRatings(rC);
+    renderLapsed();
+    renderTop(cur.done, prv.done);
+  }
+
+  function renderHeat(list) {
+    var grid = [], max = 0, minH = 24, maxH = -1;
+    for (var d = 0; d < 7; d++) grid.push({});
+    list.forEach(function (h) {
+      var dt = new Date(h.t), r = wd(h.t), hr = dt.getHours();
+      grid[r][hr] = (grid[r][hr] || 0) + 1; max = Math.max(max, grid[r][hr]); minH = Math.min(minH, hr); maxH = Math.max(maxH, hr);
+    });
+    if (maxH < 0) { $('r-peak').textContent = t('reportEmpty'); $('r-heat').innerHTML = ''; return; }
+    minH = Math.min(minH, 9); maxH = Math.max(maxH, 21);
+    // peak: busiest 2-hour window
+    var best = null;
+    for (d = 0; d < 7; d++) for (var hr = minH; hr <= maxH; hr++) {
+      var v = (grid[d][hr] || 0) + (grid[d][hr + 1] || 0);
+      if (!best || v > best.v) best = { d: d, h: hr, v: v };
+    }
+    $('r-peak').textContent = t('rPeak', { day: B.weekdayName(B.WEEK_ORDER[best.d]), from: B.fmtClock(best.h * 60), to: B.fmtClock((best.h + 2) * 60) });
+    var html = '<div class="heat" style="grid-template-columns:44px repeat(' + (maxH - minH + 1) + ',minmax(22px,1fr))"><span></span>';
+    for (hr = minH; hr <= maxH; hr++) html += '<span class="hx">' + hr + '</span>';
+    for (d = 0; d < 7; d++) {
+      html += '<span class="hy">' + esc(wdName(d)) + '</span>';
+      for (hr = minH; hr <= maxH; hr++) {
+        var c = grid[d][hr] || 0, a = c ? 0.12 + 0.88 * c / max : 0;
+        html += '<span class="hc' + (a > 0.55 ? ' dark' : '') + '" style="background:' + (c ? 'rgba(37,125,224,' + a.toFixed(2) + ')' : '#F3F4F7') + '" title="' + esc(B.weekdayName(B.WEEK_ORDER[d]) + ' ' + hh(hr) + ' · ' + c + ' ' + t('rCustomersN')) + '">' + (c || '') + '</span>';
+      }
+    }
+    html += '</div><div class="heat-scale"><span>' + esc(t('rFewer')) + '</span><i></i><span>' + esc(t('rMore')) + '</span></div>';
+    $('r-heat').innerHTML = html;
+  }
+
+  function renderWaitSvc(done) {
+    var byH = {};
+    done.forEach(function (h) {
+      if (!h.ct) return;
+      var hr = new Date(h.t).getHours(), b = byH[hr] || (byH[hr] = { w: [], s: [] });
+      b.w.push(mins(h.t, h.ct)); if (h.dt) b.s.push(mins(h.ct, h.dt));
+    });
+    var hrs = Object.keys(byH).map(Number).sort(function (a, b) { return a - b; });
+    if (!hrs.length) { $('r-ws').innerHTML = '<p class="muted">' + esc(t('reportEmpty')) + '</p>'; return; }
+    var rows = hrs.map(function (hr) {
+      var w = avg(byH[hr].w), s = avg(byH[hr].s);
+      return { label: B.fmtClock(hr * 60), values: [{ v: w, color: C1 }, { v: s, color: C2 }], tip: hh(hr) + ' · ' + t('rWait') + ' ' + Math.round(w || 0) + ' · ' + t('rService') + ' ' + Math.round(s || 0) + ' ' + t('minutes') };
+    });
+    var max = Math.max.apply(null, rows.map(function (r) { return Math.max(r.values[0].v || 0, r.values[1].v || 0); }));
+    $('r-ws').innerHTML = legend([[t('rWait'), C1], [t('rService'), C2]]) + bars(rows, max, ' ' + t('minutes'));
+  }
+
+  function renderNoShow(list, bks) {
+    var tot = [0, 0, 0, 0, 0, 0, 0], ns = [0, 0, 0, 0, 0, 0, 0], hT = {}, hN = {};
+    list.forEach(function (h) { var d = wd(h.t), hr = new Date(h.t).getHours(); tot[d]++; hT[hr] = (hT[hr] || 0) + 1; if (h.res === 'skip') { ns[d]++; hN[hr] = (hN[hr] || 0) + 1; } });
+    bks.forEach(function (b) {
+      var st = b.st || 'ok'; if (st !== 'ns' && st !== 'arr') return;
+      var d = (B.dateOf(b.d).getDay() + 1) % 7, hr = Math.floor(b.s / 60);
+      tot[d]++; hT[hr] = (hT[hr] || 0) + 1; if (st === 'ns') { ns[d]++; hN[hr] = (hN[hr] || 0) + 1; }
+    });
+    var T = tot.reduce(function (a, b) { return a + b; }, 0), N = ns.reduce(function (a, b) { return a + b; }, 0);
+    if (!T) { $('r-ns-lead').textContent = t('reportEmpty'); $('r-ns').innerHTML = ''; return; }
+    var worstH = Object.keys(hT).filter(function (h) { return hT[h] >= 3; }).sort(function (a, b) { return (hN[b] || 0) / hT[b] - (hN[a] || 0) / hT[a]; })[0];
+    $('r-ns-lead').textContent = t('rNsLead', { p: pct(N, T), n: N, t: T }) + (worstH != null && hN[worstH] ? ' ' + t('rNsWorst', { h: B.fmtClock(worstH * 60), p: pct(hN[worstH], hT[worstH]) }) : '');
+    var rows = tot.map(function (x, d) { return { label: wdName(d), values: [{ v: x ? pct(ns[d], x) : null, color: C1 }], tip: ns[d] + ' / ' + x }; });
+    $('r-ns').innerHTML = bars(rows, Math.max(10, Math.max.apply(null, rows.map(function (r) { return r.values[0].v || 0; }))), '%');
+  }
+
+  /* Share of each specialist's working hours that was booked this month */
+  function utilization(bks, m) {
+    var ids = teamList(false).map(function (x) { return x.id; });
+    if (!ids.length || !bookingOn()) return null;
+    var y = +m.slice(0, 4), mo = +m.slice(5, 7), days = new Date(y, mo, 0).getDate(), avail = 0;
+    for (var d = 1; d <= days; d++) {
+      var dh = B.dayHours(profile, m + '-' + (d < 10 ? '0' : '') + d);
+      if (dh) avail += dh.c - dh.o;
+    }
+    var out = {};
+    ids.forEach(function (id) {
+      var booked = bks.filter(function (b) { return b.tm === id && (b.st || 'ok') !== 'x'; }).reduce(function (s, b) { return s + (b.e - b.s); }, 0);
+      out[id] = avail ? Math.min(100, Math.round(100 * booked / avail)) : null;
+    });
+    return out;
+  }
+
+  function renderStaff(cur, bks, rC, m) {
+    var util = utilization(bks, m), g = {};
+    cur.all.forEach(function (h) {
+      var k = h.tm || ('n:' + (h.tmName || '—'));
+      var s = g[k] || (g[k] = { name: h.tmName || teamName(h.tm) || t('rNoStaff'), served: 0, ns: 0, svc: [], hours: {}, rate: [] });
+      if (h.res === 'done') { s.served++; if (h.ct && h.dt) s.svc.push(mins(h.ct, h.dt)); } else s.ns++;
+      var hr = new Date(h.t).getHours(); s.hours[hr] = (s.hours[hr] || 0) + 1;
+    });
+    rC.forEach(function (x) { var k = x.h.tm || ('n:' + (x.h.tmName || '—')); if (g[k]) g[k].rate.push(+x.r); });
+    teamList(false).forEach(function (mm) { if (!g[mm.id]) g[mm.id] = { name: mm.name, served: 0, ns: 0, svc: [], hours: {}, rate: [] }; });
+    var keys = Object.keys(g).sort(function (a, b) { return g[b].served - g[a].served; });
+    var showU = !!util;
+    $('r-st-head').innerHTML = '<tr><th>' + esc(t('colTeam')) + '</th><th>' + esc(t('totalServed')) + '</th><th>' + esc(t('rAvgSvc')) + '</th><th>' + esc(t('totalSkipped')) + '</th><th>' + esc(t('busiestHour')) + '</th>' +
+      (showU ? '<th>' + esc(t('rUtil')) + '</th>' : '') + '<th>' + esc(t('rAvgRating')) + '</th></tr>';
+    $('r-st-body').innerHTML = keys.length ? keys.map(function (k) {
+      var s = g[k], bh = topKey(s.hours), u = util && util[k];
+      return '<tr><td data-l="' + esc(t('colTeam')) + '"><b>' + esc(s.name) + '</b></td>' +
+        '<td data-l="' + esc(t('totalServed')) + '">' + s.served + '</td>' +
+        '<td data-l="' + esc(t('rAvgSvc')) + '">' + fmtN(avg(s.svc), ' ' + t('minutes')) + '</td>' +
+        '<td data-l="' + esc(t('totalSkipped')) + '">' + s.ns + '</td>' +
+        '<td data-l="' + esc(t('busiestHour')) + '" class="ltr">' + (bh !== '' ? esc(B.fmtClock(bh * 60)) : '—') + '</td>' +
+        (showU ? '<td data-l="' + esc(t('rUtil')) + '">' + (u == null ? '—' : '<span class="ubar"><i style="width:' + u + '%"></i></span> ' + u + '%') + '</td>' : '') +
+        '<td data-l="' + esc(t('rAvgRating')) + '">' + (s.rate.length ? avg(s.rate).toFixed(1) + ' ★ <span class="muted small">(' + s.rate.length + ')</span>' : '—') + '</td></tr>';
+    }).join('') : '<tr><td colspan="7" class="empty-row">' + esc(t('reportEmpty')) + '</td></tr>';
+    $('r-util-note').textContent = showU ? t('rUtilNote') : '';
+  }
+
+  function rpBookings(s) {
+    $('r-bk-card').hidden = !(bookingOn() || s.total);
+    if (!s.total) { $('r-bk').innerHTML = '<p class="muted">' + esc(t('reportEmpty')) + '</p>' + freeSlotsHtml(); return; }
+    function cell(label, n) { return '<div class="kpi sm"><span>' + esc(label) + '</span><b>' + n + '</b><small class="trend">' + (pct(n, s.total) || 0) + '%</small></div>'; }
+    var html = '<div class="kpis">' + cell(t('bkStatus_ok'), s.ok) + cell(t('bkStatus_arr'), s.arr) + cell(t('bkStatus_ns'), s.ns) + cell(t('rMoved'), s.moved) + cell(t('bkByCustomer'), s.ccust) + cell(t('rCancelStaff'), s.cstaff) + '</div>';
+    // online vs staff (parts of a whole -> one stacked bar)
+    var pw = pct(s.web, s.total);
+    html += '<h3 class="rp-h3">' + esc(t('rSource')) + '</h3>' + legend([[t('bkFromWeb') + ' · ' + s.web + ' (' + pw + '%)', C1], [t('bkFromStaff') + ' · ' + s.staff + ' (' + (100 - pw) + '%)', C2]]) +
+      '<div class="pbar"><i style="width:' + pw + '%;background:' + C1 + '"></i><i style="width:' + (100 - pw) + '%;background:' + C2 + '"></i></div>';
+    // lead time
+    var lt = [0, 0, 0, 0];
+    s.list.forEach(function (b) {
+      if (!b.c) return;
+      var days = Math.floor((B.dateOf(b.d).getTime() - B.dateOf(VQ.dayKey(b.c)).getTime()) / 86400000);
+      lt[days <= 0 ? 0 : days <= 3 ? 1 : days <= 7 ? 2 : 3]++;
+    });
+    var ltl = [t('rLtSame'), t('rLt13'), t('rLt47'), t('rLt8')];
+    html += '<div class="rp-cols"><div><h3 class="rp-h3">' + esc(t('rLead')) + '</h3>' + bars(lt.map(function (n, i) { return { label: ltl[i], values: [{ v: n, color: C1 }] }; }), Math.max.apply(null, lt)) + '</div>';
+    // most booked services and hours
+    var sv = {}, hrs = {};
+    s.list.forEach(function (b) { if ((b.st || 'ok') === 'x') return; sv[b.svc] = (sv[b.svc] || 0) + 1; var h = Math.floor(b.s / 60); hrs[h] = (hrs[h] || 0) + 1; });
+    var svR = Object.keys(sv).sort(function (a, b) { return sv[b] - sv[a]; }).slice(0, 5).map(function (k) { return { label: svcLabel(k) || '—', values: [{ v: sv[k], color: C1 }] }; });
+    var hR = Object.keys(hrs).sort(function (a, b) { return hrs[b] - hrs[a]; }).slice(0, 5).map(function (k) { return { label: B.fmtClock(k * 60), values: [{ v: hrs[k], color: C1 }] }; });
+    html += '<div><h3 class="rp-h3">' + esc(t('rTopSvc')) + '</h3>' + (svR.length ? bars(svR, svR[0].values[0].v) : '—') + '</div>';
+    html += '<div><h3 class="rp-h3">' + esc(t('rTopHours')) + '</h3>' + (hR.length ? bars(hR, hR[0].values[0].v) : '—') + '</div></div>';
+    $('r-bk').innerHTML = html + freeSlotsHtml();
+  }
+
+  /* Free (bookable) hours in the next 7 days, from the live calendar */
+  function freeSlotsHtml() {
+    if (!bookingOn()) return '';
+    var ids = B.teamIds(team), rows = [], staffP = Object.assign({}, profile, { minNotice: 0 });
+    for (var i = 0; i < 7; i++) {
+      var d = B.addDays(VQ.dayKey(), i), free = 0;
+      ids.forEach(function (id) { free += B.freeStarts(staffP, locks, d, id, B.STEP, Date.now()).length; });
+      rows.push({ label: B.fmtDay(d, { weekday: 'short', day: 'numeric' }), values: [{ v: free * B.STEP / 60, color: C1 }], tip: '' });
+    }
+    var max = Math.max.apply(null, rows.map(function (r) { return r.values[0].v; }));
+    return '<h3 class="rp-h3">' + esc(t('rFree')) + '</h3><p class="muted small">' + esc(t('rFreeSub')) + '</p>' + bars(rows, max || 1, ' ' + t('rHrs'));
+  }
+
+  function renderCustomers() {
+    var n = R.nrC.n, r = R.nrC.r, tot = n + r;
+    var gaps = [];
+    Object.keys(R.people).forEach(function (k) {
+      var p = R.people[k]; if (!p.visits.some(function (x) { return VQ.monthKey(x) === R.m; })) return;
+      var g = R.gapDays(p.visits); if (g != null) gaps.push(g);
+    });
+    var g = avg(gaps);
+    if (!tot) { $('r-cust').innerHTML = '<p class="muted">' + esc(t('reportEmpty')) + '</p>'; return; }
+    var pn = pct(n, tot);
+    $('r-cust').innerHTML = legend([[t('rNewCust') + ' · ' + n + ' (' + pn + '%)', C1], [t('rReturningN') + ' · ' + r + ' (' + (100 - pn) + '%)', C2]]) +
+      '<div class="pbar"><i style="width:' + pn + '%;background:' + C1 + '"></i><i style="width:' + (100 - pn) + '%;background:' + C2 + '"></i></div>' +
+      '<p class="rp-lead" style="margin-top:14px">' + esc(g == null ? t('rFreqNone') : t('rFreq', { d: Math.round(g) })) + '</p>' +
+      '<p class="muted small">' + esc(t('rCustNote')) + '</p>';
+  }
+
+  function renderRatings(rC) {
+    if (!rC.length) { $('r-rate').innerHTML = '<p class="muted">' + esc(t('rNoRatings')) + '</p>'; return; }
+    var dist = [0, 0, 0, 0, 0]; rC.forEach(function (x) { dist[Math.min(5, Math.max(1, +x.r)) - 1]++; });
+    var a = avg(rC.map(function (x) { return +x.r; }));
+    var rows = [5, 4, 3, 2, 1].map(function (s) { return { label: s + ' ★', values: [{ v: dist[s - 1], color: C1 }] }; });
+    var bySvc = {};
+    rC.forEach(function (x) { var k = svcLabel(x.h.svc) || x.h.svcName || '—'; (bySvc[k] = bySvc[k] || []).push(+x.r); });
+    var comments = rC.filter(function (x) { return x.c; }).sort(function (p, q) { return (q.t || 0) - (p.t || 0); }).slice(0, 5);
+    $('r-rate').innerHTML = '<p class="rp-big">' + a.toFixed(1) + ' ★ <span class="muted small">' + esc(t('rRatingsN', { n: rC.length })) + '</span></p>' +
+      bars(rows, Math.max.apply(null, dist)) +
+      '<h3 class="rp-h3">' + esc(t('rBySvc')) + '</h3><ul class="rp-list">' + Object.keys(bySvc).map(function (k) { return '<li><span>' + esc(k) + '</span><b>' + avg(bySvc[k]).toFixed(1) + ' ★</b></li>'; }).join('') + '</ul>' +
+      (comments.length ? '<h3 class="rp-h3">' + esc(t('rComments')) + '</h3><ul class="rp-quotes">' + comments.map(function (x) {
+        return '<li><b>' + '★'.repeat(+x.r) + '</b> ' + esc(x.c) + '<span class="muted small"> · ' + esc(x.h.name || t('guest')) + (x.h.tmName ? ' · ' + esc(x.h.tmName) : '') + '</span></li>';
+      }).join('') + '</ul>' : '');
+  }
+
+  var lapsedRows = [];
+  function renderLapsed() {
+    var days = +$('r-lapsed-days').value || 60, cutoff = Date.now() - days * 86400000;
+    lapsedRows = Object.keys(R.people).map(function (k) { return R.people[k]; })
+      .filter(function (p) { return p.visits.length >= 2 && p.visits[p.visits.length - 1] < cutoff; })
+      .sort(function (a, b) { return b.visits.length - a.visits.length; }).slice(0, 50);
+    $('r-lp-head').innerHTML = '<tr><th>' + esc(t('colName')) + '</th><th>' + esc(t('colPhone')) + '</th><th>' + esc(t('colVisits')) + '</th><th>' + esc(t('colLast')) + '</th><th>' + esc(t('rDaysAgo')) + '</th><th></th></tr>';
+    $('r-lp-body').innerHTML = lapsedRows.length ? lapsedRows.map(function (p, i) {
+      var last = p.visits[p.visits.length - 1];
+      return '<tr><td data-l="' + esc(t('colName')) + '">' + esc(p.name || t('guest')) + '</td>' +
+        '<td data-l="' + esc(t('colPhone')) + '" class="ltr">' + esc(p.phone || '—') + '</td>' +
+        '<td data-l="' + esc(t('colVisits')) + '">' + p.visits.length + '</td>' +
+        '<td data-l="' + esc(t('colLast')) + '" class="ltr">' + VQ.fmtDate(last) + '</td>' +
+        '<td data-l="' + esc(t('rDaysAgo')) + '">' + Math.floor((Date.now() - last) / 86400000) + '</td>' +
+        '<td class="acts-cell"><div class="acts">' + (p.phone ? '<button class="btn btn-sm btn-wa" type="button" data-lp="' + i + '">' + esc(t('rInvite')) + '</button>' : '') + '</div></td></tr>';
+    }).join('') : '<tr><td colspan="6" class="empty-row">' + esc(t('rLapsedNone')) + '</td></tr>';
+  }
+  $('r-lp-body').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-lp]'); if (!b) return;
+    var p = lapsedRows[+b.getAttribute('data-lp')]; if (!p) return;
+    var msg = VQ.withLang(custLang(), function () {
+      var url = VQ.customerUrl(slug) + (bookingOn() ? '&book=1' : '');
+      return t(bookingOn() ? 'waInviteBook' : 'waInvite', { biz: VQ.bizName(profile), name: p.name || '', url: url });
+    });
+    VQ.waOpen(p.phone, msg, profile.cc);
+  });
+
+  function renderTop(done, prevDone) {
+    var cols = {};
+    svcList().forEach(function (sv) { cols[sv.id] = VQ.svcName(sv); });
+    done.forEach(function (h) { if (h.svc && !cols[h.svc]) cols[h.svc] = h.svcName || h.svc; });
+    reportSvcCols = Object.keys(cols).map(function (k) { return { id: k, name: cols[k] }; });
+    var prevCount = {}; prevDone.forEach(function (h) { var k = custKey(h); if (k) prevCount[k] = (prevCount[k] || 0) + 1; });
+    var groups = {};
+    done.forEach(function (h) {
+      var key = custKey(h); if (!key) return;
+      var g = groups[key] || (groups[key] = { key: key, name: '', phone: '', visits: 0, svc: {}, team: {}, first: h.dt, last: h.dt });
+      g.visits++; if (h.name) g.name = h.name; if (h.phone) g.phone = h.phone;
+      if (h.svc) g.svc[h.svc] = (g.svc[h.svc] || 0) + 1; if (h.tmName) g.team[h.tmName] = (g.team[h.tmName] || 0) + 1;
+      g.first = Math.min(g.first, h.dt); g.last = Math.max(g.last, h.dt);
+    });
+    reportRows = Object.keys(groups).map(function (k) {
+      var g = groups[k]; g.prev = prevCount[k] || 0;
+      var p = R.people[k]; g.every = p ? R.gapDays(p.visits) : null;
+      return g;
+    }).sort(function (a, b) { return b.visits - a.visits || b.last - a.last; });
+    $('r-head').innerHTML = '<tr><th>#</th><th>' + esc(t('colName')) + '</th><th>' + esc(t('colPhone')) + '</th><th>' + esc(t('colVisits')) + '</th><th>' + esc(t('rLastMonth')) + '</th>' +
+      reportSvcCols.map(function (c) { return '<th>' + esc(c.name) + '</th>'; }).join('') +
+      '<th>' + esc(t('colTeam')) + '</th><th>' + esc(t('rEvery')) + '</th><th>' + esc(t('colFirst')) + '</th><th>' + esc(t('colLast')) + '</th></tr>';
+    $('r-body').innerHTML = reportRows.length ? reportRows.slice(0, 100).map(function (g, i) {
+      var d = g.visits - g.prev, tr = d > 0 ? '<span class="trend up">▲</span>' : d < 0 ? '<span class="trend down">▼</span>' : '';
+      return '<tr><td data-l="#">' + (i + 1) + '</td><td data-l="' + esc(t('colName')) + '">' + esc(g.name || t('guest')) + '</td>' +
+        '<td data-l="' + esc(t('colPhone')) + '" class="ltr">' + esc(g.phone || '—') + '</td>' +
+        '<td data-l="' + esc(t('colVisits')) + '"><b>' + g.visits + '</b> ' + tr + '</td>' +
+        '<td data-l="' + esc(t('rLastMonth')) + '">' + g.prev + '</td>' +
+        reportSvcCols.map(function (c) { return '<td data-l="' + esc(c.name) + '">' + (g.svc[c.id] || 0) + '</td>'; }).join('') +
+        '<td data-l="' + esc(t('colTeam')) + '">' + esc(topKey(g.team) || '—') + '</td>' +
+        '<td data-l="' + esc(t('rEvery')) + '">' + (g.every == null ? '—' : esc(t('rEveryN', { d: Math.round(g.every) }))) + '</td>' +
+        '<td data-l="' + esc(t('colFirst')) + '" class="ltr">' + VQ.fmtDate(g.first) + '</td>' +
+        '<td data-l="' + esc(t('colLast')) + '" class="ltr">' + VQ.fmtDate(g.last) + '</td></tr>';
+    }).join('') : '<tr><td colspan="' + (9 + reportSvcCols.length) + '" class="empty-row">' + esc(t('reportEmpty')) + '</td></tr>';
+  }
+
   $('r-export').addEventListener('click', function () {
-    var head = [t('colRank'), t('colName'), t('colPhone'), t('colVisits')].concat(reportSvcCols.map(function (c) { return c.name; })).concat([t('colTeam'), t('colFirst'), t('colLast')]);
+    var head = [t('colRank'), t('colName'), t('colPhone'), t('colVisits'), t('rLastMonth')].concat(reportSvcCols.map(function (c) { return c.name; })).concat([t('colTeam'), t('rEvery'), t('colFirst'), t('colLast')]);
     var rows = reportRows.map(function (g, i) {
-      return [i + 1, g.name || t('guest'), g.phone, g.visits].concat(reportSvcCols.map(function (c) { return g.svc[c.id] || 0; })).concat([topKey(g.team), VQ.fmtDate(g.first), VQ.fmtDate(g.last)]);
+      return [i + 1, g.name || t('guest'), g.phone, g.visits, g.prev].concat(reportSvcCols.map(function (c) { return g.svc[c.id] || 0; }))
+        .concat([topKey(g.team), g.every == null ? '' : Math.round(g.every), VQ.fmtDate(g.first), VQ.fmtDate(g.last)]);
     });
     VQ.downloadCsv(slug + '-report-' + ($('r-month').value || VQ.monthKey()) + '.csv', [head].concat(rows));
   });

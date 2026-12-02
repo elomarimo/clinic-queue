@@ -125,8 +125,18 @@
     <section id="s-done" hidden>
       <div class="card center">
         <h1 data-t="doneTitle"></h1>
-        <p class="muted" data-t="doneSub"></p>
-        <button class="btn btn-accent btn-block" id="done-back" type="button" data-t="trackOther"></button>
+        <p class="muted" id="done-sub" data-t="doneSub"></p>
+        <div id="rate-box" class="rate-box" hidden>
+          <h2 data-t="rRateAsk"></h2>
+          <div class="stars" id="rate-stars" role="radiogroup">
+            <button type="button" data-star="1" aria-label="1">★</button><button type="button" data-star="2" aria-label="2">★</button><button type="button" data-star="3" aria-label="3">★</button><button type="button" data-star="4" aria-label="4">★</button><button type="button" data-star="5" aria-label="5">★</button>
+          </div>
+          <textarea id="rate-text" rows="3" maxlength="300" data-tp="rRateComment"></textarea>
+          <button class="btn btn-accent btn-block" id="rate-send" type="button" data-t="rRateSend" disabled></button>
+        </div>
+        <p class="rate-thanks" id="rate-thanks" data-t="rRateThanks" hidden></p>
+        <div style="height:12px"></div>
+        <button class="btn btn-ghost btn-block" id="done-back" type="button" data-t="trackOther"></button>
       </div>
     </section>
 
@@ -214,6 +224,9 @@
   // Restore the ticket this phone was tracking
   var startTk = (P.get('t') || VQ.getStored('vq_tk_' + slug) || '').toUpperCase().trim();
   if (startTk) { myTk = startTk; mode = 'status'; }
+  var lastId = null;
+  var rateParam = (P.get('rate') || '').split(':');
+  if (rateParam.length === 2 && /^\d{4}-\d{2}$/.test(rateParam[0]) && rateParam[1]) { mode = 'done'; setTimeout(function () { setRate(rateParam[0], rateParam[1]); }, 0); }
 
   /* ---------- helpers ---------- */
   function list() { return VQ.toList(queue); }
@@ -264,11 +277,11 @@
   function renderStatus() {
     var me = findMine(myTk);
     if (!me) {
-      if (seenMine) { mode = 'done'; VQ.setStored('vq_tk_' + slug, null); show('s-done'); return; }
+      if (seenMine) { mode = 'done'; VQ.setStored('vq_tk_' + slug, null); if (lastId) setRate(VQ.monthKey(), lastId); show('s-done'); return; }
       mode = 'enter'; $('tk-input').value = myTk || ''; $('tk-err').textContent = t('notFound');
       VQ.setStored('vq_tk_' + slug, null); show('s-enter'); return;
     }
-    seenMine = true;
+    seenMine = true; lastId = me.id;
     myTk = String(me.tk).toUpperCase();
     show('s-status');
     $('my-tk').textContent = me.tk;
@@ -351,6 +364,26 @@
   function reset() { myTk = null; seenMine = false; lastCt = null; VQ.setStored('vq_tk_' + slug, null); $('tk-input').value = ''; $('tk-err').textContent = ''; mode = 'enter'; render(); }
   $('track-other').addEventListener('click', reset);
   $('done-back').addEventListener('click', reset);
+
+  /* ---------- rating after the visit ---------- */
+  var rateM = null, rateId = null, stars = 0;
+  function setRate(m, id) {
+    rateM = m; rateId = id; stars = 0;
+    var done = VQ.getStored('vq_rated_' + id);
+    $('rate-box').hidden = !!done; $('rate-thanks').hidden = !done;
+    $('rate-send').disabled = true; $('rate-text').value = '';
+    paintStars();
+  }
+  function paintStars() { document.querySelectorAll('#rate-stars button').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-star') <= stars); }); }
+  $('rate-stars').addEventListener('click', function (e) { var b = e.target.closest('[data-star]'); if (!b) return; stars = +b.getAttribute('data-star'); paintStars(); $('rate-send').disabled = false; });
+  $('rate-send').addEventListener('click', function () {
+    if (!rateId || !stars) return;
+    $('rate-send').disabled = true;
+    var c = $('rate-text').value.trim().slice(0, 300), v = { r: stars, t: Date.now() };
+    if (c) v.c = c;
+    function finish() { VQ.setStored('vq_rated_' + rateId, '1'); $('rate-box').hidden = true; $('rate-thanks').hidden = false; }
+    base.child('priv/rate/' + rateM + '/' + rateId).set(v).then(finish).catch(finish);
+  });
 
   /* ---------- online booking (spas, beauty centers) ---------- */
   var B = VQ.book;
