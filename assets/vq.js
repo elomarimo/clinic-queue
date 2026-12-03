@@ -1118,3 +1118,6 @@
 
 Object.assign(VQ.STR.en,{sWaRate:'Ask for a rating automatically: pressing Done opens WhatsApp with the rating message (customers with a phone number)'});
 Object.assign(VQ.STR.ar,{sWaRate:'طلب التقييم تلقائياً: الضغط على "تم" يفتح واتساب برسالة التقييم (للزبائن الذين لديهم رقم هاتف)'});
+
+Object.assign(VQ.STR.en,{noArVoice:'⚠ This device has no Arabic voice, so announcements are in English and Arabic names are skipped. Open this screen in Microsoft Edge for Arabic.'});
+Object.assign(VQ.STR.ar,{noArVoice:'⚠ لا يوجد صوت عربي على هذا الجهاز، لذلك يكون النداء بالإنجليزية ولا تُنطق الأسماء العربية. افتح هذه الشاشة في متصفح Microsoft Edge للنداء بالعربية.'});

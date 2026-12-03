@@ -30,6 +30,7 @@
 </div>
 
 <button type="button" class="sound-btn" id="sound-btn" hidden data-t="soundBtn"></button>
+<div class="voice-hint" id="voice-hint" hidden data-t="noArVoice"></div>
 
 <div id="cust-app">
   <header class="cust-head">
@@ -660,6 +661,8 @@
   setInterval(function () {
     var need = !soundOn && (isDisplay || mode === 'status');
     $('sound-btn').hidden = !need;
+    // TV: warn staff when this device has no Arabic voice (the announcement then falls back to English)
+    $('voice-hint').hidden = !(isDisplay && soundOn && window.speechSynthesis && VQ.getLang() === 'ar' && speechSynthesis.getVoices().length && !bestVoice('ar'));
   }, 700);
 
   /* ---------- voice announcements ---------- */
