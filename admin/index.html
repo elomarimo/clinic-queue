@@ -543,7 +543,9 @@
   function callNext(tm) {
     var cands = waitingList().filter(function (e) { return !profile.perTeam || !tm || !e.tm || e.tm === tm; });
     if (!cands.length) { VQ.toast(t('noOneWaiting')); return; }
+    if (locked()) return;
     act(function (upd, now) { callUpd(upd, cands[0].id, tm, now); });
+    autoTurnWa(cands[0].id, tm);
   }
 
   $('q-body').addEventListener('click', function (e) {
@@ -551,12 +553,14 @@
     var id = b.getAttribute('data-id'), a = b.getAttribute('data-a');
     if (a === 'qr') { showTicketQr(id); return; }
     if (a === 'wa') { sendQueueWa(id); return; }
+    if (locked()) return;
     act(function (upd, now) {
       if (a === 'call') callUpd(upd, id, pubQ[id] && pubQ[id].tm, now);
       else if (a === 'recall') upd['pub/q/' + id + '/ct'] = now;
       else if (a === 'done') finishUpd(upd, id, 'done', now);
       else if (a === 'skip') finishUpd(upd, id, 'skip', now);
     });
+    if (a === 'call' || a === 'recall') autoTurnWa(id, pubQ[id] && pubQ[id].tm);
   });
   $('serve-body').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-next]'); if (!b) return;
@@ -1472,6 +1476,18 @@
 
   /* ---------- WhatsApp messages (written in the business's customer language) ---------- */
   function custLang() { return profile.lang || 'ar'; }
+  /* With "Open WhatsApp automatically" on: calling a customer who has a phone opens the "your turn" message */
+  function turnMsg(e, tm) {
+    return VQ.withLang(custLang(), function () {
+      var biz = VQ.bizName(profile), tn = profile.perTeam && tm ? teamName(tm) : '';
+      return tn ? t('waReadyTeam', { biz: biz, tk: e.tk, name: tn }) : t('waReady', { biz: biz, tk: e.tk });
+    });
+  }
+  function autoTurnWa(id, tm) {
+    var e = pubQ[id], p = privQ[id] || {};
+    if (!profile.waAuto || !e || !p.phone) return;
+    VQ.waOpen(p.phone, turnMsg(e, tm || e.tm), profile.cc);
+  }
   function sendQueueWa(id) {
     var e = pubQ[id], p = privQ[id] || {};
     if (!e) return;
