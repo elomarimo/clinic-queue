@@ -773,7 +773,9 @@
     var bkC = bookingStats(m), bkP = bookingStats(pm);
     var rates = []; Object.keys(rateAll).forEach(function (mk) { VQ.toList(rateAll[mk]).forEach(function (x) { x.m = mk; rates.push(x); }); });
     var byId = {}; all.forEach(function (h) { byId[h.m + ':' + h.id] = h; });
-    rates.forEach(function (x) { x.h = byId[x.m + ':' + x.id] || {}; });
+    // only ratings whose visit still exists (cleared test visits leave nothing behind)
+    rates = rates.filter(function (x) { return byId[x.m + ':' + x.id]; });
+    rates.forEach(function (x) { x.h = byId[x.m + ':' + x.id]; });
     var rC = rates.filter(function (x) { return x.m === m; }), rP = rates.filter(function (x) { return x.m === pm; });
 
     // customers: first visit ever, visits list
