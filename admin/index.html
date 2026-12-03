@@ -294,6 +294,7 @@
             </label>
             <label class="field" id="s-prefix-wrap"><span data-t="sPrefix"></span><input type="text" id="s-prefix" maxlength="3" dir="ltr" style="width:100px"></label>
             <label class="check"><input type="checkbox" id="s-perteam"><span data-t="sPerTeam"></span></label>
+            <label class="check" style="margin-top:10px"><input type="checkbox" id="s-waauto"><span data-t="sWaAuto"></span></label>
           </div>
           <div class="stack">
             <div class="card">
@@ -482,6 +483,7 @@
     if (manual && !tk) { err.textContent = t('ticketRequired'); $('f-tk').focus(); return; }
     if (manual && entries().some(function (x) { return String(x.tk).toUpperCase() === tk; })) { err.textContent = t('ticketDup'); return; }
     var btn = $('f-submit'); btn.disabled = true;
+    var phoneNow = $('f-phone').value.trim(), waWin = autoWaWindow(phoneNow);
     var getTk = manual ? Promise.resolve(tk) : nextTicket();
     getTk.then(function (ticket) {
       var id = base.child('pub/q').push().key;
@@ -491,11 +493,12 @@
       upd['priv/q/' + id] = { name: $('f-name').value.trim(), phone: $('f-phone').value.trim(), addr: $('f-addr').value.trim(), note: $('f-note').value.trim(), by: userEmail };
       return base.update(upd).then(function () {
         VQ.toast(t('added', { tk: ticket }));
+        if (waWin) waWin.location.href = VQ.waUrl(phoneNow, queueTrackMsg(ticket), profile.cc);
         ['f-tk', 'f-name', 'f-phone', 'f-addr', 'f-note'].forEach(function (f) { $(f).value = ''; });
         $('f-vip').checked = false;
         (manual ? $('f-tk') : $('f-name')).focus();
       });
-    }).catch(fail).then(function () { btn.disabled = locked(); });
+    }).catch(function (e) { if (waWin) waWin.close(); fail(e); }).then(function () { btn.disabled = locked(); });
   });
 
   /* Next automatic ticket number (restarts each day). In manual mode the fallback is used. */
@@ -1255,6 +1258,7 @@
     $('s-prefix').value = profile.prefix || '';
     $('s-prefix-wrap').hidden = $('s-mode').value === 'manual';
     $('s-perteam').checked = !!profile.perTeam;
+    $('s-waauto').checked = !!profile.waAuto;
     $('s-svc-list').innerHTML = svcList().map(svcRow).join('');
     $('s-tm-list').innerHTML = teamList(false).map(tmRow).join('');
     fillBookingSettings();
@@ -1291,6 +1295,7 @@
       'pub/profile/ticketMode': $('s-mode').value,
       'pub/profile/prefix': $('s-prefix').value.trim().toUpperCase(),
       'pub/profile/perTeam': $('s-perteam').checked,
+      'pub/profile/waAuto': $('s-waauto').checked,
       'pub/services': svcs,
       'pub/team': tms
     };
@@ -1381,11 +1386,13 @@
     upd['priv/bk/' + id] = { name: name, phone: phone, note: $('bkf-note').value.trim(), by: userEmail };
     upd['sec/' + id] = B.token();
     B.lockKeys(s, len).forEach(function (k) { upd['pub/lock/' + d + '/' + tm + '/' + k] = id; });
+    var waWin = autoWaWindow(phone);
     base.update(upd).then(function () {
       VQ.toast(t('bkAdded'));
+      if (waWin) waWin.location.href = VQ.waUrl(phone, bookingMsg(id, upd['pub/bk/' + id], upd['sec/' + id]), profile.cc);
       ['bkf-name', 'bkf-phone', 'bkf-note'].forEach(function (f) { $(f).value = ''; });
       $('bk-date').value = d; renderBookings();
-    }).catch(function () { err.textContent = t('bkTaken'); });
+    }).catch(function () { if (waWin) waWin.close(); err.textContent = t('bkTaken'); });
   });
 
   function freeLocks(upd, b) {
@@ -1479,21 +1486,33 @@
     });
     VQ.waOpen(p.phone, msg, profile.cc);
   }
-  function sendBookingWa(id) {
-    var b = pubBk[id], p = privBk[id] || {};
-    if (!b) return;
-    if (!p.phone) { VQ.toast(t('waNoPhone'), true); return; }
-    var msg = VQ.withLang(b.lg || custLang(), function () {
+  function bookingMsg(id, b, key) {
+    return VQ.withLang(b.lg || custLang(), function () {
       var tn = b.tm && b.tm !== '_' ? teamName(b.tm) : '';
       var m = t('waBooking', {
         biz: VQ.bizName(profile), svc: svcLabel(b.svc), team: tn ? ' - ' + tn : '',
         day: B.fmtDay(b.d), time: B.fmtClock(b.s), code: b.code || '',
-        url: VQ.customerUrl(slug) + '&bk=' + encodeURIComponent(id) + (secs[id] ? '&k=' + secs[id] : '')
+        url: VQ.customerUrl(slug) + '&bk=' + encodeURIComponent(id) + (key ? '&k=' + key : '')
       });
       if (profile.phone) m += t('waBookingCall', { phone: profile.phone });
       return m;
     });
-    VQ.waOpen(p.phone, msg, profile.cc);
+  }
+  function sendBookingWa(id) {
+    var b = pubBk[id], p = privBk[id] || {};
+    if (!b) return;
+    if (!p.phone) { VQ.toast(t('waNoPhone'), true); return; }
+    VQ.waOpen(p.phone, bookingMsg(id, b, secs[id]), profile.cc);
+  }
+  function queueTrackMsg(tk) {
+    return VQ.withLang(custLang(), function () { return t('waTrack', { biz: VQ.bizName(profile), tk: tk, url: VQ.customerUrl(slug, tk) }); });
+  }
+  /* "Open WhatsApp automatically": the window must open during the click, so open it now and fill it after saving */
+  function autoWaWindow(phone) {
+    if (!profile.waAuto || !phone || !VQ.waNumber(phone, profile.cc)) return null;
+    var w = window.open('', '_blank');
+    if (w) { try { w.opener = null; w.document.title = 'WhatsApp'; } catch (e) {} }
+    return w;
   }
 
   $('fab-next').addEventListener('click', function () { callNext(''); });

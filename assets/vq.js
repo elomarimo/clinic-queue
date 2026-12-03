@@ -589,10 +589,14 @@
       if (d.length <= 9) return cc + d;
       return d;
     },
-    waOpen: function (phone, text, cc) {
+    waUrl: function (phone, text, cc) {
       var n = window.VQ.waNumber(phone, cc);
-      if (!n) return false;
-      window.open('https://wa.me/' + n + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+      return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(text) : '';
+    },
+    waOpen: function (phone, text, cc) {
+      var u = window.VQ.waUrl(phone, text, cc);
+      if (!u) return false;
+      window.open(u, '_blank', 'noopener');
       return true;
     }
   };
@@ -1077,4 +1081,11 @@
     tipNs: '{when}: {p}% لم يحضروا. أرسل تذكيراً عبر واتساب لل{customers} المحجوزين في هذا الوقت.',
     tipUtil: '{a} محجوز بنسبة {pa}% بينما {b} بنسبة {pb}%. اقترح {b} على ال{customers} الذين ليس لديهم تفضيل.'
   });
+})();
+
+/* ---------- Auto-open WhatsApp setting ---------- */
+(function () {
+  var VQ = window.VQ;
+  VQ.STR.en.sWaAuto = 'Open WhatsApp automatically after adding a customer or booking with a phone number';
+  VQ.STR.ar.sWaAuto = 'فتح واتساب تلقائياً بعد إضافة زبون أو حجز برقم هاتف';
 })();
