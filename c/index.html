@@ -29,6 +29,8 @@
   <span id="alert-sub"></span>
 </div>
 
+<button type="button" class="sound-btn" id="sound-btn" hidden data-t="soundBtn"></button>
+
 <div id="cust-app">
   <header class="cust-head">
     <img id="biz-logo" src="../assets/vq-logo.png" alt="">
@@ -299,7 +301,7 @@
       st.className = 'state called';
       st.textContent = tn ? t('stCalledTeam', { name: tn }) : t('stCalled');
       pair.hidden = true;
-      if (me.ct && me.ct !== lastCt) { lastCt = me.ct; alertTurn(st.textContent); }
+      if (me.ct && me.ct !== lastCt) { lastCt = me.ct; alertTurn(st.textContent, me); }
     } else {
       pair.hidden = false;
       var lane = profile.perTeam && me.tm ? me.tm : null;
@@ -345,9 +347,14 @@
     $('d-next').innerHTML = w.length ? w.slice(0, 8).map(function (e) { return '<li>' + esc(e.tk) + '</li>'; }).join('')
       : '<li class="disp-empty" style="border:0">' + esc(t('emptyQueue')) + '</li>';
     // chime once for each new call
-    var newCall = c.some(function (e) { return e.ct && !dispSeen[e.id + ':' + e.ct] && now - e.ct < 20000; });
+    var fresh = c.filter(function (e) { return e.ct && !dispSeen[e.id + ':' + e.ct] && now - e.ct < 20000; });
     c.forEach(function (e) { dispSeen[e.id + ':' + e.ct] = 1; });
-    if (newCall) chime(3);
+    if (fresh.length) {
+      chime(3);
+      fresh.slice().reverse().forEach(function (e, i) {
+        setTimeout(function () { say(withName(e, VQ.t('voiceCall', { tk: speakTk(e.tk), place: placeOf(e) }))); }, 2000 + i * 4500);
+      });
+    }
     setTimeout(function () { document.querySelectorAll('.disp-tile.fresh').forEach(function (x) { x.classList.remove('fresh'); }); }, 15000);
   }
 
@@ -628,12 +635,43 @@
 
   /* ---------- turn alert: banner 30s, vibration, beeps ---------- */
   var audioCtx = null;
+  var soundOn = false;
   function unlockAudio() {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       var b = audioCtx.createBuffer(1, 1, 22050), s = audioCtx.createBufferSource();
       s.buffer = b; s.connect(audioCtx.destination); s.start(0);
       if (audioCtx.resume) audioCtx.resume();
+    } catch (e) {}
+    try {   // iPhone: speech must also be started once from a tap
+      if (window.speechSynthesis && !soundOn) { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
+    } catch (e) {}
+    soundOn = true;
+    $('sound-btn').hidden = true;
+  }
+  $('sound-btn').addEventListener('click', unlockAudio);
+  // Show the "turn on sound" button when the page opened without a tap (WhatsApp link, saved ticket, TV)
+  setInterval(function () {
+    var need = !soundOn && (isDisplay || mode === 'status');
+    $('sound-btn').hidden = !need;
+  }, 700);
+
+  /* ---------- voice announcements ---------- */
+  function speakTk(tk) { var m = String(tk).match(/^([A-Za-z]*)0*(\d+)$/); return m ? (m[1] ? m[1] + ' ' : '') + m[2] : String(tk); }
+  function placeOf(e) { return profile.perTeam && e.tm && teamName(e.tm) ? teamName(e.tm) : VQ.t('placeTerm'); }
+  /* "Mona, it's your turn..." when the business turned on first names */
+  function withName(e, line) {
+    if (!profile.voiceName || !e.fn) return line;
+    return VQ.getLang() === 'ar' ? e.fn + '، ' + line : e.fn + ', ' + line.charAt(0).toLowerCase() + line.slice(1);
+  }
+  function say(text) {
+    try {
+      if (!window.speechSynthesis || !soundOn) return;
+      var u = new SpeechSynthesisUtterance(text), ar = VQ.getLang() === 'ar';
+      u.lang = ar ? 'ar-SA' : 'en-US'; u.rate = 0.95;
+      var vs = speechSynthesis.getVoices().filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(ar ? 'ar' : 'en') === 0; });
+      if (vs.length) u.voice = vs[0];
+      speechSynthesis.speak(u);
     } catch (e) {}
   }
   document.addEventListener('touchstart', unlockAudio, { once: true, passive: true });
@@ -655,13 +693,22 @@
     } catch (e) {}
   }
   var bannerTimer = null;
-  function alertTurn(sub) {
+  var sayTimers = [];
+  function alertTurn(sub, e) {
     if (navigator.vibrate) { var pat = []; for (var i = 0; i < 30; i++) pat.push(400, 200); navigator.vibrate(pat); }
     $('alert-sub').textContent = sub || '';
     $('alert-banner').hidden = false;
     clearTimeout(bannerTimer);
     bannerTimer = setTimeout(function () { $('alert-banner').hidden = true; }, 30000);
-    chime(50);
+    sayTimers.forEach(clearTimeout); sayTimers = [];
+    if (!e || !window.speechSynthesis) { chime(50); return; }
+    // beeps, then the voice, twice, then more beeps (about 30 seconds in total)
+    var line = withName(e, VQ.t('voiceTurn', { tk: speakTk(e.tk), place: placeOf(e) }));
+    chime(4);
+    sayTimers.push(setTimeout(function () { say(line); }, 2600));
+    sayTimers.push(setTimeout(function () { chime(4); }, 9500));
+    sayTimers.push(setTimeout(function () { say(line); }, 12100));
+    sayTimers.push(setTimeout(function () { chime(18); }, 19000));
   }
   $('alert-banner').addEventListener('click', function () { $('alert-banner').hidden = true; });
 })();

@@ -1096,3 +1096,22 @@
   VQ.STR.en.sWaAuto = 'Open WhatsApp automatically after adding a customer or booking with a phone number';
   VQ.STR.ar.sWaAuto = 'فتح واتساب تلقائياً بعد إضافة زبون أو حجز برقم هاتف';
 })();
+
+/* ---------- Voice announcements ---------- */
+(function () {
+  var VQ = window.VQ;
+  Object.assign(VQ.STR.en, {
+    soundBtn: '🔔 Tap to turn on sound alerts',
+    voiceTurn: "It's your turn. Number {tk}. Please go to {place}.",
+    voiceCall: 'Number {tk}, please go to {place}.',
+    placeTerm: '{place}',
+    sVoiceName: "Say the customer's first name in voice announcements (the first name becomes visible to anyone who opens your queue link)"
+  });
+  Object.assign(VQ.STR.ar, {
+    soundBtn: '🔔 اضغط لتفعيل التنبيهات الصوتية',
+    voiceTurn: 'جاء دورك. رقم {tk}. تفضل إلى {place}.',
+    voiceCall: 'رقم {tk}، تفضل إلى {place}.',
+    placeTerm: '{place}',
+    sVoiceName: 'نطق الاسم الأول للزبون في النداء الصوتي (يصبح الاسم الأول ظاهراً لمن يفتح رابط الطابور)'
+  });
+})();

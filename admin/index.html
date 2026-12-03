@@ -295,6 +295,7 @@
             <label class="field" id="s-prefix-wrap"><span data-t="sPrefix"></span><input type="text" id="s-prefix" maxlength="3" dir="ltr" style="width:100px"></label>
             <label class="check"><input type="checkbox" id="s-perteam"><span data-t="sPerTeam"></span></label>
             <label class="check" style="margin-top:10px"><input type="checkbox" id="s-waauto"><span data-t="sWaAuto"></span></label>
+            <label class="check" style="margin-top:10px"><input type="checkbox" id="s-voicename"><span data-t="sVoiceName"></span></label>
           </div>
           <div class="stack">
             <div class="card">
@@ -490,6 +491,7 @@
       var now = Date.now();
       var upd = {};
       upd['pub/q/' + id] = { tk: ticket, st: 'w', svc: $('f-svc').value || '', tm: $('f-tm').value || '', vip: $('f-vip').checked, t: now };
+      if (profile.voiceName && firstName($('f-name').value)) upd['pub/q/' + id].fn = firstName($('f-name').value);
       upd['priv/q/' + id] = { name: $('f-name').value.trim(), phone: $('f-phone').value.trim(), addr: $('f-addr').value.trim(), note: $('f-note').value.trim(), by: userEmail };
       return base.update(upd).then(function () {
         VQ.toast(t('added', { tk: ticket }));
@@ -1263,6 +1265,7 @@
     $('s-prefix-wrap').hidden = $('s-mode').value === 'manual';
     $('s-perteam').checked = !!profile.perTeam;
     $('s-waauto').checked = !!profile.waAuto;
+    $('s-voicename').checked = !!profile.voiceName;
     $('s-svc-list').innerHTML = svcList().map(svcRow).join('');
     $('s-tm-list').innerHTML = teamList(false).map(tmRow).join('');
     fillBookingSettings();
@@ -1300,6 +1303,7 @@
       'pub/profile/prefix': $('s-prefix').value.trim().toUpperCase(),
       'pub/profile/perTeam': $('s-perteam').checked,
       'pub/profile/waAuto': $('s-waauto').checked,
+      'pub/profile/voiceName': $('s-voicename').checked,
       'pub/services': svcs,
       'pub/team': tms
     };
@@ -1413,6 +1417,7 @@
       nextTicket(b.code).then(function (tk) {
         var qid = base.child('pub/q').push().key, upd = {};
         upd['pub/q/' + qid] = { tk: tk, st: 'w', svc: b.svc || '', tm: b.tm === '_' ? '' : (b.tm || ''), vip: true, t: Date.now(), bk: id };
+        if (profile.voiceName && firstName(p.name)) upd['pub/q/' + qid].fn = firstName(p.name);
         upd['priv/q/' + qid] = { name: p.name || '', phone: p.phone || '', addr: '', note: p.note || '', by: userEmail };
         upd['pub/bk/' + id + '/st'] = 'arr';
         return base.update(upd).then(function () { VQ.toast(t('bkArrivedToast', { tk: tk })); });
@@ -1522,6 +1527,7 @@
   }
   function waGo(w, url) { if (!w || !url) return; if (w === 'app') location.href = url; else w.location.href = url; }
   function waStop(w) { if (w && w !== 'app') w.close(); }
+  function firstName(n) { return String(n || '').trim().split(/\s+/)[0].slice(0, 20); }
   function queueTrackMsg(tk) {
     return VQ.withLang(custLang(), function () { return t('waTrack', { biz: VQ.bizName(profile), tk: tk, url: VQ.customerUrl(slug, tk) }); });
   }
