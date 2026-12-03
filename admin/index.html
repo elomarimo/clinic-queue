@@ -296,6 +296,7 @@
             <label class="check"><input type="checkbox" id="s-perteam"><span data-t="sPerTeam"></span></label>
             <label class="check" style="margin-top:10px"><input type="checkbox" id="s-waauto"><span data-t="sWaAuto"></span></label>
             <label class="check" style="margin-top:10px"><input type="checkbox" id="s-voicename"><span data-t="sVoiceName"></span></label>
+            <label class="check" style="margin-top:10px"><input type="checkbox" id="s-warate"><span data-t="sWaRate"></span></label>
           </div>
           <div class="stack">
             <div class="card">
@@ -556,6 +557,7 @@
     if (a === 'qr') { showTicketQr(id); return; }
     if (a === 'wa') { sendQueueWa(id); return; }
     if (locked()) return;
+    var rateTo = a === 'done' ? rateWaPrep(id) : null;
     act(function (upd, now) {
       if (a === 'call') callUpd(upd, id, pubQ[id] && pubQ[id].tm, now);
       else if (a === 'recall') upd['pub/q/' + id + '/ct'] = now;
@@ -563,7 +565,19 @@
       else if (a === 'skip') finishUpd(upd, id, 'skip', now);
     });
     if (a === 'call' || a === 'recall') autoTurnWa(id, pubQ[id] && pubQ[id].tm);
+    if (rateTo) VQ.waOpen(rateTo.phone, rateMsg(VQ.monthKey(), id), profile.cc);
   });
+  /* "Ask for a rating automatically": pressing Done opens WhatsApp with the rating link */
+  function rateWaPrep(id) {
+    var p = privQ[id] || {};
+    if (!profile.waRate || !pubQ[id] || !p.phone || !VQ.waNumber(p.phone, profile.cc)) return null;
+    return { phone: p.phone };
+  }
+  function rateMsg(month, id) {
+    return VQ.withLang(custLang(), function () {
+      return t('waRate', { biz: VQ.bizName(profile), url: VQ.customerUrl(slug) + '&rate=' + month + ':' + id });
+    });
+  }
   $('serve-body').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-next]'); if (!b) return;
     callNext(b.getAttribute('data-next'));
@@ -674,10 +688,7 @@
   $('h-body').addEventListener('click', function (e) {
     var b = e.target.closest('[data-rate]'); if (!b) return;
     var h = histRows[+b.getAttribute('data-rate')]; if (!h || !h.phone) return;
-    var msg = VQ.withLang(custLang(), function () {
-      return t('waRate', { biz: VQ.bizName(profile), url: VQ.customerUrl(slug) + '&rate=' + histMonth + ':' + h.id });
-    });
-    VQ.waOpen(h.phone, msg, profile.cc);
+    VQ.waOpen(h.phone, rateMsg(histMonth, h.id), profile.cc);
   });
   function loadHistory() {
     if (!base) return;
@@ -1266,6 +1277,7 @@
     $('s-perteam').checked = !!profile.perTeam;
     $('s-waauto').checked = !!profile.waAuto;
     $('s-voicename').checked = !!profile.voiceName;
+    $('s-warate').checked = !!profile.waRate;
     $('s-svc-list').innerHTML = svcList().map(svcRow).join('');
     $('s-tm-list').innerHTML = teamList(false).map(tmRow).join('');
     fillBookingSettings();
@@ -1304,6 +1316,7 @@
       'pub/profile/perTeam': $('s-perteam').checked,
       'pub/profile/waAuto': $('s-waauto').checked,
       'pub/profile/voiceName': $('s-voicename').checked,
+      'pub/profile/waRate': $('s-warate').checked,
       'pub/services': svcs,
       'pub/team': tms
     };

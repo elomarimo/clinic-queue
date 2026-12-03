@@ -1115,3 +1115,6 @@
     sVoiceName: 'نطق الاسم الأول للزبون في النداء الصوتي (يصبح الاسم الأول ظاهراً لمن يفتح رابط الطابور)'
   });
 })();
+
+Object.assign(VQ.STR.en,{sWaRate:'Ask for a rating automatically: pressing Done opens WhatsApp with the rating message (customers with a phone number)'});
+Object.assign(VQ.STR.ar,{sWaRate:'طلب التقييم تلقائياً: الضغط على "تم" يفتح واتساب برسالة التقييم (للزبائن الذين لديهم رقم هاتف)'});
