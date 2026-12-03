@@ -390,3 +390,9 @@ input[type=time]::-webkit-date-and-time-value { text-align: start; margin: 0; }
 .tips { list-style: none; margin: 0; padding: 0; }
 .tips li { display: grid; grid-template-columns: 28px 1fr; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); line-height: 1.6; }
 .tips li:last-child { border-bottom: 0; }
+
+/* iPhone home-screen apps: a page shorter than the screen made the fixed bottom tab bar jump up.
+   Every page is now at least as tall as the screen. */
+html { min-height: 100%; background: var(--bg); }
+body { min-height: 100vh; min-height: 100dvh; }
+#v-app { min-height: 100vh; min-height: 100dvh; }
