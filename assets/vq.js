@@ -589,14 +589,21 @@
       if (d.length <= 9) return cc + d;
       return d;
     },
+    /* Phones open the WhatsApp app directly; computers use the wa.me page (WhatsApp Web or Desktop) */
+    isMobile: function () {
+      return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    },
     waUrl: function (phone, text, cc) {
       var n = window.VQ.waNumber(phone, cc);
-      return n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(text) : '';
+      if (!n) return '';
+      return window.VQ.isMobile()
+        ? 'whatsapp://send?phone=' + n + '&text=' + encodeURIComponent(text)
+        : 'https://wa.me/' + n + '?text=' + encodeURIComponent(text);
     },
     waOpen: function (phone, text, cc) {
       var u = window.VQ.waUrl(phone, text, cc);
       if (!u) return false;
-      window.open(u, '_blank', 'noopener');
+      if (window.VQ.isMobile()) location.href = u; else window.open(u, '_blank', 'noopener');
       return true;
     }
   };
