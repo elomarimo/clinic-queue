@@ -185,7 +185,7 @@
       if (typed == null) return;
       if (typed.trim().toLowerCase() !== slug) { VQ.toast(t('bClearWrong'), true); return; }
       var p = 'biz/' + slug + '/', upd = {};
-      ['pub/q', 'pub/bk', 'pub/lock', 'priv/q', 'priv/hist', 'priv/bk', 'sec'].forEach(function (k) { upd[p + k] = null; });
+      ['pub/q', 'pub/bk', 'pub/lock', 'pub/stats', 'priv/q', 'priv/hist', 'priv/bk', 'priv/rate', 'sec'].forEach(function (k) { upd[p + k] = null; });
       upd[p + 'pub/state'] = { day: VQ.dayKey(), counter: 0, resetAt: Date.now() };
       db.ref().update(upd).then(function () { VQ.toast(t('bClearDone')); }).catch(fail);
     }
