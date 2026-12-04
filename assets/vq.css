@@ -404,3 +404,74 @@ body.display .sound-btn { top: 2vh; font-size: 2.4vh; }
 
 .voice-hint { position: fixed; z-index: 940; bottom: 1.5vh; inset-inline: 16px; margin: auto; max-width: 70vw; text-align: center;
   background: #fff4e5; color: #7a4100; border-radius: 10px; padding: 8px 14px; font-size: 1.8vh; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+
+/* ---------- services with price ---------- */
+.editor-row { grid-template-columns: 1fr 1fr 76px 86px 74px; }
+.editor-row.team { grid-template-columns: 1fr auto auto; }
+.editor-head { display: grid; grid-template-columns: 1fr 1fr 76px 86px 74px; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+@media (max-width: 720px) { .editor-row { grid-template-columns: 1fr 1fr; } .editor-head { display: none; } }
+
+/* ---------- customer card ---------- */
+.cust-link { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: var(--brand); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; direction: ltr; unicode-bidi: isolate; }
+.cc-hint { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.cc-note-line { font-size: 12px; background: #FFF6DD; color: #6B4E00; border-radius: 6px; padding: 2px 7px; margin-top: 3px; display: inline-block; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
+.cc-hint .cc-note-line { display: block; max-width: 100%; }
+.pill.gift { background: #FDF0D5; color: #7A4F00; border-color: #F3D9A4; }
+.modal .card.cc-card { width: 560px; max-width: 100%; max-height: 88vh; max-height: 88dvh; overflow: auto; text-align: start; }
+.cc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.cc-head h2 { margin: 0; font-size: 18px; }
+.cc-x { appearance: none; border: 0; background: var(--bg); width: 34px; height: 34px; border-radius: 50%; font-size: 22px; line-height: 1; cursor: pointer; color: var(--ink); flex: none; }
+.cc-acts { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.cc-acts a { text-decoration: none; }
+.cc-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.cc-stats > div { background: var(--bg); border-radius: 10px; padding: 8px; text-align: center; min-width: 0; }
+.cc-stats b { display: block; font-size: 17px; }
+.cc-stats span { font-size: 12px; color: var(--muted); }
+.cc-loyal { border: 1px dashed #E3C27A; background: #FFFBF1; border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
+.stamps { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 6px; }
+.stamps i { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #E3C27A; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 13px; color: #fff; background: #fff; }
+.stamps i.on { background: var(--accent); border-color: var(--accent); }
+.stamps i.gift { border-style: dashed; font-size: 14px; }
+.stamps i.gift.on { background: #FDF0D5; border-color: #E3A93A; border-style: solid; }
+.cc-h { font-size: 14px; margin: 16px 0 6px; }
+.cc-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.cc-row > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-stars { color: #E8A317; letter-spacing: -1px; }
+.cc-stars span { color: #D9DCE3; }
+#cc-note { width: 100%; font: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; resize: vertical; font-size: 16px; }
+@media (max-width: 520px) { .cc-stats { grid-template-columns: repeat(2, 1fr); } .cc-row { grid-template-columns: 1fr auto; } .cc-row > span:nth-child(2) { grid-column: 1 / -1; grid-row: 2; } }
+
+/* ---------- waiting list ---------- */
+.wl-alert { background: #E7F5EC; color: #11622F; border: 1px solid #BFE3CC; border-radius: 10px; padding: 9px 12px; margin-bottom: 12px; font-weight: 600; font-size: 14px; }
+.link-btn { appearance: none; background: #fff; border: 1px solid #BFE3CC; border-radius: 999px; padding: 2px 10px; font: inherit; font-size: 13px; color: inherit; cursor: pointer; margin: 2px; }
+.wl-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.wl-item:last-child { border-bottom: 0; }
+.wl-item .acts { margin-top: 6px; justify-content: flex-start; }
+#wl-card { margin-top: 16px; }
+.tab.dot { position: relative; }
+.tab.dot::after { content: ''; position: absolute; top: 4px; inset-inline-end: 4px; width: 8px; height: 8px; border-radius: 50%; background: #2ECC71; box-shadow: 0 0 0 2px var(--brand); }
+
+/* ---------- customer page: full days, waiting list, loyalty ---------- */
+.cal button.full { color: #B7BCC7; border-style: dashed; background: #FAFAFB; }
+.cal button.full small { color: var(--bad); font-weight: 600; }
+.loyal-box { text-align: center; border: 1px dashed #E3C27A; background: #FFFBF1; border-radius: 12px; padding: 10px 12px; margin-top: 14px; }
+.loyal-box .stamps { justify-content: center; }
+.loyal-box.now { border-style: solid; background: #FDF0D5; }
+.price-tag { font-weight: 700; color: var(--ink); }
+
+/* ---------- owner dashboard ---------- */
+.dash-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.dash-kpis > div { background: var(--bg); border-radius: 12px; padding: 12px; }
+.dash-kpis b { display: block; font-size: 24px; }
+.dash-kpis span { font-size: 12px; color: var(--muted); }
+.dash-kpis .warn b { color: var(--warn); }
+.dash-kpis .bad b { color: var(--bad); }
+.att-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.att-row:last-child { border-bottom: 0; }
+.att-row .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.biz-row .act-line { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.biz-row .act-line.quiet { color: var(--warn); font-weight: 600; }
+.contact-in { display: inline-flex; gap: 6px; align-items: center; margin-top: 6px; font-size: 12px; color: var(--muted); }
+.contact-in input { width: 150px; padding: 5px 8px; min-height: 34px; }
+.logins select { width: auto; min-height: 30px; padding: 2px 6px; font-size: 12px; }
+@media (max-width: 720px) { .dash-kpis { grid-template-columns: repeat(2, 1fr); } }

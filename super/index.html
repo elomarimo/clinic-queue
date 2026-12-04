@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261201a">
+<link rel="stylesheet" href="../assets/vq.css?v=20261204a">
 <style>
   :root { --brand: #111111; --accent: #F08A24; }
   .create-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
@@ -62,6 +62,12 @@
     <button class="head-btn" type="button" data-signout data-t="signOut"></button>
   </header>
   <div class="wrap">
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head"><h2 data-t="dTitle"></h2><button class="btn btn-ghost btn-sm" type="button" id="d-refresh" data-t="dRefresh"></button></div>
+      <div class="dash-kpis" id="d-kpis"></div>
+      <h2 data-t="dAttention"></h2>
+      <div id="d-att"></div>
+    </div>
     <div class="create-grid">
       <div class="card">
         <div class="card-head"><h2><span data-t="businesses"></span> <span class="muted small" id="b-count"></span></h2></div>
@@ -79,6 +85,7 @@
           <div class="muted small" data-t="bSlugHelp"></div>
         </label>
         <label class="field"><span data-t="bPaidUntil"></span><input type="date" id="n-paid"></label>
+        <label class="field"><span data-t="dContact"></span><input type="tel" id="n-contact" dir="ltr" autocomplete="off"></label>
         <label class="field"><span data-t="bManagerEmail"></span><input type="email" id="n-email" dir="ltr" autocomplete="off"></label>
         <label class="field"><span data-t="bManagerPassword"></span><input type="text" id="n-pw" dir="ltr" autocomplete="off"></label>
         <p class="err" id="n-err"></p>
@@ -91,7 +98,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261201a"></script>
+<script src="../assets/vq.js?v=20261204a"></script>
 <script>
 (function () {
   'use strict';
@@ -119,7 +126,7 @@
     db.ref('owners/' + u.uid).once('value').then(function (s) { return s.val() === true; }).catch(function () { return false; }).then(function (ok) {
       if (!ok) { view('v-denied'); return; }
       view('v-app');
-      listen(db.ref('index'), function (s) { index = s.val() || {}; syncAccts(); renderList(); });
+      listen(db.ref('index'), function (s) { index = s.val() || {}; syncAccts(); renderList(); Object.keys(index).forEach(function (sl) { if (!act[sl]) loadAct(sl); }); });
       listen(db.ref('users'), function (s) { users = s.val() || {}; renderList(); });
     });
   });
@@ -140,6 +147,7 @@
     return { k: 'bActive', c: 'ok' };
   }
   function renderList() {
+    renderDash();
     var slugs = Object.keys(index).sort(function (a, b) { return (index[b].created || 0) - (index[a].created || 0); });
     $('b-count').textContent = slugs.length ? '(' + slugs.length + ')' : '';
     if (!slugs.length) { $('b-list').innerHTML = '<p class="muted">' + esc(t('noBusinesses')) + '</p>'; return; }
@@ -154,22 +162,100 @@
           '<div class="meta">' + esc(tp.label[VQ.getLang()]) + ' · <span class="ltr">' + esc(slug) + '</span></div>' +
           '<div class="meta"><a href="' + esc(cust) + '" target="_blank" rel="noopener">' + esc(t('openCustomer')) + '</a> · ' +
           '<a href="' + esc(VQ.siteUrl('admin/?b=' + encodeURIComponent(slug))) + '" target="_blank" rel="noopener">' + esc(t('bOpenAdmin')) + '</a> · ' +
-          '<a href="' + esc(cust + '&display=1') + '" target="_blank" rel="noopener">' + esc(t('openDisplay')) + '</a></div></div>' +
+          '<a href="' + esc(cust + '&display=1') + '" target="_blank" rel="noopener">' + esc(t('openDisplay')) + '</a></div>' +
+          actLine(slug) +
+          '<label class="contact-in"><span>' + esc(t('dContactShort')) + '</span><input type="tel" dir="ltr" data-contact value="' + esc(b.contact || '') + '"></label></div>' +
         '<div class="ctrl"><label class="small muted">' + esc(t('bPaidUntil')) + ' <input type="date" data-paid value="' + paid + '"></label>' +
           '<button class="btn btn-ghost btn-sm" type="button" data-month>' + esc(t('bAddMonth')) + '</button>' +
           '<button class="btn btn-danger btn-sm" type="button" data-clear>' + esc(t('bClear')) + '</button>' +
           (a.active === false ? '<button class="btn btn-sm" type="button" data-on>' + esc(t('bTurnOn')) + '</button>'
                               : '<button class="btn btn-danger btn-sm" type="button" data-off>' + esc(t('bTurnOff')) + '</button>') + '</div>' +
         '<div class="logins"><b>' + esc(t('bLogins')) + '</b><ul>' + logins.map(function (u) {
-            return '<li><span class="ltr">' + esc(users[u].email || u) + '</span> <span class="pill">' + esc(t(users[u].role === 'manager' ? 'roleManager' : 'roleStaff')) + '</span>' +
+            var mg = users[u].role === 'manager';
+            return '<li><span class="ltr">' + esc(users[u].email || u) + '</span> <select data-role="' + esc(u) + '" aria-label="' + esc(t('bRole')) + '">' +
+              '<option value="staff"' + (mg ? '' : ' selected') + '>' + esc(t('roleStaff')) + '</option><option value="manager"' + (mg ? ' selected' : '') + '>' + esc(t('roleManager')) + '</option></select>' +
               '<button class="btn btn-danger btn-sm" type="button" data-rmuser="' + esc(u) + '">' + esc(t('bRemoveAccess')) + '</button></li>';
           }).join('') + '</ul>' +
           '<div class="add-login"><input type="email" dir="ltr" placeholder="' + esc(t('email')) + '" data-le><input type="text" dir="ltr" placeholder="' + esc(t('password')) + '" data-lp>' +
           '<select data-lr><option value="staff">' + esc(t('roleStaff')) + '</option><option value="manager">' + esc(t('roleManager')) + '</option></select>' +
-          '<button class="btn btn-ghost btn-sm" type="button" data-addlogin>' + esc(t('bAddLogin')) + '</button></div></div>' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-addlogin>' + esc(t('bAddLogin')) + '</button></div>' +
+          '<p class="muted small" style="margin:6px 0 0">' + esc(t('roleHelp')) + '</p></div>' +
         '</div>';
     }).join('');
   }
+
+  /* ---------- overview: expiring subscriptions and activity ---------- */
+  var act = {}, DAY = 86400000;
+  function prevMonthKey() { var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return VQ.monthKey(d.getTime()); }
+  function loadAct(slug) {
+    act[slug] = { loading: true };
+    var b = db.ref('biz/' + slug);
+    Promise.all([
+      b.child('priv/hist/' + VQ.monthKey()).once('value').then(function (s) { return s.val() || {}; }),
+      b.child('priv/hist/' + prevMonthKey()).once('value').then(function (s) { return s.val() || {}; }),
+      b.child('pub/bk').once('value').then(function (s) { return s.val() || {}; }),
+      b.child('pub/profile').once('value').then(function (s) { return s.val() || {}; })
+    ]).then(function (r) {
+      var since = Date.now() - 30 * DAY, v = 0, bks = 0, last = 0;
+      [r[0], r[1]].forEach(function (m) { VQ.toList(m).forEach(function (h) { if (h.dt > since && h.res === 'done') v++; if (h.dt > last) last = h.dt; }); });
+      VQ.toList(r[2]).forEach(function (x) { if (x.c > since) bks++; if (x.c > last) last = x.c; });
+      act[slug] = { v: v, b: bks, last: last, phone: r[3].phone || '', created: (index[slug] || {}).created || 0 };
+      renderList();
+    }).catch(function (e) { console.warn(e); act[slug] = { err: true }; });
+  }
+  function shortDate(ts) { return new Date(ts).toLocaleDateString(VQ.getLang() === 'ar' ? 'ar-LY-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function quietDays(slug) {
+    var a = act[slug]; if (!a || a.loading || a.err) return -1;
+    var from = a.last || a.created; if (!from) return -1;
+    return Math.floor((Date.now() - from) / DAY);
+  }
+  function actLine(slug) {
+    var a = act[slug];
+    if (!a || a.loading) return '<div class="act-line">' + esc(t('dActLoading')) + '</div>';
+    if (a.err) return '';
+    var q = quietDays(slug);
+    return '<div class="act-line' + (q >= 7 ? ' quiet' : '') + '">' + esc(t('dAct', { v: a.v, b: a.b, last: a.last ? shortDate(a.last) : t('dNever') })) + '</div>';
+  }
+  function bizLabel(slug) { var b = index[slug] || {}; return VQ.getLang() === 'ar' && b.nameAr ? b.nameAr : (b.name || slug); }
+  function contactOf(slug) { return (index[slug] || {}).contact || (act[slug] || {}).phone || ''; }
+  function renderDash() {
+    var now = Date.now(), slugs = Object.keys(index), nAct = 0, nSoon = 0, nBad = 0, visits = 0, rows = [];
+    slugs.forEach(function (slug) {
+      var a = accts[slug] || {}, pu = a.paidUntil || 0, off = a.active === false;
+      var expired = pu && pu < now, soon = !expired && pu && pu - now <= 7 * DAY;
+      if (off || expired) nBad++; else nAct++;
+      if (soon && !off) nSoon++;
+      if (act[slug] && act[slug].v) visits += act[slug].v;
+      var q = quietDays(slug), why = [], kind = '';
+      if (!off && expired) { why.push('<span class="pill bad">' + esc(t('dExpiredOn', { date: shortDate(pu) })) + '</span>'); kind = 'exp'; }
+      else if (!off && soon) { why.push('<span class="pill warn">' + esc(t('dExpires', { date: shortDate(pu) })) + '</span>'); kind = 'soon'; }
+      if (!off && q >= 7) why.push('<span class="pill">' + esc(act[slug].last ? t('dQuiet', { n: q }) : t('dNever')) + '</span>');
+      if (!why.length) return;
+      var acts = '';
+      if (kind) acts += '<button class="btn btn-sm btn-wa" type="button" data-remind="' + esc(slug) + '">' + esc(t('dRemind')) + '</button>';
+      if (q >= 7) acts += '<button class="btn btn-sm btn-ghost" type="button" data-checkin="' + esc(slug) + '">' + esc(t('dCheckIn')) + '</button>';
+      rows.push({ o: kind === 'exp' ? 0 : kind === 'soon' ? 1 : 2, pu: pu, html: '<div class="att-row"><div><b>' + esc(bizLabel(slug)) + '</b> ' + why.join(' ') + '</div><div class="acts">' + acts + '</div></div>' });
+    });
+    rows.sort(function (x, y) { return x.o - y.o || x.pu - y.pu; });
+    $('d-kpis').innerHTML =
+      '<div><b>' + nAct + '</b><span>' + esc(t('dActive')) + '</span></div>' +
+      '<div class="' + (nSoon ? 'warn' : '') + '"><b>' + nSoon + '</b><span>' + esc(t('dSoon')) + '</span></div>' +
+      '<div class="' + (nBad ? 'bad' : '') + '"><b>' + nBad + '</b><span>' + esc(t('dExpired')) + '</span></div>' +
+      '<div><b>' + visits + '</b><span>' + esc(t('dVisits30')) + '</span></div>';
+    $('d-att').innerHTML = rows.length ? rows.map(function (r) { return r.html; }).join('') : '<p class="muted small" style="margin:0">' + esc(t('dAllGood')) + '</p>';
+  }
+  $('d-att').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-remind],[data-checkin]'); if (!b) return;
+    var slug = b.getAttribute('data-remind') || b.getAttribute('data-checkin'), ph = contactOf(slug);
+    if (!ph || !VQ.waNumber(ph)) { VQ.toast(t('dNoContact'), true); var row = document.querySelector('.biz-row[data-slug="' + slug + '"] [data-contact]'); if (row) { row.scrollIntoView({ block: 'center' }); row.focus(); } return; }
+    var a = accts[slug] || {}, name = (index[slug] || {}).nameAr || (index[slug] || {}).name || slug;
+    var msg = VQ.withLang('ar', function () {
+      if (b.hasAttribute('data-checkin')) return t('waCheckIn', { biz: name });
+      return t(a.paidUntil < Date.now() ? 'waPayExpired' : 'waPayRemind', { biz: name, date: shortDate(a.paidUntil) });
+    });
+    VQ.waOpen(ph, msg);
+  });
+  $('d-refresh').addEventListener('click', function () { Object.keys(index).forEach(loadAct); });
 
   function endOfDay(dateStr) { var p = dateStr.split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 23, 59, 59).getTime(); }
   function fail(e) { console.warn(e); VQ.toast(t('actionFailed'), true); }
@@ -185,9 +271,9 @@
       if (typed == null) return;
       if (typed.trim().toLowerCase() !== slug) { VQ.toast(t('bClearWrong'), true); return; }
       var p = 'biz/' + slug + '/', upd = {};
-      ['pub/q', 'pub/bk', 'pub/lock', 'pub/stats', 'priv/q', 'priv/hist', 'priv/bk', 'priv/rate', 'sec'].forEach(function (k) { upd[p + k] = null; });
+      ['pub/q', 'pub/bk', 'pub/lock', 'pub/stats', 'priv/q', 'priv/hist', 'priv/bk', 'priv/rate', 'priv/wl', 'priv/cust', 'sec'].forEach(function (k) { upd[p + k] = null; });
       upd[p + 'pub/state'] = { day: VQ.dayKey(), counter: 0, resetAt: Date.now() };
-      db.ref().update(upd).then(function () { VQ.toast(t('bClearDone')); }).catch(fail);
+      db.ref().update(upd).then(function () { VQ.toast(t('bClearDone')); delete act[slug]; loadAct(slug); }).catch(fail);
     }
     else if (e.target.closest('[data-month]')) {
       var a = accts[slug] || {};
@@ -204,6 +290,15 @@
     }
   });
   $('b-list').addEventListener('change', function (e) {
+    if (e.target.matches('[data-role]')) {
+      db.ref('users/' + e.target.getAttribute('data-role') + '/role').set(e.target.value).then(function () { VQ.toast(t('saved')); }).catch(fail);
+      return;
+    }
+    if (e.target.matches('[data-contact]')) {
+      var sl = e.target.closest('.biz-row').getAttribute('data-slug');
+      db.ref('index/' + sl + '/contact').set(e.target.value.trim() || null).then(function () { VQ.toast(t('saved')); }).catch(fail);
+      return;
+    }
     if (!e.target.matches('[data-paid]') || !e.target.value) return;
     var slug = e.target.closest('.biz-row').getAttribute('data-slug');
     db.ref('biz/' + slug + '/acct').update({ paidUntil: endOfDay(e.target.value) }).catch(fail);
@@ -261,6 +356,7 @@
       var svcs = {};
       tp.services.forEach(function (s) { svcs[db.ref('x').push().key] = { en: s.en, ar: s.ar, min: s.min }; });
       upd['index/' + slug] = { name: name || nameAr, nameAr: nameAr, type: type, created: now };
+      if ($('n-contact').value.trim()) upd['index/' + slug].contact = $('n-contact').value.trim();
       upd['biz/' + slug + '/acct'] = { active: true, paidUntil: endOfDay($('n-paid').value), created: now, plan: 'standard' };
       upd['biz/' + slug + '/pub/profile'] = { name: name || nameAr, nameAr: nameAr, type: type, brand: tp.brand, accent: tp.accent, ticketMode: tp.ticketMode, prefix: tp.prefix, perTeam: tp.perTeam, lang: 'ar' };
       if (type === 'spa' || type === 'beauty') {
@@ -273,7 +369,7 @@
       return db.ref().update(upd);
     }).then(function () {
       VQ.toast(t('bCreated'));
-      ['n-name', 'n-nameAr', 'n-slug', 'n-email', 'n-pw'].forEach(function (f) { $(f).value = ''; });
+      ['n-name', 'n-nameAr', 'n-slug', 'n-email', 'n-pw', 'n-contact'].forEach(function (f) { $(f).value = ''; });
       slugTouched = false; updSlugPrev();
     }).catch(function (er) { console.warn(er); err.textContent = er && er.code && er.code.indexOf('auth/') === 0 ? loginError(er) : t('actionFailed'); })
       .then(function () { btn.disabled = false; });

@@ -1121,3 +1121,82 @@ Object.assign(VQ.STR.ar,{sWaRate:'طلب التقييم تلقائياً: الض
 
 Object.assign(VQ.STR.en,{noArVoice:'⚠ This device has no Arabic voice, so announcements are in English and Arabic names are skipped. Open this screen in Microsoft Edge for Arabic.'});
 Object.assign(VQ.STR.ar,{noArVoice:'⚠ لا يوجد صوت عربي على هذا الجهاز، لذلك يكون النداء بالإنجليزية ولا تُنطق الأسماء العربية. افتح هذه الشاشة في متصفح Microsoft Edge للنداء بالعربية.'});
+
+/* ---------- Roles, customer card, loyalty, prices, waiting list, owner dashboard ---------- */
+Object.assign(VQ.STR.en, {
+  roleStaff: 'Receptionist', roleManager: 'Manager', bRole: 'Role',
+  roleHelp: 'Receptionist: Queue and Bookings only. Manager: everything, including History, Reports and Settings.',
+  ccTitle: 'Customer card', ccVisits: 'Visits', ccNoShows: 'No-shows', ccLast: 'Last visit', ccRating: 'Rating',
+  ccNotes: 'Notes (only staff see these)', ccNotesPh: 'e.g. allergic to X, prefers Asma', ccSave: 'Save notes', ccSaved: 'Notes saved',
+  ccHistory: 'Visit history', ccNoVisits: 'No visits yet.', ccUpcoming: 'Upcoming bookings', ccCall: 'Call',
+  ccReturning: 'Returning customer · {n} visits', ccNew: 'New customer', ccView: 'Customer card', ccLoading: 'Loading…',
+  sLoyal: 'Loyalty stamps', sLoyalOn: 'Reward loyal customers (visits are counted by phone number)',
+  sLoyalN: 'Reward on every visit number', sLoyalGift: 'Reward', sLoyalGiftPh: 'Free session',
+  loyalDue: '🎁 Visit {n}: {gift}', loyalProg: 'Loyalty: {c} of {n}',
+  loyalCard: 'Loyalty card', loyalLeft: '{left} more visits, then: {gift}', loyalNext: 'The next visit is the reward: {gift} 🎁', loyalNow: 'This visit is your reward: {gift} 🎁',
+  sSvcPrice: 'Price', sCur: 'Currency', bkPrice: 'Price',
+  wlFull: 'This day is fully booked.', wlJoinBtn: 'Join the waiting list', wlJoinSub: "If a time becomes free on this day, we'll contact you on WhatsApp.",
+  wlSend: 'Join the waiting list', wlDoneTitle: "You're on the waiting list", wlDoneSub: '{day}. If a time becomes free, {biz} will contact you on WhatsApp.',
+  wlFullTag: 'Full', wlTitle: 'Waiting list', wlNone: 'Nobody on the waiting list for this day.', wlFreeNow: '✓ A time is free now',
+  wlOffer: 'Offer a time', wlBook: 'Book', wlRemove: 'Remove', wlRemoveAsk: 'Remove from the waiting list?',
+  wlAlert: 'A time is free for people on the waiting list:', wlJoined: 'Joined {when}', wlAnyTime: 'Any time',
+  waWlOffer: '{biz}: good news! A time is now free on {day}. Book it before someone else does:\n{url}',
+  dTitle: 'Overview', dActive: 'Active', dSoon: 'Expire within 7 days', dExpired: 'Expired or off', dVisits30: 'Visits (30 days)',
+  dAttention: 'Needs attention', dAllGood: 'All good: nothing needs attention.', dExpires: 'Expires {date}', dExpiredOn: 'Expired {date}',
+  dQuiet: 'No activity for {n} days', dNever: 'Not used yet', dRemind: 'Payment reminder', dCheckIn: 'Check in',
+  dContact: 'Contact phone (business owner)', dContactShort: 'Owner phone', dNoContact: 'Add the contact phone first', dRefresh: 'Refresh',
+  dAct: 'Visits (30 days): {v} · Bookings (30 days): {b} · Last activity: {last}', dActLoading: 'Loading activity…', dTurnedOff: 'Turned off',
+  waPayRemind: 'Hello, a reminder that the VQ subscription for {biz} ends on {date}. To renew and avoid any interruption, please contact us. Thank you.',
+  waPayExpired: 'Hello, the VQ subscription for {biz} ended on {date}. To turn the service back on, please contact us. Thank you.',
+  waCheckIn: 'Hello, we hope VQ is helping {biz}. Do you need any help using it? We are here for you.'
+});
+Object.assign(VQ.STR.ar, {
+  roleStaff: 'موظف استقبال', roleManager: 'مدير', bRole: 'الصلاحية',
+  roleHelp: 'موظف الاستقبال: الطابور والحجوزات فقط. المدير: كل شيء، بما في ذلك السجل والتقارير والإعدادات.',
+  ccTitle: 'بطاقة الزبون', ccVisits: 'الزيارات', ccNoShows: 'لم يحضر', ccLast: 'آخر زيارة', ccRating: 'التقييم',
+  ccNotes: 'ملاحظات (يراها الموظفون فقط)', ccNotesPh: 'مثال: حساسية من ...، تفضّل أسماء', ccSave: 'حفظ الملاحظات', ccSaved: 'تم حفظ الملاحظات',
+  ccHistory: 'سجل الزيارات', ccNoVisits: 'لا توجد زيارات بعد.', ccUpcoming: 'الحجوزات القادمة', ccCall: 'اتصال',
+  ccReturning: 'زبون سابق · عدد الزيارات: {n}', ccNew: 'زبون جديد', ccView: 'بطاقة الزبون', ccLoading: 'جارٍ التحميل…',
+  sLoyal: 'بطاقة الولاء', sLoyalOn: 'مكافأة الزبائن الدائمين (تُحسب الزيارات حسب رقم الهاتف)',
+  sLoyalN: 'المكافأة عند كل زيارة رقم', sLoyalGift: 'المكافأة', sLoyalGiftPh: 'جلسة مجانية',
+  loyalDue: '🎁 الزيارة رقم {n}: {gift}', loyalProg: 'الولاء: {c} من {n}',
+  loyalCard: 'بطاقة الولاء', loyalLeft: 'زيارات متبقية قبل المكافأة: {left} ({gift})', loyalNext: 'الزيارة القادمة هي المكافأة: {gift} 🎁', loyalNow: 'هذه الزيارة مكافأتك: {gift} 🎁',
+  sSvcPrice: 'السعر', sCur: 'العملة', bkPrice: 'السعر',
+  wlFull: 'هذا اليوم محجوز بالكامل.', wlJoinBtn: 'انضم إلى قائمة الانتظار', wlJoinSub: 'إذا توفر موعد في هذا اليوم سنتواصل معك عبر واتساب.',
+  wlSend: 'تأكيد الانضمام', wlDoneTitle: 'تمت إضافتك إلى قائمة الانتظار', wlDoneSub: '{day}. إذا توفر موعد سيتواصل معك {biz} عبر واتساب.',
+  wlFullTag: 'محجوز', wlTitle: 'قائمة الانتظار', wlNone: 'لا أحد في قائمة الانتظار لهذا اليوم.', wlFreeNow: '✓ يوجد موعد متاح الآن',
+  wlOffer: 'عرض موعد', wlBook: 'حجز', wlRemove: 'حذف', wlRemoveAsk: 'حذف من قائمة الانتظار؟',
+  wlAlert: 'توفر موعد لمن في قائمة الانتظار:', wlJoined: 'انضم {when}', wlAnyTime: 'أي وقت',
+  waWlOffer: '{biz}: خبر سار! أصبح هناك موعد متاح يوم {day}. احجزه الآن قبل أن يُحجز:\n{url}',
+  dTitle: 'نظرة عامة', dActive: 'نشطة', dSoon: 'تنتهي خلال 7 أيام', dExpired: 'منتهية أو متوقفة', dVisits30: 'زيارات (30 يوماً)',
+  dAttention: 'تحتاج متابعة', dAllGood: 'كل شيء جيد: لا شيء يحتاج متابعة.', dExpires: 'ينتهي في {date}', dExpiredOn: 'انتهى في {date}',
+  dQuiet: 'لا نشاط منذ {n} يوم', dNever: 'لم يُستخدم بعد', dRemind: 'تذكير بالدفع', dCheckIn: 'تواصل',
+  dContact: 'هاتف التواصل (صاحب النشاط)', dContactShort: 'هاتف صاحب النشاط', dNoContact: 'أضف هاتف التواصل أولاً', dRefresh: 'تحديث',
+  dAct: 'زيارات (30 يوماً): {v} · حجوزات (30 يوماً): {b} · آخر نشاط: {last}', dActLoading: 'جارٍ تحميل النشاط…', dTurnedOff: 'متوقف',
+  waPayRemind: 'مرحباً، نود تذكيركم بأن اشتراك {biz} في نظام VQ ينتهي بتاريخ {date}. للتجديد وتجنب توقف الخدمة يرجى التواصل معنا. شكراً لكم.',
+  waPayExpired: 'مرحباً، انتهى اشتراك {biz} في نظام VQ بتاريخ {date}. لإعادة تفعيل الخدمة يرجى التواصل معنا. شكراً لكم.',
+  waCheckIn: 'مرحباً، نتمنى أن يكون نظام VQ مفيداً لـ{biz}. هل تحتاجون أي مساعدة في الاستخدام؟ نحن في الخدمة.'
+});
+/* Price text: 150 LYD / 150 د.ل */
+VQ.money = function (n, cur) {
+  if (n == null || n === '' || isNaN(+n)) return '';
+  cur = cur || 'LYD';
+  var c = VQ.getLang() === 'ar' && cur === 'LYD' ? 'د.ل' : cur;
+  return (+n) + ' ' + c;
+};
+/* "60 min · 150 LYD" */
+VQ.svcMeta = function (s, profile) {
+  if (!s) return '';
+  var parts = [(+s.min || 30) + ' ' + VQ.t('bkMin')];
+  var p = VQ.money(s.price, profile && profile.cur);
+  if (p) parts.push(p);
+  return parts.join(' · ');
+};
+/* Same customer = same last 9 digits of the phone number */
+VQ.phoneKey = function (ph) { var d = String(ph || '').replace(/\D/g, ''); return d.length >= 7 ? d.slice(-9) : null; };
+/* Loyalty: settings and the visit number that earns the reward */
+VQ.loyal = function (profile) {
+  var l = profile && profile.loyal;
+  if (!l || !l.on) return null;
+  return { n: Math.max(2, +l.n || 6), gift: l.gift || VQ.t('sLoyalGiftPh') };
+};

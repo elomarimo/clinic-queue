@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261201a">
+<link rel="stylesheet" href="../assets/vq.css?v=20261204a">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -114,6 +114,7 @@
           <div><b id="my-wait">0</b><span id="my-wait-l"></span></div>
         </div>
         <p class="muted small" id="my-meta" style="margin:12px 0 0"></p>
+        <div id="my-loyal"></div>
       </div>
       <div class="card">
         <h2 data-t="nowServing"></h2>
@@ -181,7 +182,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261201a"></script>
+<script src="../assets/vq.js?v=20261204a"></script>
 <script>
 (function () {
   'use strict';
@@ -324,8 +325,21 @@
     if (services[me.svc]) meta.push(VQ.svcName(services[me.svc]));
     if (me.tm && teamName(me.tm)) meta.push(teamName(me.tm));
     $('my-meta').textContent = meta.join(' · ');
+    var L = VQ.loyal(profile), lb = '';
+    if (L && me.lv) {   // stamps including this visit; the last box is the reward
+      var filled = ((me.lv - 1) % L.n) + 1;
+      var line = filled === L.n ? t('loyalNow', { gift: L.gift }) : filled === L.n - 1 ? t('loyalNext', { gift: L.gift }) : t('loyalLeft', { left: L.n - 1 - filled, gift: L.gift });
+      lb = '<div class="loyal-box' + (filled === L.n ? ' now' : '') + '"><b>' + esc(t('loyalCard')) + '</b>' + stampsHtml(filled, L.n) + '<div class="small">' + esc(line) + '</div></div>';
+    }
+    $('my-loyal').innerHTML = lb;
     $('st-serving').innerHTML = chipsHtml(called(), 'serving', me.id);
     $('st-waiting').innerHTML = chipsHtml(waiting(), '', me.id);
+  }
+
+  function stampsHtml(filled, n) {
+    var h = '<div class="stamps">';
+    for (var i = 1; i <= n; i++) h += '<i class="' + (i <= filled ? 'on' : '') + (i === n ? ' gift' : '') + '">' + (i === n ? '🎁' : (i <= filled ? '✓' : '')) + '</i>';
+    return h + '</div>';
   }
 
   function renderGeneral() {
@@ -460,6 +474,7 @@
     var tl = teamLabel(tm, true); if (tl) rows.push([t('colTeam'), tl]);
     rows.push([t('historyDate'), B.fmtDay(d)]);
     rows.push([t('colTime'), B.fmtClock(s) + ' – ' + B.fmtClock(s + B.roundLen(len))]);
+    var pr = services[svc] && VQ.money(services[svc].price, profile.cur); if (pr) rows.push([t('bkPrice'), pr]);
     return rows.map(function (r) { return '<div><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('');
   }
 
@@ -476,14 +491,14 @@
   function renderBook(force) {
     show('s-book');
     if (!bookingOn()) { $('bk-steps').innerHTML = ''; $('bk-title').textContent = t('bookBtn'); $('bk-body').innerHTML = '<p class="muted">' + esc(t('bookingOff')) + '</p>'; return; }
-    if (!force && bk.step === 5 && $('bk-name')) return;   // don't wipe what the customer is typing
+    if (!force && (bk.step === 5 || (bk.wlForm && !bk.wlDone)) && $('bk-name')) return;   // don't wipe what the customer is typing
     var list = stepList(), idx = list.indexOf(bk.step);
     $('bk-steps').innerHTML = list.map(function (s, i) { return '<i class="' + (i <= idx ? 'on' : '') + '"></i>'; }).join('');
     var body = '';
     if (bk.step === 1) {
       $('bk-title').textContent = t('bkStepService');
       body = '<div class="opt-list">' + VQ.toList(services).map(function (s) {
-        return '<button class="opt" type="button" data-svc="' + esc(s.id) + '"><b>' + esc(VQ.svcName(s)) + '</b><span>' + (+s.min || 30) + ' ' + esc(t('bkMin')) + '</span></button>';
+        return '<button class="opt" type="button" data-svc="' + esc(s.id) + '"><b>' + esc(VQ.svcName(s)) + '</b><span>' + esc(VQ.svcMeta(s, profile)) + '</span></button>';
       }).join('') + '</div>';
     } else if (bk.step === 2) {
       $('bk-title').textContent = t('bkStepTeam');
@@ -495,11 +510,12 @@
       body = '<div class="cal">' + B.WEEK_ORDER.map(function (w) { return '<div class="wd">' + esc(B.weekdayName(w, true)) + '</div>'; }).join('');
       for (var i = 0; i < lead; i++) body += '<span></span>';
       ds.forEach(function (d, i) {
-        var dt = B.dateOf(d), ok = slots(d).length > 0;
+        var dt = B.dateOf(d), ok = slots(d).length > 0, full = !ok && !bk.moveFrom && fullDay(d);
         if (ok) any = true;
-        var sm = (i === 0 || dt.getDate() === 1) ? B.fmtDay(d, { month: 'short' }) : '';
-        body += '<button type="button" data-day="' + d + '"' + (ok ? '' : ' disabled') + (bk.d === d ? ' class="sel"' : '') +
-          ' aria-label="' + esc(B.fmtDay(d)) + '"><b>' + dt.getDate() + '</b><small>' + (sm ? esc(sm) : '&nbsp;') + '</small></button>';
+        var sm = full ? t('wlFullTag') : (i === 0 || dt.getDate() === 1) ? B.fmtDay(d, { month: 'short' }) : '';
+        var cls = (bk.d === d ? 'sel' : '') + (full ? ' full' : '');
+        body += '<button type="button" data-day="' + d + '"' + (ok || full ? '' : ' disabled') + (cls.trim() ? ' class="' + cls.trim() + '"' : '') +
+          ' aria-label="' + esc(B.fmtDay(d)) + (full ? ' · ' + esc(t('wlFullTag')) : '') + '"><b>' + dt.getDate() + '</b><small>' + (sm ? esc(sm) : '&nbsp;') + '</small></button>';
       });
       body += '</div>';
       if (!any) body += '<p class="err" style="margin-top:12px">' + esc(t('bkNoDays')) + '</p>';
@@ -507,7 +523,24 @@
       $('bk-title').textContent = t('bkStepTime');
       var sl = slots(bk.d);
       body = '<p class="muted small">' + esc(B.fmtDay(bk.d)) + '</p>' + (bkError ? '<p class="err">' + esc(bkError) + '</p>' : '');
-      if (!sl.length) {
+      if (!sl.length && !bk.moveFrom && fullDay(bk.d)) {
+        if (bk.wlForm || bk.wlDone) $('bk-title').textContent = t('wlTitle');
+        if (bk.wlDone) {
+          body = '<div class="center"><div class="ok-mark">&#10003;</div><h2>' + esc(t('wlDoneTitle')) + '</h2>' +
+            '<p class="muted">' + esc(t('wlDoneSub', { day: B.fmtDay(bk.d), biz: VQ.bizName(profile) })) + '</p>' +
+            '<button class="btn btn-ghost btn-block" type="button" data-wlhome>' + esc(t('back')) + '</button></div>';
+        } else if (bk.wlForm) {
+          body += '<p class="err">' + esc(t('wlFull')) + '</p><p class="muted small">' + esc(t('wlJoinSub')) + '</p>' +
+            '<label class="field"><span>' + esc(t('bkName')) + '</span><input type="text" id="bk-name" autocomplete="name" maxlength="60" value="' + esc(bk.name) + '"></label>' +
+            '<label class="field"><span>' + esc(t('bkPhone')) + '</span><input type="tel" id="bk-phone" dir="ltr" autocomplete="tel" maxlength="25" value="' + esc(bk.phone) + '"></label>' +
+            '<label class="field"><span>' + esc(t('bkNote')) + '</span><input type="text" id="bk-note" maxlength="200" value="' + esc(bk.note) + '"></label>' +
+            '<p class="err" id="bk-err"></p>' +
+            '<button class="btn btn-accent btn-block" type="button" id="wl-submit">' + esc(t('wlSend')) + '</button>';
+        } else {
+          body += '<p class="err">' + esc(t('wlFull')) + '</p><p class="muted small">' + esc(t('wlJoinSub')) + '</p>' +
+            '<button class="btn btn-block" type="button" data-wljoin>' + esc(t('wlJoinBtn')) + '</button>' + suggestDays();
+        }
+      } else if (!sl.length) {
         body += '<p class="err">' + esc(t('bkNoTimes')) + '</p>' + suggestDays();
       } else {
         [[0, 720, 'bkMorning'], [720, 1020, 'bkAfternoon'], [1020, 1440, 'bkEvening']].forEach(function (g) {
@@ -533,7 +566,10 @@
     var b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.hasAttribute('data-svc')) { bk.svc = b.getAttribute('data-svc'); bk.step = hasTeam() ? 2 : 3; }
     else if (b.hasAttribute('data-tm')) { bk.tm = b.getAttribute('data-tm'); bk.step = 3; }
-    else if (b.hasAttribute('data-day')) { bk.d = b.getAttribute('data-day'); bk.step = 4; bkError = ''; }
+    else if (b.hasAttribute('data-day')) { bk.d = b.getAttribute('data-day'); bk.step = 4; bkError = ''; bk.wlForm = bk.wlDone = false; }
+    else if (b.hasAttribute('data-wljoin')) { bk.wlForm = true; }
+    else if (b.hasAttribute('data-wlhome')) { mode = 'enter'; render(); window.scrollTo(0, 0); return; }
+    else if (b.id === 'wl-submit') { submitWl(); return; }
     else if (b.hasAttribute('data-time')) { bk.s = +b.getAttribute('data-time'); bk.step = 5; bkError = ''; }
     else if (b.id === 'bk-submit') { submitBooking(); return; }
     else return;
@@ -551,6 +587,22 @@
     bk.step = list[i - 1]; renderBook(true);
   });
 
+  /* A day that is open but has no free time left (so the customer can join its waiting list) */
+  function fullDay(d) {
+    var now = Date.now();
+    return B.slotsFor(profile, {}, team, d, bk.tm, svcMins(bk.svc), now).length > 0 && slots(d).length === 0;
+  }
+  function submitWl() {
+    if (submitting) return;
+    var name = bk.name.trim(), phone = bk.phone.trim();
+    if (!name || phone.replace(/\D/g, '').length < 7) { $('bk-err').textContent = t('bkNeedName'); return; }
+    var rec = { d: bk.d, svc: bk.svc || '', tm: bk.tm || '', name: name.slice(0, 60), phone: phone.slice(0, 25), lg: VQ.getLang(), t: Date.now() };
+    if (bk.note.trim()) rec.note = bk.note.trim().slice(0, 200);
+    submitting = true; $('wl-submit').disabled = true;
+    base.child('priv/wl').push().set(rec).then(function () { bk.wlDone = true; renderBook(true); window.scrollTo(0, 0); })
+      .catch(function () { var e = $('bk-err'); if (e) e.textContent = t('actionFailed'); })
+      .then(function () { submitting = false; var x = $('wl-submit'); if (x) x.disabled = false; });
+  }
   function taken() { bkError = t('bkTaken'); bk.step = 4; renderBook(true); }
   function submitBooking() {
     if (submitting) return;

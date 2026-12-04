@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261201a">
+<link rel="stylesheet" href="../assets/vq.css?v=20261204a">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -58,8 +58,8 @@
     <nav class="tabs" role="tablist">
       <button class="tab on" type="button" data-tab="queue" data-t="tabQueue"></button>
       <button class="tab" type="button" data-tab="bookings" data-t="tabBookings" id="tab-bookings" hidden></button>
-      <button class="tab" type="button" data-tab="history" data-t="tabHistory"></button>
-      <button class="tab" type="button" data-tab="reports" data-t="tabReports"></button>
+      <button class="tab" type="button" data-tab="history" data-t="tabHistory" id="tab-history"></button>
+      <button class="tab" type="button" data-tab="reports" data-t="tabReports" id="tab-reports"></button>
       <button class="tab" type="button" data-tab="settings" data-t="tabSettings" id="tab-settings"></button>
     </nav>
     <button class="lang-btn" type="button"></button>
@@ -111,7 +111,7 @@
               <label class="field" id="f-tm-wrap"><span data-t="colTeam"></span><select id="f-tm"></select></label>
             </div>
             <div class="row2">
-              <label class="field"><span data-t="phoneOptional"></span><input type="tel" id="f-phone" dir="ltr" autocomplete="off"><span class="ns-hint" id="f-phone-hint"></span></label>
+              <label class="field"><span data-t="phoneOptional"></span><input type="tel" id="f-phone" dir="ltr" autocomplete="off"><span class="ns-hint" id="f-phone-hint"></span><span class="cc-hint" id="f-phone-cc"></span></label>
               <label class="field"><span data-t="addressOptional"></span><input type="text" id="f-addr" autocomplete="off"></label>
             </div>
             <label class="field"><span data-t="noteOptional"></span><input type="text" id="f-note" autocomplete="off"></label>
@@ -150,6 +150,7 @@
               <button class="btn btn-ghost btn-sm" type="button" id="bk-today" data-t="bkToday"></button>
             </div>
           </div>
+          <div class="wl-alert" id="wl-alert" hidden></div>
           <div class="tbl-wrap">
             <table class="tbl cards">
               <thead><tr>
@@ -171,11 +172,15 @@
             </div>
             <p class="muted small" id="bkf-none" data-t="bkNoTimes" hidden></p>
             <label class="field"><span data-t="colName"></span><input type="text" id="bkf-name" autocomplete="off"></label>
-            <label class="field"><span data-t="colPhone"></span><input type="tel" id="bkf-phone" dir="ltr" autocomplete="off"><span class="ns-hint" id="bkf-phone-hint"></span></label>
+            <label class="field"><span data-t="colPhone"></span><input type="tel" id="bkf-phone" dir="ltr" autocomplete="off"><span class="ns-hint" id="bkf-phone-hint"></span><span class="cc-hint" id="bkf-phone-cc"></span></label>
             <label class="field"><span data-t="bkNote"></span><input type="text" id="bkf-note" autocomplete="off"></label>
             <p class="err" id="bkf-err"></p>
             <button class="btn btn-accent btn-block" type="submit" data-t="bkAddTitle"></button>
           </form>
+          <div class="card" id="wl-card">
+            <h2><span data-t="wlTitle"></span> <span class="muted small" id="wl-count"></span></h2>
+            <div id="wl-list"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -300,8 +305,18 @@
           <div class="stack">
             <div class="card">
               <h2 data-t="sServices"></h2>
+              <div class="editor-head"><span data-t="sSvcEn"></span><span data-t="sSvcAr"></span><span data-t="sSvcMin"></span><span data-t="sSvcPrice"></span><span></span></div>
               <div id="s-svc-list"></div>
               <button class="btn btn-ghost btn-sm" type="button" id="s-svc-add" data-t="sAdd"></button>
+              <label class="field" style="margin-top:12px;max-width:160px"><span data-t="sCur"></span><input type="text" id="s-cur" dir="ltr" maxlength="8" placeholder="LYD"></label>
+            </div>
+            <div class="card">
+              <h2 data-t="sLoyal"></h2>
+              <label class="check" style="margin-bottom:12px"><input type="checkbox" id="s-loyal"><span data-t="sLoyalOn"></span></label>
+              <div class="row2">
+                <label class="field"><span data-t="sLoyalN"></span><input type="number" id="s-loyal-n" min="2" max="50"></label>
+                <label class="field"><span data-t="sLoyalGift"></span><input type="text" id="s-loyal-gift" maxlength="60" data-tp="sLoyalGiftPh"></label>
+              </div>
             </div>
             <div class="card">
               <h2 data-t="sTeam"></h2>
@@ -339,6 +354,21 @@
   </div>
 </div>
 
+<div class="modal" id="m-cust" hidden>
+  <div class="card cc-card" role="dialog" aria-modal="true">
+    <div class="cc-head"><div><h2 id="cc-name"></h2><div class="muted small ltr" id="cc-phone"></div></div>
+      <button class="cc-x" type="button" id="cc-close" aria-label="Close">&times;</button></div>
+    <div class="cc-acts" id="cc-acts"></div>
+    <div class="cc-stats" id="cc-stats"></div>
+    <div id="cc-loyal"></div>
+    <label class="field" style="margin-top:12px"><span data-t="ccNotes"></span><textarea id="cc-note" rows="3" maxlength="500" data-tp="ccNotesPh"></textarea></label>
+    <button class="btn btn-sm btn-accent" type="button" id="cc-save" data-t="ccSave"></button>
+    <div id="cc-up"></div>
+    <h3 class="cc-h" data-t="ccHistory"></h3>
+    <div id="cc-hist"></div>
+  </div>
+</div>
+
 <button class="btn btn-accent fab-next" type="button" id="fab-next" hidden data-t="callNext"></button>
 
 <div id="print-area" hidden></div>
@@ -347,7 +377,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261201a"></script>
+<script src="../assets/vq.js?v=20261204a"></script>
 <script>
 (function () {
   'use strict';
@@ -413,11 +443,15 @@
     on(base.child('priv/q'), function (s) { privQ = s.val() || {}; renderQueue(); });
     on(base.child('pub/bk'), function (s) { pubBk = s.val() || {}; buildNs(); });
     on(base.child('priv/bk'), function (s) { privBk = s.val() || {}; buildNs(); });
-    on(base.child('pub/lock'), function (s) { locks = s.val() || {}; renderBookings(); });
+    on(base.child('pub/lock'), function (s) { locks = s.val() || {}; renderBookings(); renderWl(); });
     on(base.child('sec'), function (s) { secs = s.val() || {}; });
     on(base.child('priv/hist/' + VQ.monthKey()), function (s) { todayHist = s.val() || {}; renderStats(); buildNs(); });
     loadNsIndex();
     on(db.ref('.info/connected'), function (s) { $('h-live').classList.toggle('off', s.val() === false); });
+    on(base.child('priv/cust'), function (s) { custNotes = s.val() || {}; renderQueue(); renderBookings(); if (ccKey) renderCard(); });
+    on(base.child('priv/wl'), function (s) { wl = s.val() || {}; renderWl(); });
+    var mgr = role === 'manager' || role === 'owner';   // receptionists see only Queue and Bookings
+    $('tab-history').hidden = !mgr; $('tab-reports').hidden = !mgr;
     $('tab-settings').hidden = !(role === 'manager' || role === 'owner');
     $('btn-reset').hidden = !(role === 'manager' || role === 'owner');
     $('h-date').value = VQ.dayKey();
@@ -491,11 +525,12 @@
       var now = Date.now();
       var upd = {};
       upd['pub/q/' + id] = { tk: ticket, st: 'w', svc: $('f-svc').value || '', tm: $('f-tm').value || '', vip: $('f-vip').checked, t: now };
+      var lv = loyalVisitNo(phoneNow); if (lv) upd['pub/q/' + id].lv = lv;
       upd['priv/q/' + id] = { name: $('f-name').value.trim(), phone: $('f-phone').value.trim(), addr: $('f-addr').value.trim(), note: $('f-note').value.trim(), by: userEmail };
       return base.update(upd).then(function () {
         VQ.toast(t('added', { tk: ticket }));
         waGo(waWin, VQ.waUrl(phoneNow, queueTrackMsg(ticket), profile.cc));
-        ['f-tk', 'f-name', 'f-phone', 'f-addr', 'f-note'].forEach(function (f) { $(f).value = ''; });
+        ['f-tk', 'f-name', 'f-phone', 'f-addr', 'f-note'].forEach(function (f) { $(f).value = ''; }); nsHint('f-phone');
         $('f-vip').checked = false;
         (manual ? $('f-tk') : $('f-name')).focus();
       });
@@ -612,7 +647,7 @@
       acts += '<button class="btn btn-sm btn-ghost" type="button" data-a="qr" data-id="' + e.id + '">QR</button>';
       return '<tr>' +
         '<td data-l="' + esc(t('colTicket')) + '"><span class="tk" style="font-size:17px">' + esc(e.tk) + '</span></td>' +
-        '<td data-l="' + esc(t('colName')) + '">' + esc(name) + (p.phone ? '<div class="muted small ltr">' + esc(p.phone) + '</div>' + nsBadge(p.phone) : '') + (p.note ? '<div class="muted small">' + esc(p.note) + '</div>' : '') + '</td>' +
+        '<td data-l="' + esc(t('colName')) + '">' + esc(name) + custBits(p.phone) + (p.note ? '<div class="muted small">' + esc(p.note) + '</div>' : '') + '</td>' +
         '<td data-l="' + esc(t('colService')) + '">' + esc(svcLabel(e.svc)) + '</td>' +
         (showTeam ? '<td data-l="' + esc(t('colTeam')) + '">' + esc(teamName(e.tm) || '—') + '</td>' : '') +
         '<td data-l="' + esc(t('colWaited')) + '">' + VQ.minsBetween(e.t, isC ? e.ct : null) + ' ' + esc(t('minutes')) + '</td>' +
@@ -697,7 +732,7 @@
       $('h-body').innerHTML = rows.length ? rows.map(function (h, i) {
         return '<tr><td data-l="' + esc(t('colTicket')) + '"><span class="tk">' + esc(h.tk) + '</span></td>' +
           '<td data-l="' + esc(t('colName')) + '">' + esc(h.name || t('guest')) + '</td>' +
-          '<td data-l="' + esc(t('colPhone')) + '" class="ltr">' + esc(h.phone || '—') + '</td>' +
+          '<td data-l="' + esc(t('colPhone')) + '">' + (h.phone ? custLink(h.phone) : '—') + '</td>' +
           '<td data-l="' + esc(t('colService')) + '">' + esc(svcLabel(h.svc) || h.svcName || '—') + '</td>' +
           '<td data-l="' + esc(t('colTeam')) + '">' + esc(h.tmName || '—') + '</td>' +
           '<td data-l="' + esc(t('colJoined')) + '" class="ltr">' + VQ.fmtTime(h.t) + '</td>' +
@@ -1115,7 +1150,9 @@
     Object.keys(histPast).forEach(function (mk) { if (mk !== cm) VQ.toList(histPast[mk]).forEach(function (h) { add(h.phone, h.res === 'skip'); }); });
     VQ.toList(todayHist).forEach(function (h) { add(h.phone, h.res === 'skip'); });
     Object.keys(pubBk).forEach(function (id) { if ((pubBk[id] || {}).st === 'ns' && privBk[id]) add(privBk[id].phone, true); });
+    buildCust();
     renderQueue(); renderBookings(); nsHint('f-phone'); nsHint('bkf-phone');
+    if (ccKey) renderCard();
   }
   function arCount(n, one, few, many) { return n === 1 ? one : (n >= 3 && n <= 10 ? few : many); }
   function nsText(ph) {
@@ -1124,7 +1161,169 @@
     return t('nsBadge', { m: o.m, v: o.v, mw: arCount(o.m, 'مرة', 'مرات', 'مرة'), vw: arCount(o.v, 'زيارة', 'زيارات', 'زيارة') });
   }
   function nsBadge(ph) { var x = nsText(ph); return x ? '<div><span class="pill warn">⚠ ' + esc(x) + '</span></div>' : ''; }
-  function nsHint(id) { var el = $(id + '-hint'); if (el) el.textContent = nsText($(id).value) ? '⚠ ' + nsText($(id).value) : ''; }
+  /* ---------- customer card (all visits of one phone number) ---------- */
+  var custIdx = {}, custNotes = {}, ccKey = null, ccPhone = '', rateCache = null, rateAt = 0;
+  function buildCust() {
+    var idx = {}, cm = VQ.monthKey();
+    function add(h, m) {
+      var k = phoneKey(h.phone); if (!k) return;
+      var c = idx[k] || (idx[k] = { v: [], done: 0, name: '' });
+      h.m = m; c.v.push(h); if (h.res === 'done') c.done++;
+    }
+    Object.keys(histPast).forEach(function (mk) { if (mk !== cm) VQ.toList(histPast[mk]).forEach(function (h) { add(h, mk); }); });
+    VQ.toList(todayHist).forEach(function (h) { add(h, cm); });
+    Object.keys(idx).forEach(function (k) {
+      var c = idx[k]; c.v.sort(function (a, b) { return (b.dt || 0) - (a.dt || 0); });
+      c.name = (c.v.filter(function (h) { return h.name; })[0] || {}).name || '';
+    });
+    custIdx = idx;
+  }
+  function custLink(ph) { return '<button type="button" class="cust-link ltr" data-ph="' + esc(ph) + '" title="' + esc(t('ccView')) + '">' + esc(ph) + '</button>'; }
+  function noteLine(ph) { var k = phoneKey(ph), n = k && custNotes[k] && custNotes[k].note; return n ? '<div class="cc-note-line">📝 ' + esc(n) + '</div>' : ''; }
+  function custBits(ph, past) { return ph ? '<div>' + custLink(ph) + '</div>' + nsBadge(ph) + noteLine(ph) + (past ? '' : loyalBadge(ph)) : ''; }
+
+  /* Loyalty: done visits are counted by phone; the visit number that is a multiple of N is the reward */
+  function loyalVisitNo(ph) { var L = VQ.loyal(profile), k = phoneKey(ph); if (!L || !k) return 0; return ((custIdx[k] || {}).done || 0) + 1; }
+  function loyalBadge(ph) {
+    var L = VQ.loyal(profile), n = loyalVisitNo(ph); if (!n) return '';
+    if (n % L.n === 0) return '<div><span class="pill gift">' + esc(t('loyalDue', { n: n, gift: L.gift })) + '</span></div>';
+    var c = (n - 1) % L.n;
+    return c ? '<div class="muted small">' + esc(t('loyalProg', { c: c, n: L.n - 1 })) + '</div>' : '';
+  }
+  function stampsHtml(filled, n) {
+    var h = '<div class="stamps">';
+    for (var i = 1; i <= n; i++) h += '<i class="' + (i <= filled ? 'on' : '') + (i === n ? ' gift' : '') + '">' + (i === n ? '🎁' : (i <= filled ? '✓' : '')) + '</i>';
+    return h + '</div>';
+  }
+
+  function loadRates() {
+    if (rateCache && Date.now() - rateAt < 60000) return Promise.resolve();
+    return base.child('priv/rate').once('value').then(function (s) { rateCache = s.val() || {}; rateAt = Date.now(); }).catch(function () { rateCache = rateCache || {}; });
+  }
+  function rateOf(h) { var r = rateCache && rateCache[h.m] && rateCache[h.m][h.id]; return r ? +r.r : 0; }
+  function stars(n) { return '<span class="cc-stars">' + '★★★★★'.slice(0, n) + '<span>' + '★★★★★'.slice(n) + '</span></span>'; }
+
+  function openCard(ph) {
+    var k = phoneKey(ph); if (!k) return;
+    ccKey = k; ccPhone = ph;
+    $('cc-note').value = (custNotes[k] || {}).note || '';
+    renderCard(); VQ.applyI18n($('m-cust'));
+    $('m-cust').hidden = false;
+    loadRates().then(function () { if (ccKey === k) renderCard(); });
+  }
+  function closeCard() { $('m-cust').hidden = true; ccKey = null; }
+  function renderCard() {
+    if (!ccKey) return;
+    var k = ccKey, c = custIdx[k] || { v: [], done: 0, name: '' };
+    var bks = VQ.toList(pubBk).filter(function (b) { return privBk[b.id] && phoneKey(privBk[b.id].phone) === k; });
+    var name = c.name || (bks.map(function (b) { return privBk[b.id].name; }).filter(Boolean)[0]) || t('guest');
+    $('cc-name').textContent = name;
+    $('cc-phone').textContent = ccPhone;
+    var tel = ccPhone.replace(/[^\d+]/g, '');
+    $('cc-acts').innerHTML = '<a class="btn btn-sm btn-ghost" href="tel:' + esc(tel) + '">📞 ' + esc(t('ccCall')) + '</a>' +
+      (VQ.waNumber(ccPhone, profile.cc) ? '<a class="btn btn-sm btn-wa" href="' + esc(VQ.waUrl(ccPhone, '', profile.cc)) + '" target="_blank" rel="noopener">WhatsApp</a>' : '');
+    var rs = c.v.map(rateOf).filter(Boolean), ns = (nsIdx[k] || {}).m || 0;
+    var last = c.v.filter(function (h) { return h.res === 'done'; })[0];
+    $('cc-stats').innerHTML =
+      '<div><b>' + c.done + '</b><span>' + esc(t('ccVisits')) + '</span></div>' +
+      '<div><b>' + ns + '</b><span>' + esc(t('ccNoShows')) + '</span></div>' +
+      '<div><b class="ltr">' + (last ? esc(B.fmtDay(VQ.dayKey(last.dt), { day: 'numeric', month: 'short' })) : '—') + '</b><span>' + esc(t('ccLast')) + '</span></div>' +
+      '<div><b>' + (rs.length ? (rs.reduce(function (a, b) { return a + b; }, 0) / rs.length).toFixed(1) + ' ★' : '—') + '</b><span>' + esc(t('ccRating')) + '</span></div>';
+    var L = VQ.loyal(profile);
+    if (L) {
+      var got = c.done % L.n;   // stamps on the current card
+      var line = got === L.n - 1 ? t('loyalNext', { gift: L.gift }) : t('loyalLeft', { left: L.n - 1 - got, gift: L.gift });
+      $('cc-loyal').innerHTML = '<div class="cc-loyal"><b>' + esc(t('loyalCard')) + '</b>' + stampsHtml(got, L.n) + '<div class="small">' + esc(line) + '</div></div>';
+    } else $('cc-loyal').innerHTML = '';
+    var today = VQ.dayKey();
+    var up = bks.filter(function (b) { return b.d >= today && (b.st || 'ok') === 'ok'; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.s - b.s; });
+    $('cc-up').innerHTML = up.length ? '<h3 class="cc-h">' + esc(t('ccUpcoming')) + '</h3>' + up.map(function (b) {
+      return '<div class="cc-row"><span>' + esc(B.fmtDay(b.d, { weekday: 'short', day: 'numeric', month: 'short' })) + ' · <span class="ltr">' + esc(B.fmtClock(b.s)) + '</span></span><span class="muted">' + esc([svcLabel(b.svc), bkTeamName(b.tm)].filter(Boolean).join(' · ')) + '</span></div>';
+    }).join('') : '';
+    $('cc-hist').innerHTML = c.v.length ? c.v.slice(0, 40).map(function (h) {
+      var r = rateOf(h);
+      return '<div class="cc-row"><span>' + esc(B.fmtDay(VQ.dayKey(h.dt), { day: 'numeric', month: 'short', year: 'numeric' })) + '</span>' +
+        '<span class="muted">' + esc([svcLabel(h.svc) || h.svcName, h.tmName].filter(Boolean).join(' · ')) + '</span>' +
+        '<span>' + (h.res === 'skip' ? '<span class="pill bad">' + esc(t('resSkip')) + '</span>' : '<span class="pill ok">' + esc(t('resDone')) + '</span>') + (r ? ' ' + stars(r) : '') + '</span></div>';
+    }).join('') : '<p class="muted small">' + esc(t('ccNoVisits')) + '</p>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ph]'); if (!b) return;
+    e.preventDefault(); openCard(b.getAttribute('data-ph'));
+  });
+  $('cc-close').addEventListener('click', closeCard);
+  $('m-cust').addEventListener('click', function (e) { if (e.target === $('m-cust')) closeCard(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('m-cust').hidden) closeCard(); });
+  $('cc-save').addEventListener('click', function () {
+    if (!ccKey || locked()) return;
+    var v = $('cc-note').value.trim(), ref = base.child('priv/cust/' + ccKey);
+    (v ? ref.set({ note: v, ph: ccPhone, by: userEmail, at: Date.now() }) : ref.remove())
+      .then(function () { VQ.toast(t('ccSaved')); }).catch(fail);
+  });
+
+  /* ---------- waiting list for fully booked days ---------- */
+  var wl = {}, wlFrom = null;
+  function wlEntries(d) { return VQ.toList(wl).filter(function (w) { return !d || w.d === d; }).sort(function (a, b) { return (a.t || 0) - (b.t || 0); }); }
+  function svcLen(id) { return services[id] ? +services[id].min || 30 : 30; }
+  function wlFree(w) { return w.d >= VQ.dayKey() && B.slotsFor(profile, locks, team, w.d, w.tm && team[w.tm] ? w.tm : '', svcLen(w.svc), Date.now()).length > 0; }
+  function renderWl() {
+    if (!base) return;
+    var days = {};
+    wlEntries().forEach(function (w) { if (wlFree(w)) days[w.d] = 1; });
+    var dl = Object.keys(days).sort();
+    $('tab-bookings').classList.toggle('dot', dl.length > 0);
+    $('wl-alert').hidden = !dl.length;
+    $('wl-alert').innerHTML = dl.length ? '🔔 ' + esc(t('wlAlert')) + ' ' + dl.map(function (d) {
+      return '<button type="button" class="link-btn" data-wlday="' + d + '">' + esc(B.fmtDay(d, { weekday: 'short', day: 'numeric', month: 'short' })) + '</button>';
+    }).join(' ') : '';
+    var list = wlEntries(selDay());
+    $('wl-count').textContent = list.length ? '(' + list.length + ')' : '';
+    $('wl-list').innerHTML = list.length ? list.map(function (w) {
+      var tn = w.tm && team[w.tm] ? team[w.tm].name : '';
+      return '<div class="wl-item"><div><b>' + esc(w.name || t('guest')) + '</b>' + (wlFree(w) ? ' <span class="pill ok">' + esc(t('wlFreeNow')) + '</span>' : '') + '</div>' +
+        custBits(w.phone, true) +
+        '<div class="muted small">' + esc([svcLabel(w.svc), tn, w.note || ''].filter(Boolean).join(' · ')) + '</div>' +
+        '<div class="acts">' +
+          (VQ.waNumber(w.phone, profile.cc) ? '<button class="btn btn-sm btn-wa" type="button" data-wl="offer" data-id="' + esc(w.id) + '">' + esc(t('wlOffer')) + '</button>' : '') +
+          '<button class="btn btn-sm btn-accent" type="button" data-wl="book" data-id="' + esc(w.id) + '">' + esc(t('wlBook')) + '</button>' +
+          '<button class="btn btn-sm btn-ghost" type="button" data-wl="rm" data-id="' + esc(w.id) + '">' + esc(t('wlRemove')) + '</button></div></div>';
+    }).join('') : '<p class="muted small" style="margin:0">' + esc(t('wlNone')) + '</p>';
+  }
+  function wlOfferMsg(w) {
+    return VQ.withLang(w.lg || custLang(), function () {
+      return t('waWlOffer', { biz: VQ.bizName(profile), day: B.fmtDay(w.d), url: VQ.customerUrl(slug) + '&book=1' });
+    });
+  }
+  $('wl-list').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-wl]'); if (!b) return;
+    var id = b.getAttribute('data-id'), w = wl[id]; if (!w) return;
+    var a = b.getAttribute('data-wl');
+    if (a === 'offer') VQ.waOpen(w.phone, wlOfferMsg(w), profile.cc);
+    else if (a === 'rm') { if (confirm(t('wlRemoveAsk'))) base.child('priv/wl/' + id).remove().catch(fail); }
+    else if (a === 'book') {
+      if (services[w.svc]) $('bkf-svc').value = w.svc;
+      $('bkf-tm').value = w.tm && team[w.tm] ? w.tm : '';
+      $('bkf-date').value = w.d; renderBkForm();
+      $('bkf-name').value = w.name || ''; $('bkf-phone').value = w.phone || ''; $('bkf-note').value = w.note || '';
+      nsHint('bkf-phone'); wlFrom = id;
+      $('bk-form').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('bkf-time').focus();
+    }
+  });
+  $('wl-alert').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-wlday]'); if (!b) return;
+    var d = b.getAttribute('data-wlday');
+    if (tab !== 'bookings') document.querySelector('.tab[data-tab=bookings]').click();
+    $('bk-date').value = d; $('bkf-date').value = d; renderBookings();
+  });
+
+  function nsHint(id) {
+    var el = $(id + '-hint'); if (el) el.textContent = nsText($(id).value) ? '⚠ ' + nsText($(id).value) : '';
+    var cc = $(id + '-cc'); if (!cc) return;
+    var k = phoneKey($(id).value), c = k && custIdx[k];
+    cc.innerHTML = !k ? '' : (c && c.done ? esc(t('ccReturning', { n: c.done })) : esc(t('ccNew'))) +
+      ' · <button type="button" class="cust-link" data-ph="' + esc($(id).value) + '">' + esc(t('ccView')) + '</button>' +
+      (custNotes[k] && custNotes[k].note ? '<div class="cc-note-line">📝 ' + esc(custNotes[k].note) + '</div>' : '') + loyalBadge($(id).value);
+  }
   ['f-phone', 'bkf-phone'].forEach(function (id) { $(id).addEventListener('input', function () { nsHint(id); }); });
 
   /* ---------- written monthly summary (from the report's own numbers) ---------- */
@@ -1251,6 +1450,7 @@
       '<input type="text" class="sv-en" dir="ltr" value="' + esc(s.en || '') + '" placeholder="' + esc(t('sSvcEn')) + '" aria-label="' + esc(t('sSvcEn')) + '">' +
       '<input type="text" class="sv-ar" dir="rtl" value="' + esc(s.ar || '') + '" placeholder="' + esc(t('sSvcAr')) + '" aria-label="' + esc(t('sSvcAr')) + '">' +
       '<input type="number" class="sv-min" min="1" max="600" value="' + esc(s.min || 10) + '" aria-label="' + esc(t('sSvcMin')) + '">' +
+      '<input type="number" class="sv-price" min="0" step="any" value="' + esc(s.price != null ? s.price : '') + '" placeholder="' + esc(t('sSvcPrice')) + '" aria-label="' + esc(t('sSvcPrice')) + '">' +
       '<button class="btn btn-danger btn-sm" type="button" data-rm>' + esc(t('sRemove')) + '</button></div>';
   }
   function tmRow(m) {
@@ -1275,6 +1475,9 @@
     $('s-perteam').checked = !!profile.perTeam;
     $('s-waauto').checked = !!profile.waAuto;
     $('s-warate').checked = !!profile.waRate;
+    $('s-cur').value = profile.cur || '';
+    var lo = profile.loyal || {};
+    $('s-loyal').checked = !!lo.on; $('s-loyal-n').value = lo.n || 6; $('s-loyal-gift').value = lo.gift || '';
     $('s-svc-list').innerHTML = svcList().map(svcRow).join('');
     $('s-tm-list').innerHTML = teamList(false).map(tmRow).join('');
     fillBookingSettings();
@@ -1296,6 +1499,8 @@
       if (!en && !ar) return;
       var id = r.getAttribute('data-id') || base.child('pub/services').push().key;
       svcs[id] = { en: en || ar, ar: ar || en, min: Math.max(1, parseInt(r.querySelector('.sv-min').value, 10) || 10) };
+      var pr = r.querySelector('.sv-price').value.trim();
+      if (pr !== '' && !isNaN(+pr) && +pr >= 0) svcs[id].price = +pr;
     });
     $('s-tm-list').querySelectorAll('.editor-row').forEach(function (r) {
       var n = r.querySelector('.tm-name').value.trim(); if (!n) return;
@@ -1314,6 +1519,8 @@
       'pub/profile/waAuto': $('s-waauto').checked,
       'pub/profile/voiceName': null,
       'pub/profile/waRate': $('s-warate').checked,
+      'pub/profile/cur': $('s-cur').value.trim().toUpperCase() || null,
+      'pub/profile/loyal': { on: $('s-loyal').checked, n: Math.min(50, Math.max(2, parseInt($('s-loyal-n').value, 10) || 6)), gift: $('s-loyal-gift').value.trim() },
       'pub/services': svcs,
       'pub/team': tms
     };
@@ -1358,7 +1565,7 @@
         : '';
       if (p.phone && st !== 'x') acts += '<button class="btn btn-sm btn-wa" type="button" data-b="wa" data-id="' + b.id + '">' + esc(t('actWa')) + '</button>';
       return '<tr' + (st === 'x' ? ' class="row-off"' : '') + '><td data-l="' + esc(t('colTime')) + '" class="ltr"><b>' + esc(B.fmtClock(b.s)) + '</b><div class="muted small">' + esc(B.fmtClock(b.e)) + '</div></td>' +
-        '<td data-l="' + esc(t('colName')) + '">' + esc(p.name || t('guest')) + (p.phone ? '<div class="muted small ltr">' + esc(p.phone) + '</div>' + nsBadge(p.phone) : '') + (p.note ? '<div class="muted small">' + esc(p.note) + '</div>' : '') + '</td>' +
+        '<td data-l="' + esc(t('colName')) + '">' + esc(p.name || t('guest')) + custBits(p.phone, st !== 'ok') + (p.note ? '<div class="muted small">' + esc(p.note) + '</div>' : '') + '</td>' +
         '<td data-l="' + esc(t('colService')) + '">' + esc(svcLabel(b.svc)) + '</td>' +
         (showTeam ? '<td data-l="' + esc(t('colTeam')) + '">' + esc(bkTeamName(b.tm) || '—') + '</td>' : '') +
         '<td data-l="' + esc(t('bkCode')) + '" class="ltr">' + esc(b.code || '') + '</td>' +
@@ -1366,12 +1573,12 @@
         '<td data-l="' + esc(t('colStatus')) + '"><span class="pill ' + pillCls + '">' + esc(stText) + '</span></td>' +
         '<td class="acts-cell"><div class="acts">' + acts + '</div></td></tr>';
     }).join('') : '<tr><td colspan="8" class="empty-row">' + esc(t('bkNoneDay')) + '</td></tr>';
-    renderBkForm();
+    renderBkForm(); renderWl();
   }
 
   function renderBkForm() {
     var sv = $('bkf-svc').value, tv = $('bkf-tm').value, dv = $('bkf-date').value || selDay(), tmv = $('bkf-time').value;
-    $('bkf-svc').innerHTML = svcList().map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(VQ.svcName(s)) + ' · ' + (+s.min || 30) + ' ' + esc(t('bkMin')) + '</option>'; }).join('');
+    $('bkf-svc').innerHTML = svcList().map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(VQ.svcName(s)) + ' · ' + esc(VQ.svcMeta(s, profile)) + '</option>'; }).join('');
     if (sv && services[sv]) $('bkf-svc').value = sv;
     var tl = teamList(false);
     $('bkf-tm-wrap').hidden = !tl.length;
@@ -1404,11 +1611,12 @@
     upd['priv/bk/' + id] = { name: name, phone: phone, note: $('bkf-note').value.trim(), by: userEmail };
     upd['sec/' + id] = B.token();
     B.lockKeys(s, len).forEach(function (k) { upd['pub/lock/' + d + '/' + tm + '/' + k] = id; });
+    if (wlFrom && wl[wlFrom] && phoneKey(wl[wlFrom].phone) === phoneKey(phone)) upd['priv/wl/' + wlFrom] = null;
     var waWin = autoWaWindow(phone);
     base.update(upd).then(function () {
-      VQ.toast(t('bkAdded'));
+      VQ.toast(t('bkAdded')); wlFrom = null;
       waGo(waWin, VQ.waUrl(phone, bookingMsg(id, upd['pub/bk/' + id], upd['sec/' + id]), profile.cc));
-      ['bkf-name', 'bkf-phone', 'bkf-note'].forEach(function (f) { $(f).value = ''; });
+      ['bkf-name', 'bkf-phone', 'bkf-note'].forEach(function (f) { $(f).value = ''; }); nsHint('bkf-phone');
       $('bk-date').value = d; renderBookings();
     }).catch(function () { waStop(waWin); err.textContent = t('bkTaken'); });
   });
@@ -1427,6 +1635,7 @@
       nextTicket(b.code).then(function (tk) {
         var qid = base.child('pub/q').push().key, upd = {};
         upd['pub/q/' + qid] = { tk: tk, st: 'w', svc: b.svc || '', tm: b.tm === '_' ? '' : (b.tm || ''), vip: true, t: Date.now(), bk: id };
+        var lv = loyalVisitNo(p.phone); if (lv) upd['pub/q/' + qid].lv = lv;
         upd['priv/q/' + qid] = { name: p.name || '', phone: p.phone || '', addr: '', note: p.note || '', by: userEmail };
         upd['pub/bk/' + id + '/st'] = 'arr';
         return base.update(upd).then(function () { VQ.toast(t('bkArrivedToast', { tk: tk })); });
@@ -1446,6 +1655,7 @@
   function pruneLocks() {   // remove lock records for past days so the list stays small
     var today = VQ.dayKey(), upd = {};
     Object.keys(locks).forEach(function (d) { if (d < today) upd['pub/lock/' + d] = null; });
+    wlEntries().forEach(function (w) { if (w.d < today) upd['priv/wl/' + w.id] = null; });
     if (Object.keys(upd).length && !locked()) base.update(upd).catch(function () {});
   }
 
