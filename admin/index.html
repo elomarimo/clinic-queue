@@ -295,7 +295,6 @@
             <label class="field" id="s-prefix-wrap"><span data-t="sPrefix"></span><input type="text" id="s-prefix" maxlength="3" dir="ltr" style="width:100px"></label>
             <label class="check"><input type="checkbox" id="s-perteam"><span data-t="sPerTeam"></span></label>
             <label class="check" style="margin-top:10px"><input type="checkbox" id="s-waauto"><span data-t="sWaAuto"></span></label>
-            <label class="check" style="margin-top:10px"><input type="checkbox" id="s-voicename"><span data-t="sVoiceName"></span></label>
             <label class="check" style="margin-top:10px"><input type="checkbox" id="s-warate"><span data-t="sWaRate"></span></label>
           </div>
           <div class="stack">
@@ -492,7 +491,6 @@
       var now = Date.now();
       var upd = {};
       upd['pub/q/' + id] = { tk: ticket, st: 'w', svc: $('f-svc').value || '', tm: $('f-tm').value || '', vip: $('f-vip').checked, t: now };
-      if (profile.voiceName && firstName($('f-name').value)) upd['pub/q/' + id].fn = firstName($('f-name').value);
       upd['priv/q/' + id] = { name: $('f-name').value.trim(), phone: $('f-phone').value.trim(), addr: $('f-addr').value.trim(), note: $('f-note').value.trim(), by: userEmail };
       return base.update(upd).then(function () {
         VQ.toast(t('added', { tk: ticket }));
@@ -1276,7 +1274,6 @@
     $('s-prefix-wrap').hidden = $('s-mode').value === 'manual';
     $('s-perteam').checked = !!profile.perTeam;
     $('s-waauto').checked = !!profile.waAuto;
-    $('s-voicename').checked = !!profile.voiceName;
     $('s-warate').checked = !!profile.waRate;
     $('s-svc-list').innerHTML = svcList().map(svcRow).join('');
     $('s-tm-list').innerHTML = teamList(false).map(tmRow).join('');
@@ -1315,7 +1312,7 @@
       'pub/profile/prefix': $('s-prefix').value.trim().toUpperCase(),
       'pub/profile/perTeam': $('s-perteam').checked,
       'pub/profile/waAuto': $('s-waauto').checked,
-      'pub/profile/voiceName': $('s-voicename').checked,
+      'pub/profile/voiceName': null,
       'pub/profile/waRate': $('s-warate').checked,
       'pub/services': svcs,
       'pub/team': tms
@@ -1430,7 +1427,6 @@
       nextTicket(b.code).then(function (tk) {
         var qid = base.child('pub/q').push().key, upd = {};
         upd['pub/q/' + qid] = { tk: tk, st: 'w', svc: b.svc || '', tm: b.tm === '_' ? '' : (b.tm || ''), vip: true, t: Date.now(), bk: id };
-        if (profile.voiceName && firstName(p.name)) upd['pub/q/' + qid].fn = firstName(p.name);
         upd['priv/q/' + qid] = { name: p.name || '', phone: p.phone || '', addr: '', note: p.note || '', by: userEmail };
         upd['pub/bk/' + id + '/st'] = 'arr';
         return base.update(upd).then(function () { VQ.toast(t('bkArrivedToast', { tk: tk })); });

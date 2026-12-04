@@ -668,11 +668,7 @@
   /* ---------- voice announcements ---------- */
   function speakTk(tk) { var m = String(tk).match(/^([A-Za-z]*)0*(\d+)$/); return m ? (m[1] ? m[1] + ' ' : '') + m[2] : String(tk); }
   function placeOf(e) { return profile.perTeam && e.tm && teamName(e.tm) ? teamName(e.tm) : VQ.t('placeTerm'); }
-  /* "Mona, it's your turn..." when the business turned on first names */
-  function withName(e, line) {
-    if (!profile.voiceName || !e.fn) return line;
-    return VQ.getLang() === 'ar' ? e.fn + '، ' + line : e.fn + ', ' + line.charAt(0).toLowerCase() + line.slice(1);
-  }
+  function withName(e, line) { return line; }   // announcements say the ticket number only
   /* Pick the best voice for a language (prefers the natural/online voices, e.g. in Microsoft Edge) */
   function bestVoice(code) {
     try {
