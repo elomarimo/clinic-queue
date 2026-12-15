@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261215f">
+<link rel="stylesheet" href="../assets/vq.css?v=20261215g">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -239,7 +239,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261215f"></script>
+<script src="../assets/vq.js?v=20261215g"></script>
 <script>
 (function () {
   'use strict';
@@ -262,7 +262,7 @@
   function show(id) {
     screens.forEach(function (s) { $(s).hidden = s !== id; });
     document.body.classList.toggle('cp-home', id === 's-enter');
-    if (id !== 's-status') document.body.classList.remove('turn');
+    if (id !== 's-status') { document.body.classList.remove('turn'); if (alerting) stopAlert(); }
   }
 
   if (isDisplay) { document.body.className = 'display'; $('cust-app').hidden = true; $('disp-app').hidden = false; tickClock(); setInterval(tickClock, 15000); }
@@ -372,8 +372,9 @@
       st.className = 'state called';
       st.textContent = tn ? t('stCalledTeam', { name: tn }) : t('stCalled');
       pair.hidden = true;
-      if (me.ct && me.ct !== lastCt) { lastCt = me.ct; alertTurn(st.textContent, me); }
+      if (me.ct && me.ct !== lastCt) { lastCt = me.ct; $('turn-ok').hidden = false; alertTurn(st.textContent, me); }
     } else {
+      if (alerting) stopAlert();
       pair.hidden = false;
       var lane = profile.perTeam && me.tm ? me.tm : null;
       var ahead = [];
@@ -936,7 +937,8 @@
       u.lang = want === 'ar' ? 'ar-SA' : 'en-US'; u.rate = 0.95;
       if (v) u.voice = v;
       function end() { if (fin) return; fin = true; clearTimeout(guard); done(); }
-      var guard = setTimeout(end, 2500 + text.length * 110);   // some browsers never report the end
+      var guard = setTimeout(end, 1500);   // the voice did not start (e.g. iPhone app icon): carry on with the beeps
+      u.onstart = function () { clearTimeout(guard); guard = setTimeout(end, 2500 + text.length * 110); };
       u.onend = end; u.onerror = end;
       speechSynthesis.speak(u);
     } catch (x) { done(); }
@@ -955,20 +957,20 @@
   document.addEventListener('touchstart', unlockAudio, { once: true, passive: true });
   document.addEventListener('click', unlockAudio, { once: true });
 
-  function beep(i) {
+  function beep(i, at) {
     var o = audioCtx.createOscillator(), g = audioCtx.createGain();
     o.connect(g); g.connect(audioCtx.destination);
     o.frequency.value = i % 2 ? 1050 : 880; o.type = 'sine';
-    g.gain.setValueAtTime(1, audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
-    o.start(audioCtx.currentTime); o.stop(audioCtx.currentTime + 0.55);
+    g.gain.setValueAtTime(1, at);
+    g.gain.exponentialRampToValueAtTime(0.001, at + 0.5);
+    o.start(at); o.stop(at + 0.55);
   }
   function chime(n) {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
       var p = audioCtx.resume ? audioCtx.resume() : Promise.resolve();
-      p.then(function () { var c = 0; (function next() { if (c >= n) return; beep(c++); setTimeout(next, 600); })(); });
+      p.then(function () { var t0 = audioCtx.currentTime + 0.05; for (var c = 0; c < n; c++) beep(c, t0 + c * 0.6); });
     } catch (e) {}
   }
   var bannerTimer = null;
@@ -978,16 +980,24 @@
     $('alert-banner').hidden = false;
     clearTimeout(bannerTimer);
     bannerTimer = setTimeout(function () { $('alert-banner').hidden = true; }, 30000);
-    if (!e || !window.speechSynthesis) { seqId++; chime(50); return; }
-    // beeps, the voice, beeps, the voice again, then more beeps (each step waits for the one before to finish)
-    var say1 = function (nx) { sayLine(e, 'voiceTurn', nx); };
-    runSeq([4, say1, 4, say1, 4, 4, 4, 4]);
+    // keep going until the customer taps "OK, I'm coming" (or staff finish the ticket), at most 3 minutes
+    alerting = true; alertUntil = Date.now() + 180000;
+    var say1 = function (nx) { if (e && window.speechSynthesis) sayLine(e, 'voiceTurn', nx); else nx(); };
+    var again = function () { if (alerting && Date.now() < alertUntil) runSeq([4, say1, 4, again]); else stopAlert(); };
+    runSeq([4, say1, 4, again]);
+    // vibration (Android only: iPhone does not allow websites to vibrate)
+    clearInterval(vibTimer);
+    if (navigator.vibrate) vibTimer = setInterval(function () { if (alerting && Date.now() < alertUntil) navigator.vibrate([400, 200, 400, 200, 400]); }, 2500);
   }
-  $('turn-ok').addEventListener('click', function () {
-    seqId++; try { speechSynthesis.cancel(); } catch (x) {} if (navigator.vibrate) navigator.vibrate(0);
-    $('alert-banner').hidden = true; $('turn-ok').hidden = true;
-  });
-  $('alert-banner').addEventListener('click', function () { $('alert-banner').hidden = true; seqId++; try { speechSynthesis.cancel(); } catch (x) {} if (navigator.vibrate) navigator.vibrate(0); });
+  var alerting = false, alertUntil = 0, vibTimer = null;
+  function stopAlert() {
+    alerting = false; seqId++; clearInterval(vibTimer);
+    try { speechSynthesis.cancel(); } catch (x) {}
+    if (navigator.vibrate) navigator.vibrate(0);
+    $('alert-banner').hidden = true;
+  }
+  $('turn-ok').addEventListener('click', function () { stopAlert(); $('turn-ok').hidden = true; });
+  $('alert-banner').addEventListener('click', stopAlert);
 })();
 </script>
 </body>
