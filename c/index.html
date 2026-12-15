@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261215g">
+<link rel="stylesheet" href="../assets/vq.css?v=20261215i">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -160,10 +160,6 @@
         </div>
         <p class="muted small" id="my-meta" style="margin:12px 0 0"></p>
       </div>
-      <div class="card note-card">
-        <span class="note-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg></span>
-        <div><b id="note-title"></b><span data-t="keepOpen"></span></div>
-      </div>
       <div id="my-loyal"></div>
       <div class="card queue-card">
         <h2 data-t="nowServing"></h2>
@@ -178,7 +174,6 @@
         <div class="turn-tk" id="turn-tk"></div>
         <div class="turn-go"><span class="nb-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span>
           <div><small data-t="turnGoTo"></small><b id="turn-place"></b></div></div>
-        <p class="turn-hint" data-t="turnHint"></p>
         <button class="btn btn-accent btn-block turn-ok" id="turn-ok" type="button" data-t="turnOk"></button>
       </div>
     </section>
@@ -239,7 +234,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261215g"></script>
+<script src="../assets/vq.js?v=20261215i"></script>
 <script>
 (function () {
   'use strict';
@@ -364,7 +359,6 @@
     document.body.classList.toggle('turn', turn);
     $('turn-box').hidden = !turn;
     if (turn) { $('turn-tk').textContent = me.tk; $('turn-place').textContent = placeOf(me); }
-    $('note-title').textContent = t(soundOn ? 'soundOnTitle' : 'soundOffTitle');
 
     var st = $('my-state'), pair = $('my-pair');
     if (me.st === 'c') {
@@ -899,12 +893,11 @@
     } catch (e) {}
     soundOn = true;
     $('sound-btn').hidden = true;
-    if ($('note-title')) $('note-title').textContent = t('soundOnTitle');
   }
   $('sound-btn').addEventListener('click', unlockAudio);
   // Show the "turn on sound" button when the page opened without a tap (WhatsApp link, saved ticket, TV)
   setInterval(function () {
-    var need = !soundOn && (isDisplay || mode === 'status');
+    var need = !soundOn && isDisplay;
     $('sound-btn').hidden = !need;
     // TV: warn staff when this device has no Arabic voice (the announcement then falls back to English)
     $('voice-hint').hidden = !(isDisplay && soundOn && window.speechSynthesis && VQ.getLang() === 'ar' && speechSynthesis.getVoices().length && !bestVoice('ar'));
@@ -982,9 +975,8 @@
     bannerTimer = setTimeout(function () { $('alert-banner').hidden = true; }, 30000);
     // keep going until the customer taps "OK, I'm coming" (or staff finish the ticket), at most 3 minutes
     alerting = true; alertUntil = Date.now() + 180000;
-    var say1 = function (nx) { if (e && window.speechSynthesis) sayLine(e, 'voiceTurn', nx); else nx(); };
-    var again = function () { if (alerting && Date.now() < alertUntil) runSeq([4, say1, 4, again]); else stopAlert(); };
-    runSeq([4, say1, 4, again]);
+    var again = function () { if (alerting && Date.now() < alertUntil) runSeq([4, again]); else stopAlert(); };
+    runSeq([4, again]);
     // vibration (Android only: iPhone does not allow websites to vibrate)
     clearInterval(vibTimer);
     if (navigator.vibrate) vibTimer = setInterval(function () { if (alerting && Date.now() < alertUntil) navigator.vibrate([400, 200, 400, 200, 400]); }, 2500);
