@@ -8,11 +8,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="../assets/vq-logo.png">
-<link rel="apple-touch-icon" href="../assets/vq-logo.png">
+<link rel="apple-touch-icon" id="touch-icon" href="../assets/vq-logo.png">
+<meta name="apple-mobile-web-app-title" id="app-title" content="VQ">
+<link rel="manifest" id="app-manifest" href="data:application/manifest+json,%7B%7D">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261215c">
+<link rel="stylesheet" href="../assets/vq.css?v=20261215d">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -34,9 +36,14 @@
 
 <div id="cust-app">
   <header class="cust-head">
-    <img id="biz-logo" src="../assets/vq-logo.png" alt="">
-    <span id="biz-name">VQ</span>
-    <button class="lang-btn" type="button"></button>
+    <div class="ch-top">
+      <span class="open-pill" id="open-pill" hidden><i></i><span id="open-txt"></span></span>
+      <button class="lang-btn" type="button"></button>
+    </div>
+    <div class="ch-biz">
+      <img id="biz-logo" src="../assets/vq-logo.png" alt="">
+      <div class="ch-name"><span id="biz-name">VQ</span><small id="biz-type"></small></div>
+    </div>
   </header>
 
   <main class="cust-main">
@@ -53,7 +60,17 @@
     </section>
 
     <section id="s-enter" hidden>
-      <div class="card">
+      <div class="home-tiles" id="home-tiles" hidden>
+        <button type="button" class="tile tile-book" id="go-book">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg>
+          <b data-t="hBookTile"></b><span data-t="hBookTileSub"></span>
+        </button>
+        <button type="button" class="tile" id="go-track">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+          <b data-t="hTrackTile"></b><span data-t="hTrackTileSub"></span>
+        </button>
+      </div>
+      <div class="card" id="track-card">
         <h1 data-t="trackTitle"></h1>
         <p class="muted" data-t="trackSub"></p>
         <label class="field">
@@ -65,10 +82,14 @@
         <div style="height:10px"></div>
         <button class="btn btn-ghost btn-block" id="go-general" type="button" data-t="viewGeneral"></button>
       </div>
-      <div class="card enter-actions" id="book-entry" hidden style="margin-top:12px">
-        <button class="btn btn-block" id="go-book" type="button" data-t="bookBtn"></button>
-        <button class="btn btn-ghost btn-block" id="go-mybook" type="button" data-t="myBooking" hidden></button>
-      </div>
+      <button type="button" class="card next-bk" id="go-mybook" hidden>
+        <span class="nb-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+        <span class="nb-txt"><small data-t="hNextBk"></small><b id="nb-when"></b><small id="nb-what"></small></span>
+        <em data-t="hManage"></em>
+      </button>
+      <div class="card home-loyal" id="home-loyal" hidden></div>
+      <div class="card home-svcs" id="home-svcs" hidden><h2 data-t="hSvcs"></h2><div id="home-svc-list"></div></div>
+      <div class="contact-row" id="home-contact" hidden></div>
     </section>
 
     <section id="s-book" hidden>
@@ -80,50 +101,65 @@
     </section>
 
     <section id="s-booked" hidden>
-      <div class="card center">
+      <div class="bkd-hero">
         <div class="ok-mark" id="bkd-mark">&#10003;</div>
         <h1 id="bkd-title"></h1>
-        <p class="muted small" id="bkd-sub"></p>
-        <div class="muted small" data-t="bkCode"></div>
-        <div class="code-box" id="bkd-code"></div>
-        <div class="summary" id="bkd-summary" style="text-align:start"></div>
-        <p class="small" id="bkd-call"></p>
-        <div id="bkd-manage" hidden>
-          <button class="btn btn-block" id="bkd-change" type="button" data-t="bkChangeBtn"></button>
-          <div style="height:10px"></div>
-          <button class="btn btn-danger btn-block" id="bkd-cancel" type="button" data-t="bkCancelBtn"></button>
-          <div style="height:10px"></div>
-        </div>
-        <button class="btn btn-block" id="bkd-newbk" type="button" data-t="bkOpenNew" hidden></button>
-        <div style="height:10px" id="bkd-newbk-gap" hidden></div>
-        <button class="btn btn-ghost btn-block" id="bkd-cal" type="button" data-t="bkAddCal"></button>
-        <div style="height:10px"></div>
-        <button class="btn btn-accent btn-block" id="bkd-again" type="button" data-t="bkAnother"></button>
-        <div style="height:10px"></div>
-        <button class="btn btn-ghost btn-block" id="bkd-home" type="button" data-t="back"></button>
+        <p id="bkd-sub"></p>
       </div>
+      <div class="card bkd-card">
+        <div class="bkd-code-row"><span data-t="bkCode"></span><b class="code-box" id="bkd-code"></b></div>
+        <div class="summary" id="bkd-summary"></div>
+        <div class="bkd-actions">
+          <button class="btn btn-ghost" id="bkd-cal" type="button" data-t="bkAddCal"></button>
+          <button class="btn btn-ghost" id="bkd-change" type="button" data-t="bkChangeBtn"></button>
+        </div>
+        <div id="bkd-manage" hidden><button class="btn btn-ghost btn-block bkd-cancel" id="bkd-cancel" type="button" data-t="bkCancelBtn"></button></div>
+        <button class="btn btn-block" id="bkd-newbk" type="button" data-t="bkOpenNew" hidden></button>
+        <div id="bkd-newbk-gap" hidden></div>
+        <p class="small bkd-call" id="bkd-call"></p>
+      </div>
+      <div class="card a2hs" id="a2hs" hidden>
+        <img id="a2hs-ic" src="../assets/vq-logo.png" alt="">
+        <div><b id="a2hs-t"></b><span data-t="a2hsSub"></span><small id="a2hs-how"></small>
+          <button class="btn btn-sm btn-accent" id="a2hs-btn" type="button" data-t="a2hsBtn" hidden></button></div>
+      </div>
+      <button class="btn btn-accent btn-block" id="bkd-again" type="button" data-t="bkAnother"></button>
+      <div style="height:10px"></div>
+      <button class="btn btn-ghost btn-block btn-white" id="bkd-home" type="button" data-t="back"></button>
     </section>
 
     <section id="s-status" hidden>
       <div class="card status-card">
         <p class="muted" style="margin:0" data-t="yourTicket"></p>
-        <div class="big-ticket" id="my-tk"></div>
+        <div class="ring" id="my-ring"><div class="ring-in"><div class="big-ticket" id="my-tk"></div><span id="ring-sub"></span></div></div>
         <div class="state" id="my-state"></div>
         <div class="pair" id="my-pair">
-          <div><b id="my-pos">0</b><span data-t="aheadOfYou"></span></div>
-          <div><b id="my-wait">0</b><span id="my-wait-l"></span></div>
+          <div><span data-t="estTime"></span><b id="my-eta"></b><small id="my-wait"></small></div>
+          <div><span data-t="aheadL"></span><b id="my-pos">0</b><small id="my-wait-l"></small></div>
         </div>
         <p class="muted small" id="my-meta" style="margin:12px 0 0"></p>
-        <div id="my-loyal"></div>
       </div>
-      <div class="card">
+      <div class="card note-card">
+        <span class="note-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg></span>
+        <div><b id="note-title"></b><span data-t="keepOpen"></span></div>
+      </div>
+      <div id="my-loyal"></div>
+      <div class="card queue-card">
         <h2 data-t="nowServing"></h2>
         <div class="chips" id="st-serving"></div>
-        <h2 style="margin-top:16px" data-t="waitingList"></h2>
+        <h2 style="margin-top:14px" data-t="waitingList"></h2>
         <div class="chips" id="st-waiting"></div>
       </div>
-      <p class="cust-note" data-t="keepOpen"></p>
-      <button class="btn btn-ghost btn-block" id="track-other" type="button" data-t="trackOther" style="background:#fff"></button>
+      <button class="btn btn-ghost btn-block btn-white" id="track-other" type="button" data-t="trackOther"></button>
+      <div class="turn-box" id="turn-box" hidden>
+        <div class="turn-bell"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg></div>
+        <h1 data-t="turnTitle"></h1>
+        <div class="turn-tk" id="turn-tk"></div>
+        <div class="turn-go"><span class="nb-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span>
+          <div><small data-t="turnGoTo"></small><b id="turn-place"></b></div></div>
+        <p class="turn-hint" data-t="turnHint"></p>
+        <button class="btn btn-accent btn-block turn-ok" id="turn-ok" type="button" data-t="turnOk"></button>
+      </div>
     </section>
 
     <section id="s-done" hidden>
@@ -182,7 +218,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261215c"></script>
+<script src="../assets/vq.js?v=20261215d"></script>
 <script>
 (function () {
   'use strict';
@@ -202,7 +238,11 @@
   VQ.onLang(function () { render(); });
 
   var screens = ['s-loading', 's-missing', 's-off', 's-enter', 's-status', 's-done', 's-general', 's-book', 's-booked'];
-  function show(id) { screens.forEach(function (s) { $(s).hidden = s !== id; }); }
+  function show(id) {
+    screens.forEach(function (s) { $(s).hidden = s !== id; });
+    document.body.classList.toggle('cp-home', id === 's-enter');
+    if (id !== 's-status') document.body.classList.remove('turn');
+  }
 
   if (isDisplay) { document.body.className = 'display'; $('cust-app').hidden = true; $('disp-app').hidden = false; tickClock(); setInterval(tickClock, 15000); }
 
@@ -273,6 +313,8 @@
     document.title = VQ.bizName(profile) + ' · VQ';
     $('biz-name').textContent = VQ.bizName(profile);
     if (profile.logo) { $('biz-logo').src = profile.logo; $('d-logo').src = profile.logo; }
+    $('biz-type').textContent = VQ.TYPES[profile.type] ? VQ.TYPES[profile.type].label[VQ.getLang()] : '';
+    setAppMeta(); renderOpen();
     $('d-name').textContent = VQ.bizName(profile);
     if (!active) { show('s-off'); return; }
     if (isDisplay) { renderDisplay(); return; }
@@ -294,8 +336,14 @@
     }
     seenMine = true; lastId = me.id;
     myTk = String(me.tk).toUpperCase();
+    if (me.lv) VQ.setStored('vq_lv_' + slug, String(me.lv));
     show('s-status');
     $('my-tk').textContent = me.tk;
+    var turn = me.st === 'c';
+    document.body.classList.toggle('turn', turn);
+    $('turn-box').hidden = !turn;
+    if (turn) { $('turn-tk').textContent = me.tk; $('turn-place').textContent = placeOf(me); }
+    $('note-title').textContent = t(soundOn ? 'soundOnTitle' : 'soundOffTitle');
 
     var st = $('my-state'), pair = $('my-pair');
     if (me.st === 'c') {
@@ -316,8 +364,16 @@
       if (profile.perTeam && !lane) mins = Math.ceil(mins / Math.max(1, onTeamCount()));
       if (!profile.perTeam && stats.gap) mins = ahead.length * stats.gap;   // one shared line: learned time between calls
       $('my-pos').textContent = ahead.length;
-      $('my-wait').textContent = mins;
-      $('my-wait-l').textContent = t('estWait') + ' (' + t('minutes') + ')';
+      mins = Math.round(mins);
+      if (mins < 3) { $('my-eta').textContent = t('estNow'); $('my-wait').textContent = ''; }
+      else {
+        var at = new Date(Date.now() + mins * 60000), am = Math.round((at.getHours() * 60 + at.getMinutes()) / 5) * 5;
+        $('my-eta').textContent = t('estAt', { time: B.fmtClock(am % 1440) });
+        $('my-wait').textContent = t('estIn', { n: mins });
+      }
+      $('my-wait-l').textContent = '';
+      $('ring-sub').textContent = ahead.length ? t('ringAhead', { n: ahead.length }) : t('youAreNext');
+      $('my-ring').style.setProperty('--p', Math.round(100 * (1 - ahead.length / (ahead.length + 2))) + '%');
       if (ahead.length === 0) { st.className = 'state next'; st.textContent = t('youAreNext'); }
       else { st.className = 'state'; st.textContent = t('stWaiting'); }
     }
@@ -427,7 +483,7 @@
   var pendingBook = P.has('book');
   function bookingOn() { return B.enabledFor(profile); }
   function hasTeam() { return Object.keys(team).length > 0; }
-  function stepList() { if (bk && bk.moveFrom) return [3, 4, 5]; return hasTeam() ? [1, 2, 3, 4, 5] : [1, 3, 4, 5]; }
+  function stepList() { if (bk && bk.moveFrom) return [3, 5]; return hasTeam() ? [1, 2, 3, 5] : [1, 3, 5]; }
   function tokOf(id) { return VQ.getStored('vq_bkk_' + id); }
   function svcMins(id) { var s = services[id]; return (s && +s.min) || 30; }
   function bookDays() {
@@ -453,11 +509,82 @@
   var savedBk = linkBk || VQ.getStored('vq_bk_' + slug);
   if (savedBk) watchMine(savedBk);
 
+  var trackOpen = false;
   function renderEntry() {
     if (pendingBook && bookingOn()) { pendingBook = false; startBook(); return; }
-    $('book-entry').hidden = !bookingOn();
-    $('go-mybook').hidden = !(myBkData && myBkData.d >= VQ.dayKey() && myBkData.st !== 'x');
+    var on = bookingOn();
+    if ($('tk-err').textContent) trackOpen = true;
+    $('home-tiles').hidden = !on;
+    $('track-card').hidden = on && !trackOpen;
+    // next booking
+    var b = myBkData, nb = !!(b && b.d >= VQ.dayKey() && (b.st || 'ok') === 'ok');
+    $('go-mybook').hidden = !nb;
+    if (nb) {
+      $('nb-when').textContent = B.fmtDay(b.d, { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + B.fmtClock(b.s);
+      $('nb-what').textContent = [services[b.svc] ? VQ.svcName(services[b.svc]) : '', b.tm && team[b.tm] ? team[b.tm].name : ''].filter(Boolean).join(' · ');
+    }
+    // loyalty card from this phone's last visit
+    var L = VQ.loyal(profile), lv = +VQ.getStored('vq_lv_' + slug) || 0;
+    $('home-loyal').hidden = !(L && lv);
+    if (L && lv) {
+      var got = lv % L.n;
+      var line = got === L.n - 1 ? t('loyalNext', { gift: L.gift }) : t('loyalLeft', { left: L.n - 1 - got, gift: L.gift });
+      var bars = ''; for (var i = 1; i < L.n; i++) bars += '<i class="' + (i <= got ? 'on' : '') + '"></i>';
+      $('home-loyal').innerHTML = '<div class="hl-head"><b>' + esc(t('loyalCard')) + '</b><small>' + esc(t('loyalCount', { c: got, n: L.n - 1 })) + '</small></div><div class="hl-bars">' + bars + '</div><small>' + esc(line) + '</small>';
+    }
+    // services and prices
+    var sv = VQ.toList(services);
+    $('home-svcs').hidden = !sv.length || !on;
+    $('home-svc-list').innerHTML = sv.slice(0, 8).map(function (x) {
+      return '<div class="hs-row"><span>' + esc(VQ.svcName(x)) + '</span><span class="muted">' + esc(VQ.svcMeta(x, profile)) + '</span></div>';
+    }).join('');
+    // call, WhatsApp, location
+    var ph = profile.phone || '', links = '';
+    if (ph) links += '<a href="tel:' + esc(ph.replace(/[^\d+]/g, '')) + '">' + ICONS.call + '<span>' + esc(t('hCall')) + '</span></a>';
+    if (ph && VQ.waNumber(ph, profile.cc)) links += '<a href="' + esc(VQ.waUrl(ph, '', profile.cc)) + '" target="_blank" rel="noopener">' + ICONS.wa + '<span>' + esc(t('hWa')) + '</span></a>';
+    if (profile.maps && /^https:\/\//.test(profile.maps)) links += '<a href="' + esc(profile.maps) + '" target="_blank" rel="noopener">' + ICONS.map + '<span>' + esc(t('hMap')) + '</span></a>';
+    $('home-contact').innerHTML = links; $('home-contact').hidden = !links;
+    $('home-contact').style.gridTemplateColumns = 'repeat(' + Math.max(1, (links.match(/<a /g) || []).length) + ', minmax(0, 1fr))';
   }
+  var ICONS = {
+    call: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"></path></svg>',
+    wa: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1FA855" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.5 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5Z"></path></svg>',
+    map: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>'
+  };
+  $('go-track').addEventListener('click', function () { trackOpen = true; renderEntry(); $('tk-input').focus(); $('track-card').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+
+  /* Open now / closed: only when the business has set its working hours */
+  function renderOpen() {
+    var pill = $('open-pill');
+    if (!profile.hours) { pill.hidden = true; return; }
+    var now = new Date(), today = VQ.dayKey(), m = now.getHours() * 60 + now.getMinutes(), h = B.dayHours(profile, today), txt, open = false;
+    if (h && m >= h.o && m < h.c) { open = true; txt = t('openNow', { time: B.fmtClock(h.c) }); }
+    else if (h && m < h.o) txt = t('opensToday', { time: B.fmtClock(h.o) });
+    else {
+      txt = t('closedNow');
+      for (var i = 1; i <= 7; i++) { var d = B.addDays(today, i), hd = B.dayHours(profile, d); if (hd) { txt = t('opensOn', { day: B.fmtDay(d, { weekday: 'long' }), time: B.fmtClock(hd.o) }); break; } }
+    }
+    $('open-txt').textContent = txt; pill.classList.toggle('closed', !open); pill.hidden = false;
+  }
+  setInterval(function () { if (profile) renderOpen(); }, 60000);
+
+  /* Home-screen icon with this business's name and logo */
+  var appMetaKey = '';
+  function setAppMeta() {
+    var name = VQ.bizName(profile), logo = profile.logo || new URL('../assets/vq-logo.png', location.href).href, key = name + '|' + logo.length + '|' + VQ.getLang();
+    if (key === appMetaKey) return; appMetaKey = key;
+    $('app-title').setAttribute('content', name);
+    $('touch-icon').setAttribute('href', logo);
+    var tc = document.querySelector('meta[name=theme-color]'); if (tc && profile.brand) tc.setAttribute('content', profile.brand);
+    var start = new URL('./?b=' + encodeURIComponent(slug), location.href).href;
+    var man = { name: name, short_name: name.slice(0, 12), start_url: start, id: start, scope: new URL('./', location.href).href, display: 'standalone',
+      background_color: '#F4F2F8', theme_color: profile.brand || '#17181D', lang: VQ.getLang(), dir: VQ.getLang() === 'ar' ? 'rtl' : 'ltr',
+      icons: [{ src: logo, sizes: '512x512', type: /^data:image\/jpe?g/.test(logo) ? 'image/jpeg' : 'image/png', purpose: 'any' }] };
+    $('app-manifest').setAttribute('href', 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(man)));
+  }
+  var installEvt = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; if (mode === 'booked') renderBooked(); });
+  function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
 
   function startBook() {
     unlockAudio();
@@ -505,50 +632,53 @@
       body = '<div class="opt-list"><button class="opt" type="button" data-tm=""><b>' + esc(t('bkAnyone')) + '</b></button>' +
         VQ.toList(team).map(function (m) { return '<button class="opt" type="button" data-tm="' + esc(m.id) + '"><b>' + esc(m.name) + '</b></button>'; }).join('') + '</div>';
     } else if (bk.step === 3) {
-      $('bk-title').textContent = t('bkStepDay');
-      var ds = bookDays(), lead = (B.dateOf(ds[0]).getDay() + 1) % 7, any = false;
-      body = '<div class="cal">' + B.WEEK_ORDER.map(function (w) { return '<div class="wd">' + esc(B.weekdayName(w, true)) + '</div>'; }).join('');
-      for (var i = 0; i < lead; i++) body += '<span></span>';
-      ds.forEach(function (d, i) {
+      $('bk-title').textContent = t('bkStepDayTime');
+      var ds = bookDays(), any = false, firstOk = '';
+      var svcHead = services[bk.svc] ? '<div class="svc-head"><div><b>' + esc(VQ.svcName(services[bk.svc])) + '</b><small>' + esc([(+services[bk.svc].min || 30) + ' ' + t('bkMin'), teamLabel(bk.tm, true)].filter(Boolean).join(' · ')) + '</small></div>' +
+        (VQ.money(services[bk.svc].price, profile.cur) ? '<b class="svc-price">' + esc(VQ.money(services[bk.svc].price, profile.cur)) + '</b>' : '') + '</div>' : '';
+      if (!bk.d) { for (var q = 0; q < ds.length; q++) { if (slots(ds[q]).length) { bk.d = ds[q]; break; } } }
+      body = svcHead + '<div class="day-strip" id="day-strip">';
+      var lastMonth = '';
+      ds.forEach(function (d) {
         var dt = B.dateOf(d), ok = slots(d).length > 0, full = !ok && !bk.moveFrom && fullDay(d);
-        if (ok) any = true;
-        var sm = full ? t('wlFullTag') : (i === 0 || dt.getDate() === 1) ? B.fmtDay(d, { month: 'short' }) : '';
+        if (ok) { any = true; if (!firstOk) firstOk = d; }
         var cls = (bk.d === d ? 'sel' : '') + (full ? ' full' : '');
         body += '<button type="button" data-day="' + d + '"' + (ok || full ? '' : ' disabled') + (cls.trim() ? ' class="' + cls.trim() + '"' : '') +
-          ' aria-label="' + esc(B.fmtDay(d)) + (full ? ' · ' + esc(t('wlFullTag')) : '') + '"><b>' + dt.getDate() + '</b><small>' + (sm ? esc(sm) : '&nbsp;') + '</small></button>';
+          ' aria-label="' + esc(B.fmtDay(d)) + (full ? ' · ' + esc(t('wlFullTag')) : '') + '"><small>' + esc(B.fmtDay(d, { weekday: 'short' })) + '</small><b>' + dt.getDate() + '</b>' +
+          (full ? '<em>' + esc(t('wlFullTag')) + '</em>' : '') + '</button>';
       });
       body += '</div>';
-      if (!any) body += '<p class="err" style="margin-top:12px">' + esc(t('bkNoDays')) + '</p>';
-    } else if (bk.step === 4) {
-      $('bk-title').textContent = t('bkStepTime');
-      var sl = slots(bk.d);
-      body = '<p class="muted small">' + esc(B.fmtDay(bk.d)) + '</p>' + (bkError ? '<p class="err">' + esc(bkError) + '</p>' : '');
-      if (!sl.length && !bk.moveFrom && fullDay(bk.d)) {
-        if (bk.wlForm || bk.wlDone) $('bk-title').textContent = t('wlTitle');
-        if (bk.wlDone) {
-          body = '<div class="center"><div class="ok-mark">&#10003;</div><h2>' + esc(t('wlDoneTitle')) + '</h2>' +
-            '<p class="muted">' + esc(t('wlDoneSub', { day: B.fmtDay(bk.d), biz: VQ.bizName(profile) })) + '</p>' +
-            '<button class="btn btn-ghost btn-block" type="button" data-wlhome>' + esc(t('back')) + '</button></div>';
-        } else if (bk.wlForm) {
-          body += '<p class="err">' + esc(t('wlFull')) + '</p><p class="muted small">' + esc(t('wlJoinSub')) + '</p>' +
-            '<label class="field"><span>' + esc(t('bkName')) + '</span><input type="text" id="bk-name" autocomplete="name" maxlength="60" value="' + esc(bk.name) + '"></label>' +
-            '<label class="field"><span>' + esc(t('bkPhone')) + '</span><input type="tel" id="bk-phone" dir="ltr" autocomplete="tel" maxlength="25" value="' + esc(bk.phone) + '"></label>' +
-            '<label class="field"><span>' + esc(t('bkNote')) + '</span><input type="text" id="bk-note" maxlength="200" value="' + esc(bk.note) + '"></label>' +
-            '<p class="err" id="bk-err"></p>' +
-            '<button class="btn btn-accent btn-block" type="button" id="wl-submit">' + esc(t('wlSend')) + '</button>';
+      if (!any && !bk.d) body += '<p class="err" style="margin-top:12px">' + esc(t('bkNoDays')) + '</p>';
+      if (bk.d) {
+        var sl = slots(bk.d);
+        body += '<div class="day-label">' + esc(B.fmtDay(bk.d)) + '</div>' + (bkError ? '<p class="err">' + esc(bkError) + '</p>' : '');
+        if (!sl.length && !bk.moveFrom && fullDay(bk.d)) {
+          if (bk.wlForm || bk.wlDone) $('bk-title').textContent = t('wlTitle');
+          if (bk.wlDone) {
+            body = svcHead + '<div class="center"><div class="ok-mark">&#10003;</div><h2>' + esc(t('wlDoneTitle')) + '</h2>' +
+              '<p class="muted">' + esc(t('wlDoneSub', { day: B.fmtDay(bk.d), biz: VQ.bizName(profile) })) + '</p>' +
+              '<button class="btn btn-ghost btn-block" type="button" data-wlhome>' + esc(t('back')) + '</button></div>';
+          } else if (bk.wlForm) {
+            body += '<p class="err">' + esc(t('wlFull')) + '</p><p class="muted small">' + esc(t('wlJoinSub')) + '</p>' +
+              '<label class="field"><span>' + esc(t('bkName')) + '</span><input type="text" id="bk-name" autocomplete="name" maxlength="60" value="' + esc(bk.name) + '"></label>' +
+              '<label class="field"><span>' + esc(t('bkPhone')) + '</span><input type="tel" id="bk-phone" dir="ltr" autocomplete="tel" maxlength="25" value="' + esc(bk.phone) + '"></label>' +
+              '<label class="field"><span>' + esc(t('bkNote')) + '</span><input type="text" id="bk-note" maxlength="200" value="' + esc(bk.note) + '"></label>' +
+              '<p class="err" id="bk-err"></p>' +
+              '<button class="btn btn-accent btn-block" type="button" id="wl-submit">' + esc(t('wlSend')) + '</button>';
+          } else {
+            body += '<p class="err">' + esc(t('wlFull')) + '</p><p class="muted small">' + esc(t('wlJoinSub')) + '</p>' +
+              '<button class="btn btn-block" type="button" data-wljoin>' + esc(t('wlJoinBtn')) + '</button>' + suggestDays();
+          }
+        } else if (!sl.length) {
+          body += '<p class="err">' + esc(t('bkNoTimes')) + '</p>' + suggestDays();
         } else {
-          body += '<p class="err">' + esc(t('wlFull')) + '</p><p class="muted small">' + esc(t('wlJoinSub')) + '</p>' +
-            '<button class="btn btn-block" type="button" data-wljoin>' + esc(t('wlJoinBtn')) + '</button>' + suggestDays();
+          [[0, 720, 'bkMorning'], [720, 1020, 'bkAfternoon'], [1020, 1440, 'bkEvening']].forEach(function (g) {
+            var gs = sl.filter(function (s) { return s >= g[0] && s < g[1]; });
+            if (!gs.length) return;
+            body += '<div class="times-label">' + esc(t(g[2])) + '</div><div class="times">' +
+              gs.map(function (s) { return '<button type="button" data-time="' + s + '">' + esc(B.fmtClock(s)) + '</button>'; }).join('') + '</div>';
+          });
         }
-      } else if (!sl.length) {
-        body += '<p class="err">' + esc(t('bkNoTimes')) + '</p>' + suggestDays();
-      } else {
-        [[0, 720, 'bkMorning'], [720, 1020, 'bkAfternoon'], [1020, 1440, 'bkEvening']].forEach(function (g) {
-          var gs = sl.filter(function (s) { return s >= g[0] && s < g[1]; });
-          if (!gs.length) return;
-          body += '<div class="times-label">' + esc(t(g[2])) + '</div><div class="times">' +
-            gs.map(function (s) { return '<button type="button" data-time="' + s + '">' + esc(B.fmtClock(s)) + '</button>'; }).join('') + '</div>';
-        });
       }
     } else if (bk.step === 5) {
       $('bk-title').textContent = t('bkStepDetails');
@@ -560,13 +690,15 @@
         '<button class="btn btn-accent btn-block" type="button" id="bk-submit">' + esc(t(bk.moveFrom ? 'bkConfirmChange' : 'bkConfirm')) + '</button>';
     }
     $('bk-body').innerHTML = body;
+    var strip = $('day-strip'), sel = strip && strip.querySelector('button.sel');
+    if (sel) strip.scrollLeft += sel.getBoundingClientRect().left - strip.getBoundingClientRect().left - strip.clientWidth / 2 + sel.clientWidth / 2;
   }
 
   $('bk-body').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.hasAttribute('data-svc')) { bk.svc = b.getAttribute('data-svc'); bk.step = hasTeam() ? 2 : 3; }
     else if (b.hasAttribute('data-tm')) { bk.tm = b.getAttribute('data-tm'); bk.step = 3; }
-    else if (b.hasAttribute('data-day')) { bk.d = b.getAttribute('data-day'); bk.step = 4; bkError = ''; bk.wlForm = bk.wlDone = false; }
+    else if (b.hasAttribute('data-day')) { bk.d = b.getAttribute('data-day'); bkError = ''; bk.wlForm = bk.wlDone = false; renderBook(true); return; }
     else if (b.hasAttribute('data-wljoin')) { bk.wlForm = true; }
     else if (b.hasAttribute('data-wlhome')) { mode = 'enter'; render(); window.scrollTo(0, 0); return; }
     else if (b.id === 'wl-submit') { submitWl(); return; }
@@ -603,7 +735,7 @@
       .catch(function () { var e = $('bk-err'); if (e) e.textContent = t('actionFailed'); })
       .then(function () { submitting = false; var x = $('wl-submit'); if (x) x.disabled = false; });
   }
-  function taken() { bkError = t('bkTaken'); bk.step = 4; renderBook(true); }
+  function taken() { bkError = t('bkTaken'); bk.step = 3; renderBook(true); }
   function submitBooking() {
     if (submitting) return;
     var name = bk.name.trim(), phone = bk.phone.trim();
@@ -678,7 +810,21 @@
     var late = st === 'ok' && tokOf(myBk) && !manage ? esc(t('bkTooLate')) + ' ' : '';
     $('bkd-call').innerHTML = late + (ph ? esc(t('bkCallToChange')) + ' <a class="ltr" href="tel:' + esc(ph.replace(/[^\d+]/g, '')) + '"><b>' + esc(ph) + '</b></a>' : esc(t('bkContactToChange')));
     $('bkd-cal').hidden = st !== 'ok';
+    $('bkd-change').hidden = !manage;
+    var showA2 = st === 'ok' && !standalone();
+    $('a2hs').hidden = !showA2;
+    if (showA2) {
+      $('a2hs-t').textContent = t('a2hsTitle', { biz: VQ.bizName(profile) });
+      $('a2hs-ic').src = profile.logo || '../assets/vq-logo.png';
+      $('a2hs-how').textContent = installEvt ? '' : t(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'a2hsIos' : 'a2hsAndroid');
+      $('a2hs-btn').hidden = !installEvt;
+    }
   }
+  $('a2hs-btn').addEventListener('click', function () {
+    if (!installEvt) return;
+    installEvt.prompt();
+    installEvt.userChoice.then(function () { installEvt = null; renderBooked(); }).catch(function () {});
+  });
   $('bkd-cal').addEventListener('click', function () {
     var b = myBkData; if (!b) return;
     var title = (services[b.svc] ? VQ.svcName(services[b.svc]) + ' - ' : '') + VQ.bizName(profile);
@@ -790,6 +936,10 @@
     var say1 = function (nx) { sayLine(e, 'voiceTurn', nx); };
     runSeq([4, say1, 4, say1, 4, 4, 4, 4]);
   }
+  $('turn-ok').addEventListener('click', function () {
+    seqId++; try { speechSynthesis.cancel(); } catch (x) {} if (navigator.vibrate) navigator.vibrate(0);
+    $('alert-banner').hidden = true; $('turn-ok').hidden = true;
+  });
   $('alert-banner').addEventListener('click', function () { $('alert-banner').hidden = true; seqId++; try { speechSynthesis.cancel(); } catch (x) {} if (navigator.vibrate) navigator.vibrate(0); });
 })();
 </script>

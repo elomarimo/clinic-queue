@@ -1227,3 +1227,29 @@ Object.assign(VQ.STR.en,{alNew:'New online booking',alCancel:'Booking cancelled 
   alView:'View',alRecent:'Latest alerts',alNone:'No new alerts since this page was opened.',alTurnOn:'🔔 Turn on alerts on this device'});
 Object.assign(VQ.STR.ar,{alNew:'حجز جديد أونلاين',alCancel:'ألغى الزبون الحجز',alMoved:'غيّر الزبون موعده',alWl:'انضم لقائمة الانتظار',
   alView:'عرض',alRecent:'آخر التنبيهات',alNone:'لا توجد تنبيهات جديدة منذ فتح الصفحة.',alTurnOn:'🔔 تفعيل التنبيهات على هذا الجهاز'});
+
+/* ---------- customer page refresh ---------- */
+Object.assign(VQ.STR.en, {
+  openNow: 'Open now · until {time}', opensToday: 'Closed · opens today {time}', opensOn: 'Closed · opens {day} {time}', closedNow: 'Closed now',
+  hBookTile: 'Book an appointment', hBookTileSub: 'Choose a service and time', hTrackTile: 'Track my turn', hTrackTileSub: 'With your ticket number',
+  hNextBk: 'Your next appointment', hManage: 'Manage', hSvcs: 'Services and prices', hCall: 'Call', hWa: 'WhatsApp', hMap: 'Location',
+  loyalCount: '{c} of {n}', estTime: 'Expected time', estAt: 'About {time}', estIn: 'in {n} min', estNow: 'Any moment now', aheadL: 'Ahead of you',
+  ringAhead: '{n} ahead of you', soundOnTitle: 'Sound alerts are on', soundOffTitle: 'Keep this page open',
+  turnTitle: "It's your turn!", turnGoTo: 'Please go to', turnHint: 'Your phone rings and vibrates, and you hear your number.', turnOk: "OK, I'm coming",
+  bkStepDayTime: 'Choose a day and time',
+  a2hsTitle: 'Add {biz} to your home screen', a2hsSub: 'Book, track your turn and see your loyalty card in one tap, like an app.',
+  a2hsIos: 'On iPhone: tap Share, then "Add to Home Screen"', a2hsAndroid: 'On Android: open the ⋮ menu, then "Add to Home screen"', a2hsBtn: 'Add',
+  sMaps: 'Google Maps link (shows a Location button for customers)'
+});
+Object.assign(VQ.STR.ar, {
+  openNow: 'مفتوح الآن · حتى {time}', opensToday: 'مغلق · يفتح اليوم {time}', opensOn: 'مغلق · يفتح {day} {time}', closedNow: 'مغلق الآن',
+  hBookTile: 'احجز موعد', hBookTileSub: 'اختر الخدمة والوقت', hTrackTile: 'تابع دورك', hTrackTileSub: 'برقم التذكرة',
+  hNextBk: 'موعدك القادم', hManage: 'إدارة', hSvcs: 'الخدمات والأسعار', hCall: 'اتصال', hWa: 'واتساب', hMap: 'الموقع',
+  loyalCount: '{c} من {n}', estTime: 'الوقت المتوقع', estAt: 'حوالي {time}', estIn: 'بعد {n} دقيقة', estNow: 'خلال لحظات', aheadL: 'قبلك',
+  ringAhead: 'قبلك: {n}', soundOnTitle: 'التنبيه الصوتي مفعّل', soundOffTitle: 'خلي الصفحة مفتوحة',
+  turnTitle: 'جاء دورك!', turnGoTo: 'تفضل إلى', turnHint: 'تلفونك يرن ويهتز، وتسمع رقمك بالصوت.', turnOk: 'تمام، أنا جاي',
+  bkStepDayTime: 'اختر اليوم والوقت',
+  a2hsTitle: 'أضف {biz} لشاشتك الرئيسية', a2hsSub: 'احجز وتابع دورك وبطاقة الولاء بضغطة وحدة، مثل التطبيق.',
+  a2hsIos: 'في الآيفون: زر المشاركة ← «إضافة إلى الشاشة الرئيسية»', a2hsAndroid: 'في أندرويد: القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية»', a2hsBtn: 'إضافة',
+  sMaps: 'رابط خرائط Google (يظهر زر «الموقع» للزبائن)'
+});
