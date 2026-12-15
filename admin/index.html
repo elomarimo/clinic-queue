@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261204a">
+<link rel="stylesheet" href="../assets/vq.css?v=20261215a">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -189,7 +189,10 @@
     <section id="p-history" hidden>
       <div class="card">
         <div class="toolbar">
-          <label class="field"><span data-t="historyDate"></span><input type="date" id="h-date"></label>
+          <label class="field"><span data-t="hView"></span><select id="h-mode"><option value="day" data-t="hDay"></option><option value="month" data-t="hMonth"></option></select></label>
+          <label class="field" id="h-date-f"><span data-t="historyDate"></span><input type="date" id="h-date"></label>
+          <label class="field" id="h-month-f" hidden><span data-t="hMonthLabel"></span><input type="month" id="h-month"></label>
+          <span class="muted small" id="h-count" style="align-self:center"></span>
         </div>
         <div class="tbl-wrap">
           <table class="tbl cards">
@@ -377,7 +380,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261204a"></script>
+<script src="../assets/vq.js?v=20261215a"></script>
 <script>
 (function () {
   'use strict';
@@ -454,7 +457,9 @@
     $('tab-history').hidden = !mgr; $('tab-reports').hidden = !mgr;
     $('tab-settings').hidden = !(role === 'manager' || role === 'owner');
     $('btn-reset').hidden = !(role === 'manager' || role === 'owner');
-    $('h-date').value = VQ.dayKey();
+    $('h-date').value = VQ.dayKey(); $('h-month').value = VQ.monthKey();
+    try { if (localStorage.getItem('vq_hmode') === 'month') $('h-mode').value = 'month'; } catch (e) {}
+    $('h-date-f').hidden = $('h-mode').value === 'month'; $('h-month-f').hidden = $('h-mode').value !== 'month';
     $('r-month').value = VQ.monthKey();
     $('bk-date').value = VQ.dayKey();
   }
@@ -718,30 +723,49 @@
   /* ---------- history ---------- */
   var histRows = [], histMonth = '';
   $('h-date').addEventListener('change', loadHistory);
+  $('h-month').addEventListener('change', loadHistory);
+  $('h-mode').addEventListener('change', function () {
+    var m = $('h-mode').value === 'month';
+    $('h-date-f').hidden = m; $('h-month-f').hidden = !m;
+    try { localStorage.setItem('vq_hmode', $('h-mode').value); } catch (e) {}
+    loadHistory();
+  });
   $('h-body').addEventListener('click', function (e) {
+    var del = e.target.closest('[data-hdel]');
+    if (del) {   // managers can remove one visit (a mistake or a test); its rating goes with it
+      var x = histRows[+del.getAttribute('data-hdel')]; if (!x || locked()) return;
+      if (!confirm(t('hDelAsk'))) return;
+      var upd = {}; upd['priv/hist/' + histMonth + '/' + x.id] = null; upd['priv/rate/' + histMonth + '/' + x.id] = null;
+      base.update(upd).then(function () { VQ.toast(t('hDeleted')); loadHistory(); loadNsIndex(); }).catch(fail);
+      return;
+    }
     var b = e.target.closest('[data-rate]'); if (!b) return;
     var h = histRows[+b.getAttribute('data-rate')]; if (!h || !h.phone) return;
     VQ.waOpen(h.phone, rateMsg(histMonth, h.id), profile.cc);
   });
   function loadHistory() {
     if (!base) return;
-    var d = $('h-date').value || VQ.dayKey();
-    base.child('priv/hist/' + d.slice(0, 7)).once('value').then(function (s) {
-      var rows = VQ.toList(s.val()).filter(function (h) { return VQ.dayKey(h.dt) === d; }).sort(function (a, b) { return b.dt - a.dt; });
-      histRows = rows; histMonth = d.slice(0, 7);
+    var monthMode = $('h-mode').value === 'month';
+    var d = $('h-date').value || VQ.dayKey(), m = monthMode ? ($('h-month').value || VQ.monthKey()) : d.slice(0, 7);
+    base.child('priv/hist/' + m).once('value').then(function (s) {
+      var rows = VQ.toList(s.val()).filter(function (h) { return monthMode || VQ.dayKey(h.dt) === d; }).sort(function (a, b) { return b.dt - a.dt; });
+      histRows = rows; histMonth = m;
+      $('h-count').textContent = rows.length ? t('hCount', { n: rows.length }) : '';
+      function when(ts) { return ts ? (monthMode ? esc(B.fmtDay(VQ.dayKey(ts), { day: 'numeric', month: 'short' })) + ' · ' : '') + VQ.fmtTime(ts) : VQ.fmtTime(ts); }
       $('h-body').innerHTML = rows.length ? rows.map(function (h, i) {
         return '<tr><td data-l="' + esc(t('colTicket')) + '"><span class="tk">' + esc(h.tk) + '</span></td>' +
           '<td data-l="' + esc(t('colName')) + '">' + esc(h.name || t('guest')) + '</td>' +
           '<td data-l="' + esc(t('colPhone')) + '">' + (h.phone ? custLink(h.phone) : '—') + '</td>' +
           '<td data-l="' + esc(t('colService')) + '">' + esc(svcLabel(h.svc) || h.svcName || '—') + '</td>' +
           '<td data-l="' + esc(t('colTeam')) + '">' + esc(h.tmName || '—') + '</td>' +
-          '<td data-l="' + esc(t('colJoined')) + '" class="ltr">' + VQ.fmtTime(h.t) + '</td>' +
+          '<td data-l="' + esc(t('colJoined')) + '" class="ltr">' + when(h.t) + '</td>' +
           '<td data-l="' + esc(t('colCalled')) + '" class="ltr">' + VQ.fmtTime(h.ct) + '</td>' +
           '<td data-l="' + esc(t('colFinished')) + '" class="ltr">' + VQ.fmtTime(h.dt) + '</td>' +
           '<td data-l="' + esc(t('colWaited')) + '">' + (h.ct ? VQ.minsBetween(h.t, h.ct) + ' ' + esc(t('minutes')) : '—') + '</td>' +
           '<td data-l="' + esc(t('colResult')) + '">' + (h.res === 'skip' ? '<span class="pill bad">' + esc(t('resSkip')) + '</span>' : '<span class="pill ok">' + esc(t('resDone')) + '</span>') + '</td>' +
-          '<td class="acts-cell"><div class="acts">' + (h.phone && h.res === 'done' ? '<button class="btn btn-sm btn-wa" type="button" data-rate="' + i + '">' + esc(t('rAskRating')) + '</button>' : '') + '</div></td></tr>';
-      }).join('') : '<tr><td colspan="11" class="empty-row">' + esc(t('historyEmpty')) + '</td></tr>';
+          '<td class="acts-cell"><div class="acts">' + (h.phone && h.res === 'done' ? '<button class="btn btn-sm btn-wa" type="button" data-rate="' + i + '">' + esc(t('rAskRating')) + '</button>' : '') +
+            '<button class="btn btn-sm btn-ghost" type="button" data-hdel="' + i + '">' + esc(t('hDel')) + '</button></div></td></tr>';
+      }).join('') : '<tr><td colspan="11" class="empty-row">' + esc(t(monthMode ? 'hEmptyMonth' : 'historyEmpty')) + '</td></tr>';
     }).catch(fail);
   }
 

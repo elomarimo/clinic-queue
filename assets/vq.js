@@ -1200,3 +1200,8 @@ VQ.loyal = function (profile) {
   if (!l || !l.on) return null;
   return { n: Math.max(2, +l.n || 6), gift: l.gift || VQ.t('sLoyalGiftPh') };
 };
+
+Object.assign(VQ.STR.en,{hView:'Show',hDay:'One day',hMonth:'Whole month',hMonthLabel:'Month',hCount:'{n} visits',hEmptyMonth:'No visits in this month.',hDel:'Delete',
+  hDelAsk:'Delete this visit from history? It will also disappear from reports, loyalty stamps and no-show counts. This cannot be undone.',hDeleted:'Visit deleted'});
+Object.assign(VQ.STR.ar,{hView:'العرض',hDay:'يوم واحد',hMonth:'الشهر كاملاً',hMonthLabel:'الشهر',hCount:'عدد الزيارات: {n}',hEmptyMonth:'لا توجد زيارات في هذا الشهر.',hDel:'حذف',
+  hDelAsk:'حذف هذه الزيارة من السجل؟ ستختفي أيضاً من التقارير وبطاقة الولاء وعدد مرات عدم الحضور. لا يمكن التراجع عن ذلك.',hDeleted:'تم حذف الزيارة'});
