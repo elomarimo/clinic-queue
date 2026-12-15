@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261215b">
+<link rel="stylesheet" href="../assets/vq.css?v=20261215c">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -68,6 +68,7 @@
 
   <div class="wrap">
     <div class="lock" id="lock" hidden><strong data-t="lockTitle"></strong><span data-t="lockSub"></span></div>
+    <div class="al-stack" id="al-stack" aria-live="polite"></div>
     <div class="lock grace" id="grace" hidden><strong data-t="graceTitle"></strong><span id="grace-sub"></span></div>
 
     <!-- QUEUE -->
@@ -178,6 +179,11 @@
             <p class="err" id="bkf-err"></p>
             <button class="btn btn-accent btn-block" type="submit" data-t="bkAddTitle"></button>
           </form>
+          <div class="card" id="al-card">
+            <h2 data-t="alRecent"></h2>
+            <button class="btn btn-sm btn-ghost" type="button" id="al-perm" hidden data-t="alTurnOn"></button>
+            <div id="al-list"></div>
+          </div>
           <div class="card" id="wl-card">
             <h2><span data-t="wlTitle"></span> <span class="muted small" id="wl-count"></span></h2>
             <div id="wl-list"></div>
@@ -381,7 +387,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261215b"></script>
+<script src="../assets/vq.js?v=20261215c"></script>
 <script>
 (function () {
   'use strict';
@@ -445,15 +451,15 @@
     on(base.child('pub/team'), function (s) { team = s.val() || {}; renderForm(); renderQueue(); });
     on(base.child('pub/q'), function (s) { pubQ = s.val() || {}; renderQueue(); });
     on(base.child('priv/q'), function (s) { privQ = s.val() || {}; renderQueue(); });
-    on(base.child('pub/bk'), function (s) { pubBk = s.val() || {}; buildNs(); });
-    on(base.child('priv/bk'), function (s) { privBk = s.val() || {}; buildNs(); });
+    on(base.child('pub/bk'), function (s) { pubBk = s.val() || {}; buildNs(); queueBkCheck(); });
+    on(base.child('priv/bk'), function (s) { privBk = s.val() || {}; buildNs(); queueBkCheck(); });
     on(base.child('pub/lock'), function (s) { locks = s.val() || {}; renderBookings(); renderWl(); });
     on(base.child('sec'), function (s) { secs = s.val() || {}; });
     on(base.child('priv/hist/' + VQ.monthKey()), function (s) { todayHist = s.val() || {}; renderStats(); buildNs(); });
     loadNsIndex();
     on(db.ref('.info/connected'), function (s) { $('h-live').classList.toggle('off', s.val() === false); });
     on(base.child('priv/cust'), function (s) { custNotes = s.val() || {}; renderQueue(); renderBookings(); if (ccKey) renderCard(); });
-    on(base.child('priv/wl'), function (s) { wl = s.val() || {}; renderWl(); });
+    on(base.child('priv/wl'), function (s) { wl = s.val() || {}; renderWl(); checkWlAlerts(); });
     var mgr = role === 'manager' || role === 'owner';   // receptionists see only Queue and Bookings
     $('tab-history').hidden = !mgr; $('tab-reports').hidden = !mgr;
     $('tab-settings').hidden = !(role === 'manager' || role === 'owner');
@@ -488,11 +494,97 @@
       $('fab-next').hidden = true; window.scrollTo(0, 0);
       document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === b); });
       ['queue', 'bookings', 'history', 'reports', 'settings'].forEach(function (p) { $('p-' + p).hidden = p !== tab; });
-      if (tab === 'bookings') { pruneLocks(); renderBookings(); }
+      if (tab === 'bookings') { pruneLocks(); renderBookings(); alUnread = 0; updateAlBadge(); }
       if (tab === 'history') loadHistory();
       if (tab === 'reports') loadReport();
       if (tab === 'settings') fillSettings();
     });
+  });
+
+  /* ---------- instant alerts: new online bookings, customer cancels and changes, waiting list ---------- */
+  var bkSeen = null, wlSeen = null, alerts = [], alUnread = 0, alTimer = null, alCtx = null, alSeq = 0;
+  function bkWhen(b) { return B.fmtDay(b.d, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + B.fmtClock(b.s); }
+  function queueBkCheck() { clearTimeout(alTimer); alTimer = setTimeout(checkBkAlerts, 500); }   // wait for the name (priv/bk) to arrive too
+  function checkBkAlerts() {
+    if (bkSeen === null) { bkSeen = {}; Object.keys(pubBk).forEach(function (id) { bkSeen[id] = pubBk[id].st || 'ok'; }); return; }
+    Object.keys(pubBk).forEach(function (id) {
+      var b = pubBk[id], st = b.st || 'ok', was = bkSeen[id], nm = (privBk[id] || {}).name || t('guest');
+      if (was === undefined && b.src === 'web') {
+        var from = null;
+        Object.keys(pubBk).forEach(function (o) { if (pubBk[o].mv === id) from = pubBk[o]; });
+        if (from) addAlert('moved', b.d, t('alMoved'), nm + ': ' + bkWhen(from) + ' → ' + bkWhen(b));
+        else addAlert('new', b.d, t('alNew'), [nm, svcLabel(b.svc), bkWhen(b)].filter(Boolean).join(' · '));
+      } else if (was && was !== 'x' && st === 'x' && b.by === 'c' && !b.mv) {
+        addAlert('cancel', b.d, t('alCancel'), [nm, svcLabel(b.svc), bkWhen(b)].filter(Boolean).join(' · '));
+      }
+      bkSeen[id] = st;
+    });
+  }
+  function checkWlAlerts() {
+    if (wlSeen === null) { wlSeen = {}; Object.keys(wl).forEach(function (id) { wlSeen[id] = 1; }); return; }
+    Object.keys(wl).forEach(function (id) {
+      if (wlSeen[id]) return; wlSeen[id] = 1;
+      var w = wl[id];
+      addAlert('wl', w.d, t('alWl'), [w.name || t('guest'), svcLabel(w.svc), B.fmtDay(w.d, { weekday: 'short', day: 'numeric', month: 'short' })].filter(Boolean).join(' · '));
+    });
+  }
+  function addAlert(kind, d, title, body) {
+    var a = { n: ++alSeq, kind: kind, d: d, title: title, body: body, at: Date.now(), shown: true };
+    alerts.unshift(a); alerts = alerts.slice(0, 20);
+    if (tab !== 'bookings' || document.hidden) { alUnread++; updateAlBadge(); }
+    setTimeout(function () { a.shown = false; renderAlerts(); }, 30000);
+    renderAlerts(); chimeAlert();
+    if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+      var opt = { body: body, tag: 'vq-' + a.n, icon: '../assets/vq-logo.png' };
+      navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.showNotification(title, opt); else new Notification(title, opt); }).catch(function () {});
+    }
+  }
+  function updateAlBadge() {
+    if (alUnread > 0) $('tab-bookings').setAttribute('data-count', alUnread > 9 ? '9+' : String(alUnread));
+    else $('tab-bookings').removeAttribute('data-count');
+  }
+  function alIcon(k) { return k === 'new' ? '📅' : k === 'cancel' ? '✖' : k === 'moved' ? '↻' : '⏳'; }
+  function renderAlerts() {
+    $('al-stack').innerHTML = alerts.filter(function (a) { return a.shown; }).slice(0, 3).map(function (a) {
+      return '<div class="al-card al-' + a.kind + '"><span class="al-ic" aria-hidden="true">' + alIcon(a.kind) + '</span><div class="al-txt"><b>' + esc(a.title) + '</b><span>' + esc(a.body) + '</span></div>' +
+        '<button class="btn btn-sm btn-accent" type="button" data-alview="' + a.n + '">' + esc(t('alView')) + '</button>' +
+        '<button class="al-x" type="button" data-alx="' + a.n + '" aria-label="Close">&times;</button></div>';
+    }).join('');
+    $('al-perm').hidden = !('Notification' in window && Notification.permission === 'default');
+    $('al-list').innerHTML = alerts.length ? alerts.map(function (a) {
+      return '<div class="al-row"><span class="muted small ltr">' + VQ.fmtTime(a.at) + '</span><div><b>' + alIcon(a.kind) + ' ' + esc(a.title) + '</b><div class="muted small">' + esc(a.body) + '</div></div>' +
+        '<button class="btn btn-sm btn-ghost" type="button" data-alview="' + a.n + '">' + esc(t('alView')) + '</button></div>';
+    }).join('') : '<p class="muted small" style="margin:0">' + esc(t('alNone')) + '</p>';
+  }
+  function alFind(n) { return alerts.filter(function (a) { return a.n === +n; })[0]; }
+  document.addEventListener('click', function (e) {
+    var v = e.target.closest('[data-alview]'), x = e.target.closest('[data-alx]');
+    if (x) { var ax = alFind(x.getAttribute('data-alx')); if (ax) { ax.shown = false; renderAlerts(); } return; }
+    if (!v) return;
+    var a = alFind(v.getAttribute('data-alview')); if (!a) return;
+    a.shown = false;
+    if (tab !== 'bookings') document.querySelector('.tab[data-tab=bookings]').click();
+    if (a.d) { $('bk-date').value = a.d; $('bkf-date').value = a.d; renderBookings(); }
+    renderAlerts(); window.scrollTo(0, 0);
+  });
+  $('al-perm').addEventListener('click', function () {
+    try { Notification.requestPermission().then(renderAlerts); } catch (e) { Notification.requestPermission(renderAlerts); }
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && tab === 'bookings') { alUnread = 0; updateAlBadge(); } });
+  function chimeAlert() {
+    try {
+      alCtx = alCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (alCtx.state === 'suspended') alCtx.resume();
+      [0, 0.2].forEach(function (dt, i) {
+        var o = alCtx.createOscillator(), g = alCtx.createGain(), t0 = alCtx.currentTime + dt;
+        o.frequency.value = i ? 1046 : 784;
+        g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
+        o.connect(g); g.connect(alCtx.destination); o.start(t0); o.stop(t0 + 0.4);
+      });
+    } catch (e) {}
+  }
+  document.addEventListener('pointerdown', function () {   // browsers allow sound only after a first tap or click
+    try { alCtx = alCtx || new (window.AudioContext || window.webkitAudioContext)(); if (alCtx.state === 'suspended') alCtx.resume(); } catch (e) {}
   });
 
   /* ---------- helpers ---------- */

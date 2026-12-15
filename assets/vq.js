@@ -1222,3 +1222,8 @@ Object.assign(VQ.STR.en,{graceTitle:'Payment overdue',graceSub:'VQ will stop wor
 Object.assign(VQ.STR.ar,{graceTitle:'الاشتراك متأخر السداد',graceSub:'ستتوقف المنظومة يوم {date} إذا لم يتم تجديد الاشتراك. يرجى التواصل مع VQ.',
   bGrace:'متأخر',dGrace:'متأخر منذ {date} · يتوقف {stop}',
   waPayGrace:'مرحباً، استحق تجديد اشتراك {biz} في نظام VQ بتاريخ {date}. ستتوقف الخدمة يوم {stop} إذا لم يتم التجديد. يرجى التواصل معنا. شكراً لكم.'});
+
+Object.assign(VQ.STR.en,{alNew:'New online booking',alCancel:'Booking cancelled by the customer',alMoved:'Booking changed by the customer',alWl:'New on the waiting list',
+  alView:'View',alRecent:'Latest alerts',alNone:'No new alerts since this page was opened.',alTurnOn:'🔔 Turn on alerts on this device'});
+Object.assign(VQ.STR.ar,{alNew:'حجز جديد أونلاين',alCancel:'ألغى الزبون الحجز',alMoved:'غيّر الزبون موعده',alWl:'انضم لقائمة الانتظار',
+  alView:'عرض',alRecent:'آخر التنبيهات',alNone:'لا توجد تنبيهات جديدة منذ فتح الصفحة.',alTurnOn:'🔔 تفعيل التنبيهات على هذا الجهاز'});
