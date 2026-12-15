@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261215e">
+<link rel="stylesheet" href="../assets/vq.css?v=20261215f">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -239,7 +239,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261215e"></script>
+<script src="../assets/vq.js?v=20261215f"></script>
 <script>
 (function () {
   'use strict';
@@ -885,6 +885,8 @@
   var audioCtx = null;
   var soundOn = false;
   function unlockAudio() {
+    // iPhone (iOS 17+): play sounds even when the phone is on silent mode
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       var b = audioCtx.createBuffer(1, 1, 22050), s = audioCtx.createBufferSource();
@@ -896,6 +898,7 @@
     } catch (e) {}
     soundOn = true;
     $('sound-btn').hidden = true;
+    if ($('note-title')) $('note-title').textContent = t('soundOnTitle');
   }
   $('sound-btn').addEventListener('click', unlockAudio);
   // Show the "turn on sound" button when the page opened without a tap (WhatsApp link, saved ticket, TV)
@@ -963,6 +966,7 @@
   function chime(n) {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
       var p = audioCtx.resume ? audioCtx.resume() : Promise.resolve();
       p.then(function () { var c = 0; (function next() { if (c >= n) return; beep(c++); setTimeout(next, 600); })(); });
     } catch (e) {}
