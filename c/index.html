@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261215d">
+<link rel="stylesheet" href="../assets/vq.css?v=20261215e">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -26,6 +26,21 @@
 </head>
 <body class="cust">
 
+<div class="a2-sheet" id="a2-sheet" hidden>
+  <div class="a2-panel" role="dialog" aria-modal="true" aria-labelledby="a2-st">
+    <button class="a2-x" id="a2-sheet-x" type="button" aria-label="close">&times;</button>
+    <img id="a2-sheet-ic" src="../assets/vq-logo.png" alt="">
+    <h2 id="a2-st"></h2>
+    <ol class="a2-steps">
+      <li><span class="a2-n">1</span><div><b data-t="a2S1"></b><small data-t="a2S1b"></small></div><span class="a2-ic">&bull;&bull;&bull;</span></li>
+      <li><span class="a2-n">2</span><div><b data-t="a2S2"></b><small data-t="a2S2b"></small></div><span class="a2-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"></path><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path></svg></span></li>
+      <li><span class="a2-n">3</span><div><b data-t="a2S3"></b><small data-t="a2S3b"></small></div><span class="a2-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"></rect><path d="M12 8v8M8 12h8"></path></svg></span></li>
+    </ol>
+    <p class="a2-note" data-t="a2Note"></p>
+    <button class="btn btn-accent btn-block" id="a2-sheet-ok" type="button" data-t="a2Ok"></button>
+  </div>
+  <div class="a2-arrow" aria-hidden="true">&#8600;</div>
+</div>
 <div id="alert-banner" class="alert-banner" hidden role="alert">
   <strong data-t="yourTurn"></strong>
   <span id="alert-sub"></span>
@@ -60,6 +75,12 @@
     </section>
 
     <section id="s-enter" hidden>
+      <div class="card a2-bar" id="a2-bar" hidden>
+        <img id="a2-bar-ic" src="../assets/vq-logo.png" alt="">
+        <div class="a2-bar-txt"><b id="a2-bar-t"></b><small data-t="a2BarSub"></small></div>
+        <button class="btn btn-sm btn-accent" id="a2-bar-btn" type="button" data-t="a2hsBtn"></button>
+        <button class="a2-x" id="a2-bar-x" type="button" aria-label="close">&times;</button>
+      </div>
       <div class="home-tiles" id="home-tiles" hidden>
         <button type="button" class="tile tile-book" id="go-book">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg>
@@ -218,7 +239,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261215d"></script>
+<script src="../assets/vq.js?v=20261215e"></script>
 <script>
 (function () {
   'use strict';
@@ -512,6 +533,7 @@
   var trackOpen = false;
   function renderEntry() {
     if (pendingBook && bookingOn()) { pendingBook = false; startBook(); return; }
+    renderA2Bar();
     var on = bookingOn();
     if ($('tk-err').textContent) trackOpen = true;
     $('home-tiles').hidden = !on;
@@ -584,6 +606,31 @@
   }
   var installEvt = null;
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; if (mode === 'booked') renderBooked(); });
+  var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function a2Off() { return VQ.getStored('vq_a2off_' + slug) === '1'; }
+  function renderA2Bar() {
+    var show = mode === 'enter' && !standalone() && !a2Off() && (IOS || !!installEvt);
+    $('a2-bar').hidden = !show;
+    if (!show) return;
+    $('a2-bar-t').textContent = t('a2hsTitle', { biz: VQ.bizName(profile) });
+    $('a2-bar-ic').src = profile.logo || '../assets/vq-logo.png';
+  }
+  function a2Install() {
+    if (installEvt) {
+      installEvt.prompt();
+      installEvt.userChoice.then(function () { installEvt = null; renderA2Bar(); if (mode === 'booked') renderBooked(); }).catch(function () {});
+      return;
+    }
+    $('a2-st').textContent = t('a2hsTitle', { biz: VQ.bizName(profile) });
+    $('a2-sheet-ic').src = profile.logo || '../assets/vq-logo.png';
+    $('a2-sheet').hidden = false;
+  }
+  $('a2-bar-btn').addEventListener('click', a2Install);
+  $('a2-bar-x').addEventListener('click', function () { VQ.setStored('vq_a2off_' + slug, '1'); renderA2Bar(); });
+  $('a2-sheet-x').addEventListener('click', function () { $('a2-sheet').hidden = true; });
+  $('a2-sheet-ok').addEventListener('click', function () { $('a2-sheet').hidden = true; });
+  $('a2-sheet').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
+  window.addEventListener('beforeinstallprompt', function () { if (profile) renderA2Bar(); });
   function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
 
   function startBook() {
@@ -817,14 +864,10 @@
       $('a2hs-t').textContent = t('a2hsTitle', { biz: VQ.bizName(profile) });
       $('a2hs-ic').src = profile.logo || '../assets/vq-logo.png';
       $('a2hs-how').textContent = installEvt ? '' : t(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'a2hsIos' : 'a2hsAndroid');
-      $('a2hs-btn').hidden = !installEvt;
+      $('a2hs-btn').hidden = !(installEvt || IOS);
     }
   }
-  $('a2hs-btn').addEventListener('click', function () {
-    if (!installEvt) return;
-    installEvt.prompt();
-    installEvt.userChoice.then(function () { installEvt = null; renderBooked(); }).catch(function () {});
-  });
+  $('a2hs-btn').addEventListener('click', a2Install);
   $('bkd-cal').addEventListener('click', function () {
     var b = myBkData; if (!b) return;
     var title = (services[b.svc] ? VQ.svcName(services[b.svc]) + ' - ' : '') + VQ.bizName(profile);

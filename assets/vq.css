@@ -622,3 +622,28 @@ body.cust #s-book .card { padding: 16px; }
 .a2hs small { font-size: 12px; }
 .a2hs small:empty { display: none; }
 .a2hs .btn { align-self: flex-start; margin-top: 4px; }
+/* add to home screen: first-visit bar and guide */
+.a2-bar { display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin-bottom: 12px; position: relative; border: 1px dashed var(--accent) !important; }
+.a2-bar[hidden] { display: none; }
+.a2-bar img { width: 40px; height: 40px; border-radius: 11px; object-fit: contain; background: #fff; border: 1px solid #ECE8F2; flex: none; }
+.a2-bar-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.a2-bar-txt b { font-size: 14px; }
+.a2-bar-txt small { font-size: 12px; color: #5C5670; }
+.a2-x { appearance: none; border: 0; background: transparent; font-size: 22px; line-height: 1; color: #8A8499; cursor: pointer; padding: 4px 6px; }
+.a2-bar .a2-x { position: absolute; top: 2px; inset-inline-end: 2px; font-size: 18px; }
+.a2-bar .btn { margin-inline-end: 14px; }
+.a2-sheet { position: fixed; inset: 0; z-index: 60; background: rgba(20,16,34,.55); display: flex; align-items: flex-end; justify-content: center; }
+.a2-sheet[hidden] { display: none; }
+.a2-panel { background: #fff; width: 100%; max-width: 460px; border-radius: 24px 24px 0 0; padding: 22px 18px calc(22px + env(safe-area-inset-bottom)); position: relative; text-align: center; margin-bottom: 0; }
+.a2-panel > .a2-x { position: absolute; top: 10px; inset-inline-end: 10px; }
+.a2-panel > img { width: 60px; height: 60px; border-radius: 16px; object-fit: contain; border: 1px solid #ECE8F2; }
+.a2-panel h2 { font-size: 18px; margin: 10px 0 14px; }
+.a2-steps { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; text-align: start; }
+.a2-steps li { display: flex; align-items: center; gap: 12px; background: #F7F5FA; border-radius: 14px; padding: 10px 12px; }
+.a2-steps li div { flex: 1; display: flex; flex-direction: column; }
+.a2-steps b { font-size: 14px; }
+.a2-steps small { font-size: 12px; color: #5C5670; }
+.a2-n { width: 26px; height: 26px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; flex: none; }
+.a2-ic { width: 36px; height: 36px; border-radius: 10px; background: #fff; border: 1px solid #E2DDEA; display: flex; align-items: center; justify-content: center; color: #1C1830; font-weight: 700; flex: none; }
+.a2-note { font-size: 12px; color: #5C5670; margin: 0 0 12px; }
+.a2-arrow { display: none; }

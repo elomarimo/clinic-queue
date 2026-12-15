@@ -1253,3 +1253,17 @@ Object.assign(VQ.STR.ar, {
   a2hsIos: 'في الآيفون: زر المشاركة ← «إضافة إلى الشاشة الرئيسية»', a2hsAndroid: 'في أندرويد: القائمة ⋮ ← «إضافة إلى الشاشة الرئيسية»', a2hsBtn: 'إضافة',
   sMaps: 'رابط خرائط Google (يظهر زر «الموقع» للزبائن)'
 });
+Object.assign(VQ.STR.en, {
+  a2BarSub: 'Open it in one tap next time, like an app.',
+  a2S1: 'Tap ••• at the bottom of Safari', a2S1b: 'On older iPhones skip this step',
+  a2S2: 'Tap Share', a2S2b: 'The square with an arrow pointing up',
+  a2S3: 'Choose "Add to Home Screen"', a2S3b: 'Scroll down the list if you don\'t see it, then tap Add',
+  a2Note: 'Opened from WhatsApp or Instagram? First choose "Open in Safari".', a2Ok: 'Got it'
+});
+Object.assign(VQ.STR.ar, {
+  a2BarSub: 'افتحها المرة الجاية بضغطة وحدة، مثل التطبيق.',
+  a2S1: 'اضغط ••• أسفل Safari', a2S1b: 'في الآيفونات القديمة تخطى هذي الخطوة',
+  a2S2: 'اضغط «مشاركة»', a2S2b: 'المربع اللي فيه سهم لفوق',
+  a2S3: 'اختر «إضافة إلى الشاشة الرئيسية»', a2S3b: 'انزل في القائمة لو ما لقيتها، وبعدين اضغط «إضافة»',
+  a2Note: 'فاتح الرابط من واتساب أو إنستغرام؟ اختر أولاً «فتح في Safari».', a2Ok: 'فهمت'
+});
