@@ -1205,3 +1205,20 @@ Object.assign(VQ.STR.en,{hView:'Show',hDay:'One day',hMonth:'Whole month',hMonth
   hDelAsk:'Delete this visit from history? It will also disappear from reports, loyalty stamps and no-show counts. This cannot be undone.',hDeleted:'Visit deleted'});
 Object.assign(VQ.STR.ar,{hView:'العرض',hDay:'يوم واحد',hMonth:'الشهر كاملاً',hMonthLabel:'الشهر',hCount:'عدد الزيارات: {n}',hEmptyMonth:'لا توجد زيارات في هذا الشهر.',hDel:'حذف',
   hDelAsk:'حذف هذه الزيارة من السجل؟ ستختفي أيضاً من التقارير وبطاقة الولاء وعدد مرات عدم الحضور. لا يمكن التراجع عن ذلك.',hDeleted:'تم حذف الزيارة'});
+
+/* Payment grace: the system keeps working 7 days after the paid-until date, then stops */
+VQ.GRACE_MS = 7 * 86400000;
+VQ.acctState = function (a) {
+  if (!a) return { k: 'ok' };
+  if (a.active === false) return { k: 'off' };
+  var pu = a.paidUntil || 0, now = Date.now();
+  if (!pu || pu >= now) return { k: 'ok' };
+  var stop = pu + VQ.GRACE_MS;
+  return stop > now ? { k: 'grace', stop: stop } : { k: 'stopped', stop: stop };
+};
+Object.assign(VQ.STR.en,{graceTitle:'Payment overdue',graceSub:'VQ will stop working on {date} unless the subscription is renewed. Please contact VQ.',
+  bGrace:'Overdue',dGrace:'Overdue since {date} · stops {stop}',
+  waPayGrace:'Hello, the VQ subscription for {biz} was due on {date}. The service will stop on {stop} unless it is renewed. Please contact us. Thank you.'});
+Object.assign(VQ.STR.ar,{graceTitle:'الاشتراك متأخر السداد',graceSub:'ستتوقف المنظومة يوم {date} إذا لم يتم تجديد الاشتراك. يرجى التواصل مع VQ.',
+  bGrace:'متأخر',dGrace:'متأخر منذ {date} · يتوقف {stop}',
+  waPayGrace:'مرحباً، استحق تجديد اشتراك {biz} في نظام VQ بتاريخ {date}. ستتوقف الخدمة يوم {stop} إذا لم يتم التجديد. يرجى التواصل معنا. شكراً لكم.'});

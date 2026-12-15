@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261215a">
+<link rel="stylesheet" href="../assets/vq.css?v=20261215b">
 <style>
   :root { --brand: #111111; --accent: #F08A24; }
   .create-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
@@ -98,7 +98,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261215a"></script>
+<script src="../assets/vq.js?v=20261215b"></script>
 <script>
 (function () {
   'use strict';
@@ -143,7 +143,9 @@
   /* ---------- list ---------- */
   function status(a) {
     if (!a || a.active === false) return { k: 'bOff', c: 'bad' };
-    if (a.paidUntil && a.paidUntil < Date.now()) return { k: 'bExpired', c: 'bad' };
+    var st = VQ.acctState(a);
+    if (st.k === 'grace') return { k: 'bGrace', c: 'warn' };
+    if (st.k === 'stopped') return { k: 'bExpired', c: 'bad' };
     return { k: 'bActive', c: 'ok' };
   }
   function renderList() {
@@ -227,7 +229,9 @@
       if (soon && !off) nSoon++;
       if (act[slug] && act[slug].v) visits += act[slug].v;
       var q = quietDays(slug), why = [], kind = '';
-      if (!off && expired) { why.push('<span class="pill bad">' + esc(t('dExpiredOn', { date: shortDate(pu) })) + '</span>'); kind = 'exp'; }
+      var gst = VQ.acctState(a);
+      if (!off && gst.k === 'grace') { why.push('<span class="pill warn">' + esc(t('dGrace', { date: shortDate(pu), stop: shortDate(gst.stop - 1) })) + '</span>'); kind = 'exp'; }
+      else if (!off && expired) { why.push('<span class="pill bad">' + esc(t('dExpiredOn', { date: shortDate(pu) })) + '</span>'); kind = 'exp'; }
       else if (!off && soon) { why.push('<span class="pill warn">' + esc(t('dExpires', { date: shortDate(pu) })) + '</span>'); kind = 'soon'; }
       if (!off && q >= 7) why.push('<span class="pill">' + esc(act[slug].last ? t('dQuiet', { n: q }) : t('dNever')) + '</span>');
       if (!why.length) return;
@@ -251,6 +255,8 @@
     var a = accts[slug] || {}, name = (index[slug] || {}).nameAr || (index[slug] || {}).name || slug;
     var msg = VQ.withLang('ar', function () {
       if (b.hasAttribute('data-checkin')) return t('waCheckIn', { biz: name });
+      var gs = VQ.acctState(a);
+      if (gs.k === 'grace') return t('waPayGrace', { biz: name, date: shortDate(a.paidUntil), stop: shortDate(gs.stop - 1) });
       return t(a.paidUntil < Date.now() ? 'waPayExpired' : 'waPayRemind', { biz: name, date: shortDate(a.paidUntil) });
     });
     VQ.waOpen(ph, msg);
@@ -277,7 +283,9 @@
     }
     else if (e.target.closest('[data-month]')) {
       var a = accts[slug] || {};
-      var from = new Date(Math.max(a.paidUntil || 0, Date.now()));
+      // paid late but within the grace week: the next month runs from the due date, not from today
+      var gs2 = VQ.acctState(a);
+      var from = new Date(gs2.k === 'grace' ? a.paidUntil : Math.max(a.paidUntil || 0, Date.now()));
       from.setMonth(from.getMonth() + 1);
       ref.update({ paidUntil: endOfDay(VQ.dayKey(from.getTime())) }).catch(fail);
     } else if (e.target.closest('[data-rmuser]')) {

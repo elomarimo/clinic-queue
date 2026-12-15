@@ -476,3 +476,5 @@ body.display .sound-btn { top: 2vh; font-size: 2.4vh; }
 .logins select { width: auto; min-height: 30px; padding: 2px 6px; font-size: 12px; }
 @media (max-width: 720px) { .dash-kpis { grid-template-columns: repeat(2, 1fr); } }
 .wl-item .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.lock.grace { background: #FFF4E0; color: #7A4100; border-color: #F3D59A; }

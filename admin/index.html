@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261215a">
+<link rel="stylesheet" href="../assets/vq.css?v=20261215b">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -68,6 +68,7 @@
 
   <div class="wrap">
     <div class="lock" id="lock" hidden><strong data-t="lockTitle"></strong><span data-t="lockSub"></span></div>
+    <div class="lock grace" id="grace" hidden><strong data-t="graceTitle"></strong><span id="grace-sub"></span></div>
 
     <!-- QUEUE -->
     <section id="p-queue">
@@ -380,7 +381,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261215a"></script>
+<script src="../assets/vq.js?v=20261215b"></script>
 <script>
 (function () {
   'use strict';
@@ -464,8 +465,13 @@
     $('bk-date').value = VQ.dayKey();
   }
 
-  function locked() { return !!acct && (acct.active === false || (acct.paidUntil && acct.paidUntil < Date.now())); }
-  function renderLock() { $('lock').hidden = !locked(); $('f-submit').disabled = locked(); }
+  function locked() { var k = VQ.acctState(acct).k; return k === 'off' || k === 'stopped'; }
+  function renderLock() {
+    $('lock').hidden = !locked(); $('f-submit').disabled = locked();
+    var st = VQ.acctState(acct);   // within the 7-day grace: keep working, warn the staff
+    $('grace').hidden = st.k !== 'grace';
+    if (st.k === 'grace') $('grace-sub').textContent = t('graceSub', { date: B.fmtDay(VQ.dayKey(st.stop - 1)) });
+  }
 
   function renderAll() { renderHeader(); renderForm(); renderQueue(); renderQr(); renderLock(); renderBookings(); if (tab === 'history') loadHistory(); if (tab === 'reports') loadReport(); if (tab === 'settings') fillSettings(); }
 
