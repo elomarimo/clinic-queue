@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<link rel="stylesheet" href="../assets/vq.css?v=20261216d">
+<link rel="stylesheet" href="../assets/vq.css?v=20261216e">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -451,7 +451,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261216d"></script>
+<script src="../assets/vq.js?v=20261216e"></script>
 <script>
 (function () {
   'use strict';
@@ -999,14 +999,13 @@
     var m = $('q-menu'); m.innerHTML = h; m.hidden = false;
     var r = btn.getBoundingClientRect(), mw = m.offsetWidth || 220, rtl = document.documentElement.dir === 'rtl';
     var x = rtl ? r.left : r.right - mw; x = Math.min(window.innerWidth - mw - 8, Math.max(8, x));
-    var y = r.bottom + 6; if (y + m.offsetHeight > window.innerHeight - 8) y = Math.max(8, r.top - m.offsetHeight - 6);
-    m.style.left = x + 'px'; m.style.top = y + 'px';
+    var y = r.bottom + 6; if (y + m.offsetHeight > window.innerHeight - 8 && r.top - m.offsetHeight - 6 > 8) y = r.top - m.offsetHeight - 6;
+    m.style.left = (x + window.scrollX) + 'px'; m.style.top = (y + window.scrollY) + 'px';   // placed on the page, so it stays put while scrolling
   }
   document.addEventListener('click', function (e) {
     if (!$('q-menu').hidden && !e.target.closest('#q-menu') && !e.target.closest('[data-a="menu"]')) $('q-menu').hidden = true;
     if (!e.target.closest('.pop') && !e.target.closest('#b-bell') && !e.target.closest('#b-share')) { $('pop-bell').hidden = true; $('pop-share').hidden = true; }
   });
-  window.addEventListener('scroll', function () { $('q-menu').hidden = true; }, true);
   $('q-menu').addEventListener('click', function (e) { if (e.target.closest('.cust-link')) $('q-menu').hidden = true; });
   $('q-filter').addEventListener('click', function (e) {
     var b = e.target.closest('[data-f]'); if (!b) return;
