@@ -1028,3 +1028,5 @@ div.wk-h { cursor: default; }
 .ms-open[hidden] { display: none; }
 .ms-open i { font-size: 18px; color: var(--accent); }
 @media (max-width: 900px) { .vq2 .ms-cols { grid-template-columns: minmax(0, 1fr); } }
+.vq2.vq2-in { display: block; min-height: 0; background: none; }
+.vq2 .qrow .who small.ltr { direction: ltr; text-align: start; unicode-bidi: isolate; }

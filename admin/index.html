@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<link rel="stylesheet" href="../assets/vq.css?v=20261216i">
+<link rel="stylesheet" href="../assets/vq.css?v=20261216j">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -421,6 +421,13 @@
   </div>
 </div>
 <div class="qmenu" id="q-menu" hidden></div>
+<div class="drawer-wrap" id="m-invite" hidden>
+  <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="iv-h">
+    <div class="dr-h"><h2 id="iv-h" data-t="ivTitle"></h2><button class="dr-x" type="button" id="iv-x" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <p class="muted small" style="margin:0" data-t="ivSub"></p>
+    <div class="vq2 vq2-in" id="iv-list"></div>
+  </div>
+</div>
 
 <div class="modal" id="m-poster" hidden>
   <div class="card poster-dlg" role="dialog" aria-modal="true" aria-labelledby="po-h">
@@ -488,7 +495,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261216i"></script>
+<script src="../assets/vq.js?v=20261216j"></script>
 <script>
 (function () {
   'use strict';
@@ -2098,8 +2105,10 @@
     var wlToday = VQ.toList(wl).filter(function (x) { return x.d === today; }).length;
     // worth doing: regulars who stopped coming, loyalty gifts due today
     var byPh = {};
-    all.forEach(function (h) { var k = phoneKey(h.phone); if (!k || h.res === 'skip') return; var c = byPh[k] || (byPh[k] = { n: 0, last: '', name: h.name }); c.n++; if (h.d > c.last) { c.last = h.d; c.name = h.name || c.name; } });
-    var lapsed = Object.keys(byPh).filter(function (k) { var c = byPh[k]; return c.n >= 3 && c.last < B.addDays(today, -30) && c.last >= B.addDays(today, -90); }).length;
+    all.forEach(function (h) { var k = phoneKey(h.phone); if (!k || h.res === 'skip') return; var c = byPh[k] || (byPh[k] = { n: 0, last: '', name: h.name, phone: h.phone }); c.n++; if (h.d > c.last) { c.last = h.d; c.name = h.name || c.name; c.phone = h.phone || c.phone; } });
+    msLapsed = Object.keys(byPh).filter(function (k) { var c = byPh[k]; return c.n >= 3 && c.last < B.addDays(today, -30) && c.last >= B.addDays(today, -90); })
+      .map(function (k) { return byPh[k]; }).sort(function (a, b) { return b.n - a.n; });
+    var lapsed = msLapsed.length;
     var L = VQ.loyal(profile), gifts = [];
     if (L) bks.forEach(function (b) { var p = privBk[b.id] || {}, c = byPh[phoneKey(p.phone)]; if (c && (c.n + 1) % L.n === 0) gifts.push(p.name || c.name); });
 
@@ -2133,8 +2142,34 @@
   $('ms-card').addEventListener('click', function (e) {
     if (e.target.closest('#ms-x')) { $('ms-card').hidden = true; VQ.setStored(msKey(), 'closed'); return; }
     var b = e.target.closest('[data-ms]');
-    if (b && b.getAttribute('data-ms') === 'lapsed') { document.querySelector('.tab[data-tab=reports]').click(); setTimeout(function () { var el = $('r-lapsed-days'); if (el) el.closest('.card').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 600); }
+    if (b && b.getAttribute('data-ms') === 'lapsed') openInvite();
   });
+  /* the regulars who stopped coming, each with a WhatsApp invite; invited ones are ticked for today */
+  var msLapsed = [];
+  function openInvite() {
+    var sent = {}; try { sent = JSON.parse(VQ.getStored('vq_inv_' + slug + '_' + VQ.dayKey()) || '{}'); } catch (e) {}
+    $('iv-list').innerHTML = msLapsed.map(function (c, i) {
+      var days = Math.round((B.dateOf(VQ.dayKey()) - B.dateOf(c.last)) / 86400000), done = sent[phoneKey(c.phone)];
+      return '<div class="qrow"><span class="av2 sm t1">' + esc(initials(c.name || '?')) + '</span><div class="who"><b>' + esc(c.name || t('guest')) + '</b>' +
+        '<small class="ltr">' + esc(c.phone) + '</small><small>' + esc(t('ivMeta', { n: c.n, d: days })) + '</small></div>' +
+        '<button class="rbtn' + (done ? '' : ' pr') + '" type="button" data-iv="' + i + '"><i class="ti ti-' + (done ? 'check' : 'brand-whatsapp') + '" aria-hidden="true"></i> ' + esc(t(done ? 'ivSent' : 'rInvite')) + '</button></div>';
+    }).join('') || '<div class="empty2">' + esc(t('rLapsedNone')) + '</div>';
+    $('m-invite').hidden = false;
+  }
+  $('iv-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-iv]'); if (!b) return;
+    var c = msLapsed[+b.getAttribute('data-iv')]; if (!c) return;
+    var msg = VQ.withLang(custLang(), function () {
+      var url = VQ.customerUrl(slug) + (bookingOn() ? '&book=1' : '');
+      return t(bookingOn() ? 'waInviteBook' : 'waInvite', { biz: VQ.bizName(profile), name: c.name || '', url: url });
+    });
+    if (!VQ.waOpen(c.phone, msg, profile.cc)) { VQ.toast(t('badPhone'), true); return; }
+    var key = 'vq_inv_' + slug + '_' + VQ.dayKey(), sent = {}; try { sent = JSON.parse(VQ.getStored(key) || '{}'); } catch (x) {}
+    sent[phoneKey(c.phone)] = 1; VQ.setStored(key, JSON.stringify(sent));
+    openInvite();
+  });
+  $('iv-x').addEventListener('click', function () { $('m-invite').hidden = true; });
+  $('m-invite').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
   $('ms-open').addEventListener('click', function () { closePops(); if (tab !== 'queue') document.querySelector('.tab[data-tab=queue]').click(); morningSummary(true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
   /* ---------- delay notice: tell waiting customers (phone pages and TV) ---------- */

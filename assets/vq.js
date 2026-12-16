@@ -1357,3 +1357,5 @@ Object.assign(VQ.STR.ar, {
   msTodo: 'يستاهل تديره', msLapsed: '{n} زبائن دائمين ما رجعوش من أكثر من 30 يوم، ادعوهم بالواتساب', msGift: 'هدية الولاء مستحقة اليوم: {name}',
   msLowTodo: 'رد على التقييم المنخفض باش يحس الزبون بالاهتمام', msNothing: 'مافيش حاجة مستعجلة. نهارك زين!'
 });
+Object.assign(VQ.STR.en, { ivTitle: 'Invite back', ivSub: 'Regular customers (3+ visits) who have not come in 30 to 90 days. Tap WhatsApp to send them an invite with your booking link.', ivMeta: '{n} visits · last visit {d} days ago', ivSent: 'Sent' });
+Object.assign(VQ.STR.ar, { ivTitle: 'ادعوهم يرجعوا', ivSub: 'زبائن دائمين (3 زيارات أو أكثر) ما جوش من 30 لين 90 يوم. اضغط واتساب وتبعتلهم دعوة فيها رابط الحجز.', ivMeta: '{n} زيارات · آخر زيارة من {d} يوم', ivSent: 'تبعتت' });
