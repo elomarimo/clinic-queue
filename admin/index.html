@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261215i">
+<link rel="stylesheet" href="../assets/vq.css?v=20261216a">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -60,6 +60,7 @@
       <button class="tab" type="button" data-tab="bookings" data-t="tabBookings" id="tab-bookings" hidden></button>
       <button class="tab" type="button" data-tab="history" data-t="tabHistory" id="tab-history"></button>
       <button class="tab" type="button" data-tab="reports" data-t="tabReports" id="tab-reports"></button>
+      <button class="tab" type="button" data-tab="branches" data-t="tabBranches" id="tab-branches" hidden></button>
       <button class="tab" type="button" data-tab="settings" data-t="tabSettings" id="tab-settings"></button>
     </nav>
     <button class="lang-btn" type="button"></button>
@@ -67,6 +68,7 @@
   </header>
 
   <div class="wrap">
+    <div class="off-bar" id="off-bar" hidden role="alert"><strong data-t="offTitle"></strong><span data-t="offSub"></span></div>
     <div class="lock" id="lock" hidden><strong data-t="lockTitle"></strong><span data-t="lockSub"></span></div>
     <div class="al-stack" id="al-stack" aria-live="polite"></div>
     <div class="lock grace" id="grace" hidden><strong data-t="graceTitle"></strong><span id="grace-sub"></span></div>
@@ -84,8 +86,10 @@
           <div class="card-head">
             <h2 data-t="queueTitle"></h2>
             <span class="muted small" id="q-count"></span>
+            <button class="btn btn-ghost btn-sm" type="button" id="btn-delay">⏱ <span data-t="dlBtn"></span></button>
             <button class="btn btn-danger btn-sm" type="button" id="btn-reset" data-t="resetQueue"></button>
           </div>
+          <div class="dl-bar" id="dl-bar" hidden></div>
           <div class="tbl-wrap">
             <table class="tbl cards">
               <thead><tr>
@@ -287,6 +291,19 @@
     </section>
 
     <!-- SETTINGS -->
+    <section id="p-branches" hidden>
+      <div class="card">
+        <div class="card-head"><h2 data-t="brTitle"></h2></div>
+        <div class="tbl-wrap">
+          <table class="tbl cards br-tbl">
+            <thead><tr><th data-t="brName"></th><th data-t="brOpen"></th><th data-t="brWaiting"></th><th data-t="brServing"></th><th data-t="brBk"></th><th data-t="brDelay"></th><th></th></tr></thead>
+            <tbody id="br-body"></tbody>
+          </table>
+        </div>
+        <p class="muted small" data-t="brNote" style="margin:10px 0 0"></p>
+      </div>
+    </section>
+
     <section id="p-settings" hidden>
       <form id="set-form" novalidate>
         <div class="settings-grid">
@@ -348,6 +365,12 @@
                 <div class="closed-list" id="s-closed"></div>
               </div>
             </div>
+            <div class="card">
+              <h2 data-t="sOffers"></h2>
+              <p class="muted small" data-t="sOffersHelp" style="margin-top:0"></p>
+              <div id="s-of-list"></div>
+              <button class="btn btn-ghost btn-sm" type="button" id="s-of-add" data-t="sAdd"></button>
+            </div>
             <button class="btn btn-accent btn-block" type="submit" data-t="sSave"></button>
           </div>
         </div>
@@ -380,6 +403,22 @@
   </div>
 </div>
 
+<div class="modal" id="m-delay" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="dl-h">
+    <h2 id="dl-h" data-t="dlTitle"></h2>
+    <label class="field" id="dl-who-wrap"><span data-t="dlWho"></span><select id="dl-who"></select></label>
+    <div class="field"><span data-t="dlMins"></span>
+      <div class="dl-mins" id="dl-mins"><button type="button" data-m="10">10</button><button type="button" data-m="15">15</button><button type="button" data-m="20">20</button><button type="button" data-m="30">30</button><button type="button" data-m="45">45</button><button type="button" data-m="60">60</button></div>
+    </div>
+    <p class="muted small" data-t="dlAuto"></p>
+    <div class="row2">
+      <button class="btn btn-ghost" type="button" id="dl-clear" data-t="dlClear"></button>
+      <button class="btn btn-accent" type="button" id="dl-send" data-t="dlSend"></button>
+    </div>
+    <button class="btn btn-block" type="button" id="dl-close" data-t="close" style="margin-top:10px"></button>
+  </div>
+</div>
+
 <button class="btn btn-accent fab-next" type="button" id="fab-next" hidden data-t="callNext"></button>
 
 <div id="print-area" hidden></div>
@@ -388,7 +427,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261215i"></script>
+<script src="../assets/vq.js?v=20261216a"></script>
 <script>
 (function () {
   'use strict';
@@ -440,7 +479,7 @@
 
   function attach() {
     base = db.ref('biz/' + slug);
-    on(base.child('acct'), function (s) { acct = s.val(); renderLock(); });
+    on(base.child('acct'), function (s) { acct = s.val(); renderLock(); watchBranches(); });
     on(base.child('pub/profile'), function (s) {
       profile = s.val() || {};
       VQ.setType(profile.type); VQ.applyBrand(profile, slug);
@@ -458,7 +497,9 @@
     on(base.child('sec'), function (s) { secs = s.val() || {}; });
     on(base.child('priv/hist/' + VQ.monthKey()), function (s) { todayHist = s.val() || {}; renderStats(); buildNs(); });
     loadNsIndex();
-    on(db.ref('.info/connected'), function (s) { $('h-live').classList.toggle('off', s.val() === false); });
+    on(db.ref('.info/connected'), function (s) { $('h-live').classList.toggle('off', s.val() === false); netChange(s.val() === true); });
+    on(base.child('pub/state'), function (s) { stateNow = s.val() || {}; renderDelayBar(); });
+    on(base.child('pub/offers'), function (s) { offers = s.val() || {}; if (tab === 'settings') fillOffers(); });
     on(base.child('priv/cust'), function (s) { custNotes = s.val() || {}; renderQueue(); renderBookings(); if (ccKey) renderCard(); });
     on(base.child('priv/wl'), function (s) { wl = s.val() || {}; renderWl(); checkWlAlerts(); });
     var mgr = role === 'manager' || role === 'owner';   // receptionists see only Queue and Bookings
@@ -494,7 +535,8 @@
       tab = b.getAttribute('data-tab');
       $('fab-next').hidden = true; window.scrollTo(0, 0);
       document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === b); });
-      ['queue', 'bookings', 'history', 'reports', 'settings'].forEach(function (p) { $('p-' + p).hidden = p !== tab; });
+      ['queue', 'bookings', 'history', 'reports', 'branches', 'settings'].forEach(function (p) { $('p-' + p).hidden = p !== tab; });
+      if (tab === 'branches') renderBranches();
       if (tab === 'bookings') { pruneLocks(); renderBookings(); alUnread = 0; updateAlBadge(); }
       if (tab === 'history') loadHistory();
       if (tab === 'reports') loadReport();
@@ -503,11 +545,11 @@
   });
 
   /* ---------- instant alerts: new online bookings, customer cancels and changes, waiting list ---------- */
-  var bkSeen = null, wlSeen = null, alerts = [], alUnread = 0, alTimer = null, alCtx = null, alSeq = 0;
+  var lateSeen = {}, bkSeen = null, wlSeen = null, alerts = [], alUnread = 0, alTimer = null, alCtx = null, alSeq = 0;
   function bkWhen(b) { return B.fmtDay(b.d, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ' + B.fmtClock(b.s); }
   function queueBkCheck() { clearTimeout(alTimer); alTimer = setTimeout(checkBkAlerts, 500); }   // wait for the name (priv/bk) to arrive too
   function checkBkAlerts() {
-    if (bkSeen === null) { bkSeen = {}; Object.keys(pubBk).forEach(function (id) { bkSeen[id] = pubBk[id].st || 'ok'; }); return; }
+    if (bkSeen === null) { bkSeen = {}; Object.keys(pubBk).forEach(function (id) { bkSeen[id] = pubBk[id].st || 'ok'; lateSeen[id] = pubBk[id].late || 0; }); return; }
     Object.keys(pubBk).forEach(function (id) {
       var b = pubBk[id], st = b.st || 'ok', was = bkSeen[id], nm = (privBk[id] || {}).name || t('guest');
       if (was === undefined && b.src === 'web') {
@@ -519,7 +561,12 @@
         addAlert('cancel', b.d, t('alCancel'), [nm, svcLabel(b.svc), bkWhen(b)].filter(Boolean).join(' · '));
       }
       bkSeen[id] = st;
+      if ((b.late || 0) !== (lateSeen[id] || 0) && b.late && st === 'ok') {
+        addAlert('late', b.d, t('alLate'), [nm, t('lateTag', { m: b.late }), bkWhen(b)].filter(Boolean).join(' · '));
+      }
+      lateSeen[id] = b.late || 0;
     });
+    if (tab === 'bookings') renderBookings();
   }
   function checkWlAlerts() {
     if (wlSeen === null) { wlSeen = {}; Object.keys(wl).forEach(function (id) { wlSeen[id] = 1; }); return; }
@@ -544,7 +591,7 @@
     if (alUnread > 0) $('tab-bookings').setAttribute('data-count', alUnread > 9 ? '9+' : String(alUnread));
     else $('tab-bookings').removeAttribute('data-count');
   }
-  function alIcon(k) { return k === 'new' ? '📅' : k === 'cancel' ? '✖' : k === 'moved' ? '↻' : '⏳'; }
+  function alIcon(k) { return k === 'new' ? '📅' : k === 'cancel' ? '✖' : k === 'moved' ? '↻' : k === 'late' ? '⏰' : '⏳'; }
   function renderAlerts() {
     $('al-stack').innerHTML = alerts.filter(function (a) { return a.shown; }).slice(0, 3).map(function (a) {
       return '<div class="al-card al-' + a.kind + '"><span class="al-ic" aria-hidden="true">' + alIcon(a.kind) + '</span><div class="al-txt"><b>' + esc(a.title) + '</b><span>' + esc(a.body) + '</span></div>' +
@@ -589,6 +636,26 @@
   });
 
   /* ---------- helpers ---------- */
+  /* ---------- works without internet: changes wait on this device and are sent when it is back ---------- */
+  var online = true, everOnline = false, offTimer = null, stateNow = {};
+  function netChange(up) {
+    clearTimeout(offTimer);
+    if (up) {
+      if (everOnline && !online) VQ.toast(t('offBack'));
+      online = true; everOnline = true; $('off-bar').hidden = true; return;
+    }
+    if (!everOnline) return;   // still connecting after opening the page
+    offTimer = setTimeout(function () { online = false; $('off-bar').hidden = false; }, 2500);
+  }
+  window.addEventListener('beforeunload', function (e) { if (!online) { e.preventDefault(); e.returnValue = t('offLeave'); return t('offLeave'); } });
+  /* Save now; when offline don't wait for the server (it is sent later) */
+  function save(upd) {
+    var p = base.update(upd);
+    if (online) return p;
+    p.catch(fail);
+    return Promise.resolve();
+  }
+
   function svcList() { return VQ.toList(services); }
   function teamList(onlyOn) { return VQ.toList(team).filter(function (m) { return !onlyOn || m.on !== false; }); }
   function teamName(id) { return team[id] ? team[id].name : ''; }
@@ -631,7 +698,7 @@
       upd['pub/q/' + id] = { tk: ticket, st: 'w', svc: $('f-svc').value || '', tm: $('f-tm').value || '', vip: $('f-vip').checked, t: now };
       var lv = loyalVisitNo(phoneNow); if (lv) upd['pub/q/' + id].lv = lv;
       upd['priv/q/' + id] = { name: $('f-name').value.trim(), phone: $('f-phone').value.trim(), addr: $('f-addr').value.trim(), note: $('f-note').value.trim(), by: userEmail };
-      return base.update(upd).then(function () {
+      return save(upd).then(function () {
         VQ.toast(t('added', { tk: ticket }));
         waGo(waWin, VQ.waUrl(phoneNow, queueTrackMsg(ticket), profile.cc));
         ['f-tk', 'f-name', 'f-phone', 'f-addr', 'f-note'].forEach(function (f) { $(f).value = ''; }); nsHint('f-phone');
@@ -644,6 +711,14 @@
   /* Next automatic ticket number (restarts each day). In manual mode the fallback is used. */
   function nextTicket(fallback) {
     if (profile.ticketMode === 'manual') return Promise.resolve(String(fallback || '').toUpperCase());
+    if (!online) {   // no internet: count on this device (the server cannot be asked)
+      var d0 = VQ.dayKey(), n0 = (stateNow.day === d0 ? +stateNow.counter || 0 : 0);
+      entries().forEach(function (e) { var m = String(e.tk).match(/(\d+)$/); if (m && e.t && VQ.dayKey(e.t) === d0) n0 = Math.max(n0, +m[1]); });
+      n0++;
+      stateNow.day = d0; stateNow.counter = n0;
+      base.child('pub/state').update({ day: d0, counter: n0 }).catch(fail);
+      return Promise.resolve((profile.prefix || '') + (n0 < 10 ? '00' : n0 < 100 ? '0' : '') + n0);
+    }
     return base.child('pub/state').transaction(function (cur) {
       cur = cur || {};
       var d = VQ.dayKey();
@@ -1603,7 +1678,7 @@
     $('s-loyal').checked = !!lo.on; $('s-loyal-n').value = lo.n || 6; $('s-loyal-gift').value = lo.gift || '';
     $('s-svc-list').innerHTML = svcList().map(svcRow).join('');
     $('s-tm-list').innerHTML = teamList(false).map(tmRow).join('');
-    fillBookingSettings();
+    fillBookingSettings(); fillOffers();
     VQ.applyI18n($('set-form'));
   }
   $('s-mode').addEventListener('change', function () { $('s-prefix-wrap').hidden = this.value === 'manual'; });
@@ -1649,10 +1724,148 @@
     };
     if (pendingLogo) upd['pub/profile/logo'] = pendingLogo;
     bookingSettingsUpd(upd);
+    upd['pub/offers'] = offersUpd();
     document.activeElement && document.activeElement.blur();
     base.update(upd).then(function () { pendingLogo = null; VQ.toast(t('saved')); fillSettings(); })
       .catch(function (err) { console.warn(err); VQ.toast(t('saveFailed'), true); });
   });
+
+  /* ---------- delay notice: tell waiting customers (phone pages and TV) ---------- */
+  var dlMin = 20;
+  function dlValid(x) { return !!(x && x.m && x.d === VQ.dayKey() && Date.now() - (x.t || 0) < Math.max(30, x.m * 2) * 60000); }
+  function renderDelayBar() {
+    var dl = (stateNow && stateNow.delay) || {}, parts = [];
+    Object.keys(dl).forEach(function (k) {
+      if (!dlValid(dl[k])) return;
+      var who = k === '_all' ? t('dlAll') : teamName(k) || '';
+      if (!who) return;
+      parts.push('<span class="dl-item"><b>' + esc(who) + '</b> · ' + esc(t('lateBtn', { m: dl[k].m })) + ' <span class="muted">(' + esc(t('dlSince', { time: VQ.fmtTime(dl[k].t) })) + ')</span> <button type="button" class="link-btn" data-dlclear="' + esc(k) + '">' + esc(t('dlClear')) + '</button></span>');
+    });
+    $('dl-bar').hidden = !parts.length;
+    $('dl-bar').innerHTML = parts.length ? '<span>⏱ ' + esc(t('dlOn')) + '</span>' + parts.join('') : '';
+  }
+  setInterval(renderDelayBar, 60000);
+  $('btn-delay').addEventListener('click', function () {
+    var tl = teamList(true);
+    $('dl-who-wrap').hidden = !tl.length;
+    $('dl-who').innerHTML = '<option value="_all">' + esc(t('dlAll')) + '</option>' + tl.map(function (m) { return '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>'; }).join('');
+    $('dl-mins').querySelectorAll('[data-m]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-m') === dlMin); });
+    VQ.applyI18n($('m-delay')); $('m-delay').hidden = false;
+  });
+  $('dl-mins').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-m]'); if (!b) return;
+    dlMin = +b.getAttribute('data-m');
+    $('dl-mins').querySelectorAll('[data-m]').forEach(function (x) { x.classList.toggle('on', x === b); });
+  });
+  function setDelay(who, val, msg) {
+    if (locked()) return;
+    var upd = {}; upd['pub/state/delay/' + who] = val;
+    save(upd).then(function () { VQ.toast(t(msg)); }).catch(fail);
+    $('m-delay').hidden = true;
+  }
+  $('dl-send').addEventListener('click', function () { setDelay($('dl-who').value || '_all', { m: dlMin, t: Date.now(), d: VQ.dayKey() }, 'dlSent'); });
+  $('dl-clear').addEventListener('click', function () { setDelay($('dl-who').value || '_all', null, 'dlCleared'); });
+  $('dl-close').addEventListener('click', function () { $('m-delay').hidden = true; });
+  $('dl-bar').addEventListener('click', function (e) { var b = e.target.closest('[data-dlclear]'); if (b) setDelay(b.getAttribute('data-dlclear'), null, 'dlCleared'); });
+
+  /* ---------- TV offers (settings) ---------- */
+  var offers = {};
+  function ofRow(o) {
+    return '<div class="of-row"' + (o.id ? ' data-id="' + esc(o.id) + '"' : '') + '>' +
+      '<div class="of-pic"><img class="of-img" src="' + esc(o.img || '') + '" alt=""' + (o.img ? '' : ' hidden') + '>' +
+        '<label class="btn btn-ghost btn-sm"><span>' + esc(t('ofImgPick')) + '</span><input type="file" accept="image/*" class="of-file" hidden></label>' +
+        '<button type="button" class="link-btn of-imgrm"' + (o.img ? '' : ' hidden') + '>' + esc(t('ofImgRm')) + '</button></div>' +
+      '<div class="of-fields"><input type="text" class="of-t" maxlength="60" placeholder="' + esc(t('ofTitle')) + '" value="' + esc(o.t || '') + '">' +
+        '<input type="text" class="of-d" maxlength="120" placeholder="' + esc(t('ofDetail')) + '" value="' + esc(o.dt || '') + '">' +
+        '<input type="text" class="of-p" maxlength="20" placeholder="' + esc(t('ofPrice')) + '" value="' + esc(o.p || '') + '">' +
+        '<label class="check"><input type="checkbox" class="of-on"' + (o.on === false ? '' : ' checked') + '><span>' + esc(t('ofOn')) + '</span></label></div>' +
+      '<button type="button" class="btn btn-danger btn-sm" data-rm>&times;</button></div>';
+  }
+  function fillOffers() {
+    if (document.activeElement && $('s-of-list').contains(document.activeElement)) return;
+    var L = VQ.toList(offers).sort(function (a, b) { return (a.o || 0) - (b.o || 0); });
+    $('s-of-list').innerHTML = L.map(ofRow).join('');
+    $('s-of-add').hidden = L.length >= 6;
+  }
+  $('s-of-add').addEventListener('click', function () {
+    if ($('s-of-list').querySelectorAll('.of-row').length >= 6) { VQ.toast(t('ofMax')); return; }
+    $('s-of-list').insertAdjacentHTML('beforeend', ofRow({}));
+    $('s-of-add').hidden = $('s-of-list').querySelectorAll('.of-row').length >= 6;
+  });
+  $('s-of-list').addEventListener('change', function (e) {
+    if (!e.target.classList.contains('of-file')) return;
+    var row = e.target.closest('.of-row'), file = e.target.files[0]; if (!file) return;
+    VQ.resizeImage(file, 640, 'jpeg').then(function (url) {
+      var im = row.querySelector('.of-img'); im.src = url; im.hidden = false; row.querySelector('.of-imgrm').hidden = false;
+    }).catch(fail);
+  });
+  $('s-of-list').addEventListener('click', function (e) {
+    if (!e.target.classList.contains('of-imgrm')) return;
+    var row = e.target.closest('.of-row'), im = row.querySelector('.of-img');
+    im.removeAttribute('src'); im.hidden = true; e.target.hidden = true;
+  });
+  function offersUpd() {
+    var out = {}, n = 0;
+    $('s-of-list').querySelectorAll('.of-row').forEach(function (r) {
+      var ti = r.querySelector('.of-t').value.trim(); if (!ti) return;
+      var id = r.getAttribute('data-id') || base.child('pub/offers').push().key, im = r.querySelector('.of-img');
+      out[id] = { t: ti, dt: r.querySelector('.of-d').value.trim(), p: r.querySelector('.of-p').value.trim(), on: r.querySelector('.of-on').checked, o: n++ };
+      if (!im.hidden && /^data:image\//.test(im.getAttribute('src') || '')) out[id].img = im.getAttribute('src');
+    });
+    return Object.keys(out).length ? out : null;
+  }
+
+  /* ---------- branches of the same business, live ---------- */
+  var brGroup = null, brRefs = [], brData = {};
+  function watchBranches() {
+    var g = acct && acct.group || null, mgr = role === 'manager' || role === 'owner';
+    $('tab-branches').hidden = !(g && mgr);
+    if (g === brGroup) return;
+    brRefs.forEach(function (r) { r.off(); }); brRefs = []; brData = {}; brGroup = g;
+    if (!g || !mgr) { if (tab === 'branches') document.querySelector('.tab[data-tab=queue]').click(); return; }
+    var gr = db.ref('groups/' + g + '/slugs'); brRefs.push(gr);
+    gr.on('value', function (s) {
+      var want = Object.keys(s.val() || {});
+      want.forEach(function (k) {
+        if (brData[k]) return;
+        var d = brData[k] = { profile: null, q: {}, bk: {}, delay: {} };
+        var b = db.ref('biz/' + k + '/pub');
+        var refs = [b.child('profile'), b.child('q'), b.child('state/delay'), b.child('bk').orderByChild('d').equalTo(VQ.dayKey())];
+        refs[0].on('value', function (x) { d.profile = x.val(); renderBranches(); }, function () {});
+        refs[1].on('value', function (x) { d.q = x.val() || {}; renderBranches(); }, function () {});
+        refs[2].on('value', function (x) { d.delay = x.val() || {}; renderBranches(); }, function () {});
+        refs[3].on('value', function (x) { d.bk = x.val() || {}; renderBranches(); }, function () {});
+        brRefs = brRefs.concat(refs);
+      });
+    }, function () {});
+  }
+  function brOpen(p) {
+    if (!p || !p.hours) return '';
+    var now = new Date(), m = now.getHours() * 60 + now.getMinutes(), h = B.dayHours(p, VQ.dayKey());
+    return h && m >= h.o && m < h.c ? 'open' : 'closed';
+  }
+  function renderBranches() {
+    if (tab !== 'branches') return;
+    var keys = Object.keys(brData).filter(function (k) { return brData[k].profile; });
+    keys.sort(function (a, b) { return a === slug ? -1 : b === slug ? 1 : VQ.bizName(brData[a].profile).localeCompare(VQ.bizName(brData[b].profile)); });
+    var tot = { w: 0, c: 0, b: 0 };
+    var rows = keys.map(function (k) {
+      var d = brData[k], q = VQ.toList(d.q), w = q.filter(function (e) { return e.st !== 'c'; }).length, c = q.filter(function (e) { return e.st === 'c'; }).length;
+      var bk = VQ.toList(d.bk).filter(function (b) { return (b.st || 'ok') !== 'x'; }).length;
+      tot.w += w; tot.c += c; tot.b += bk;
+      var o = brOpen(d.profile), dls = [];
+      Object.keys(d.delay).forEach(function (x) { if (dlValid(d.delay[x])) dls.push(t('lateBtn', { m: d.delay[x].m })); });
+      return '<tr' + (k === slug ? ' class="br-me"' : '') + '><td data-l="' + esc(t('brName')) + '"><b>' + esc(VQ.bizName(d.profile)) + '</b></td>' +
+        '<td data-l="' + esc(t('brOpen')) + '">' + (o ? '<span class="pill ' + (o === 'open' ? 'ok' : 'bad') + '">' + esc(t(o === 'open' ? 'openNow' : 'closedNow', { time: B.fmtClock((B.dayHours(d.profile, VQ.dayKey()) || {}).c || 0) })) + '</span>' : '—') + '</td>' +
+        '<td data-l="' + esc(t('brWaiting')) + '"><b>' + w + '</b></td><td data-l="' + esc(t('brServing')) + '">' + c + '</td>' +
+        '<td data-l="' + esc(t('brBk')) + '">' + bk + '</td>' +
+        '<td data-l="' + esc(t('brDelay')) + '">' + (dls.length ? '<span class="pill warn">⏱ ' + esc(dls.join(', ')) + '</span>' : '<span class="muted">' + esc(t('brNone')) + '</span>') + '</td>' +
+        '<td class="acts-cell"><a class="btn btn-sm btn-ghost" target="_blank" rel="noopener" href="' + esc(VQ.customerUrl(k)) + '">' + esc(t('brOpenPage')) + '</a></td></tr>';
+    });
+    if (keys.length > 1) rows.push('<tr class="br-total"><td data-l=""><b>' + esc(t('brTotal')) + '</b></td><td></td><td data-l="' + esc(t('brWaiting')) + '"><b>' + tot.w + '</b></td><td data-l="' + esc(t('brServing')) + '"><b>' + tot.c + '</b></td><td data-l="' + esc(t('brBk')) + '"><b>' + tot.b + '</b></td><td></td><td></td></tr>');
+    $('br-body').innerHTML = rows.join('') || '<tr><td colspan="7" class="empty-row">' + esc(t('loading')) + '</td></tr>';
+  }
+  setInterval(function () { if (tab === 'branches') renderBranches(); }, 60000);
 
   /* ---------- bookings (spas, beauty centers) ---------- */
   var B = VQ.book;
@@ -1693,7 +1906,7 @@
         (showTeam ? '<td data-l="' + esc(t('colTeam')) + '">' + esc(bkTeamName(b.tm) || '—') + '</td>' : '') +
         '<td data-l="' + esc(t('bkCode')) + '" class="ltr">' + esc(b.code || '') + '</td>' +
         '<td data-l="' + esc(t('colSource')) + '"><span class="pill">' + esc(t(b.src === 'web' ? 'bkFromWeb' : 'bkFromStaff')) + '</span></td>' +
-        '<td data-l="' + esc(t('colStatus')) + '"><span class="pill ' + pillCls + '">' + esc(stText) + '</span></td>' +
+        '<td data-l="' + esc(t('colStatus')) + '"><span class="pill ' + pillCls + '">' + esc(stText) + '</span>' + (st === 'ok' && b.late ? ' <span class="pill warn">' + esc(t('lateTag', { m: b.late })) + '</span>' : '') + '</td>' +
         '<td class="acts-cell"><div class="acts">' + acts + '</div></td></tr>';
     }).join('') : '<tr><td colspan="8" class="empty-row">' + esc(t('bkNoneDay')) + '</td></tr>';
     renderBkForm(); renderWl();
@@ -1761,7 +1974,7 @@
         var lv = loyalVisitNo(p.phone); if (lv) upd['pub/q/' + qid].lv = lv;
         upd['priv/q/' + qid] = { name: p.name || '', phone: p.phone || '', addr: '', note: p.note || '', by: userEmail };
         upd['pub/bk/' + id + '/st'] = 'arr';
-        return base.update(upd).then(function () { VQ.toast(t('bkArrivedToast', { tk: tk })); });
+        return save(upd).then(function () { VQ.toast(t('bkArrivedToast', { tk: tk })); });
       }).catch(fail);
       return;
     }

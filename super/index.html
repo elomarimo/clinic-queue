@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261215i">
+<link rel="stylesheet" href="../assets/vq.css?v=20261216a">
 <style>
   :root { --brand: #111111; --accent: #F08A24; }
   .create-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
@@ -98,7 +98,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261215i"></script>
+<script src="../assets/vq.js?v=20261216a"></script>
 <script>
 (function () {
   'use strict';
@@ -166,7 +166,8 @@
           '<a href="' + esc(VQ.siteUrl('admin/?b=' + encodeURIComponent(slug))) + '" target="_blank" rel="noopener">' + esc(t('bOpenAdmin')) + '</a> · ' +
           '<a href="' + esc(cust + '&display=1') + '" target="_blank" rel="noopener">' + esc(t('openDisplay')) + '</a></div>' +
           actLine(slug) +
-          '<label class="contact-in"><span>' + esc(t('dContactShort')) + '</span><input type="tel" dir="ltr" data-contact value="' + esc(b.contact || '') + '"></label></div>' +
+          '<label class="contact-in"><span>' + esc(t('dContactShort')) + '</span><input type="tel" dir="ltr" data-contact value="' + esc(b.contact || '') + '"></label>' +
+          '<label class="contact-in" title="' + esc(t('bGroupHelp')) + '"><span>' + esc(t('bGroup')) + '</span><input type="text" dir="ltr" data-group maxlength="30" placeholder="—" value="' + esc(a.group || '') + '"></label></div>' +
         '<div class="ctrl"><label class="small muted">' + esc(t('bPaidUntil')) + ' <input type="date" data-paid value="' + paid + '"></label>' +
           '<button class="btn btn-ghost btn-sm" type="button" data-month>' + esc(t('bAddMonth')) + '</button>' +
           '<button class="btn btn-danger btn-sm" type="button" data-clear>' + esc(t('bClear')) + '</button>' +
@@ -300,6 +301,16 @@
   $('b-list').addEventListener('change', function (e) {
     if (e.target.matches('[data-role]')) {
       db.ref('users/' + e.target.getAttribute('data-role') + '/role').set(e.target.value).then(function () { VQ.toast(t('saved')); }).catch(fail);
+      return;
+    }
+    if (e.target.matches('[data-group]')) {   // branches of one business share a group name
+      var gs = e.target.closest('.biz-row').getAttribute('data-slug'), old = (accts[gs] || {}).group || null;
+      var g = e.target.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '') || null, gu = {};
+      e.target.value = g || '';
+      if (old) gu['groups/' + old + '/slugs/' + gs] = null;
+      if (g) gu['groups/' + g + '/slugs/' + gs] = true;
+      gu['biz/' + gs + '/acct/group'] = g;
+      db.ref().update(gu).then(function () { VQ.toast(t('saved')); }).catch(fail);
       return;
     }
     if (e.target.matches('[data-contact]')) {

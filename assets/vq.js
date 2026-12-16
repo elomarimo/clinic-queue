@@ -531,7 +531,7 @@
     return siteUrl('c/?b=' + encodeURIComponent(slug) + (tk ? '&t=' + encodeURIComponent(tk) : ''));
   }
 
-  function resizeImage(file, max) {
+  function resizeImage(file, max, type) {
     max = max || 256;
     return new Promise(function (resolve, reject) {
       var fr = new FileReader();
@@ -544,7 +544,7 @@
           var c = document.createElement('canvas');
           c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
           c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          resolve(c.toDataURL('image/png'));
+          resolve(type === 'jpeg' ? c.toDataURL('image/jpeg', 0.8) : c.toDataURL('image/png'));
         };
         img.src = fr.result;
       };
@@ -1266,4 +1266,38 @@ Object.assign(VQ.STR.ar, {
   a2S2: 'اضغط «مشاركة»', a2S2b: 'المربع اللي فيه سهم لفوق',
   a2S3: 'اختر «إضافة إلى الشاشة الرئيسية»', a2S3b: 'انزل في القائمة لو ما لقيتها، وبعدين اضغط «إضافة»',
   a2Note: 'فاتح الرابط من واتساب أو إنستغرام؟ اختر أولاً «فتح في Safari».', a2Ok: 'فهمت'
+});
+
+/* ---------- offline, TV offers, running late, delay notice, branches ---------- */
+Object.assign(VQ.STR.en, {
+  offTitle: 'No internet', offSub: 'Keep working: add, call and finish customers as usual. Everything is sent when the internet is back. Do not refresh or close this page.',
+  offBack: 'Internet is back. Your changes are being sent.', offLeave: 'There is no internet. Changes not sent yet will be lost if you leave.',
+  offNeedNet: 'This needs the internet. Try again when it is back.',
+  sOffers: 'TV offers', sOffersHelp: 'Shown at the bottom of the TV screen, one after another. Up to 6.', sOffersOn: 'Show offers on the TV',
+  ofTitle: 'Title', ofDetail: 'Details (optional)', ofPrice: 'Price (optional)', ofImg: 'Picture', ofImgPick: 'Add picture', ofImgRm: 'Remove picture', ofMax: 'Up to 6 offers.', ofOn: 'Show on the TV',
+  lateQ: 'Running late?', lateBtn: '{m} min', lateSent: 'We told {biz} you will be about {m} minutes late.', lateChange: 'Change',
+  lateTag: 'Late ~{m} min', alLate: 'Customer running late',
+  dlBtn: 'Delay notice', dlTitle: 'Tell waiting customers about a delay', dlWho: 'Who is late', dlAll: 'Everyone (the whole place)', dlMins: 'About how late',
+  dlSend: 'Announce', dlClear: 'Clear', dlOn: 'Delay notice on:', dlSince: 'since {time}', dlSent: 'Delay notice sent to waiting customers', dlCleared: 'Delay notice cleared',
+  dlCust: 'We are running about {m} minutes late. Sorry for the wait.', dlCustTm: '{name} is running about {m} minutes late. Sorry for the wait.',
+  dlTv: 'Running about {m} min late', dlAuto: 'It switches off by itself after a while, or press Clear.',
+  tabBranches: 'Branches', brTitle: 'All branches, live', brName: 'Branch', brOpen: 'Now', brWaiting: 'Waiting', brServing: 'Being served', brBk: 'Bookings today', brDelay: 'Delay',
+  brTotal: 'Total', brOpenPage: 'Customer page', brNone: 'No delay', brOther: 'Our other branches', brNote: 'Numbers update live. Served counts and history are inside each branch\'s own admin.',
+  bGroup: 'Branch group', bGroupHelp: 'Same group name = branches of one business (e.g. cocos). Leave empty for none.'
+});
+Object.assign(VQ.STR.ar, {
+  offTitle: 'مافيش إنترنت', offSub: 'كمّل شغلك عادي: زيد الزبائن ونادي عليهم وكمّلهم. كل شي يتبعت أول ما يرجع الإنترنت. لا تعمل تحديث للصفحة ولا تسكرها.',
+  offBack: 'رجع الإنترنت. التغييرات قاعدة تتبعت.', offLeave: 'مافيش إنترنت. التغييرات اللي ما تبعتتش بتضيع لو طلعت.',
+  offNeedNet: 'هذا يحتاج إنترنت. جرّب لما يرجع.',
+  sOffers: 'عروض شاشة التلفزيون', sOffersHelp: 'تظهر أسفل شاشة التلفزيون وحدة ورا وحدة. لين 6 عروض.', sOffersOn: 'اعرض العروض على التلفزيون',
+  ofTitle: 'العنوان', ofDetail: 'التفاصيل (اختياري)', ofPrice: 'السعر (اختياري)', ofImg: 'صورة', ofImgPick: 'زيد صورة', ofImgRm: 'شيل الصورة', ofMax: 'لين 6 عروض.', ofOn: 'يظهر على التلفزيون',
+  lateQ: 'بتتأخر؟', lateBtn: '{m} دقيقة', lateSent: 'بلّغنا {biz} إنك بتتأخر حوالي {m} دقيقة.', lateChange: 'تغيير',
+  lateTag: 'متأخر ~{m} د', alLate: 'زبون بيتأخر',
+  dlBtn: 'إشعار تأخير', dlTitle: 'بلّغ الزبائن اللي يستنوا بالتأخير', dlWho: 'شكون متأخر', dlAll: 'الكل (المكان كامل)', dlMins: 'قداش تقريباً',
+  dlSend: 'أرسل', dlClear: 'إلغاء', dlOn: 'إشعار التأخير شغّال:', dlSince: 'من {time}', dlSent: 'تبعت إشعار التأخير للزبائن', dlCleared: 'تلغى إشعار التأخير',
+  dlCust: 'عندنا تأخير حوالي {m} دقيقة. نعتذروا على الانتظار.', dlCustTm: '{name}: تأخير حوالي {m} دقيقة. نعتذروا على الانتظار.',
+  dlTv: 'تأخير حوالي {m} دقيقة', dlAuto: 'يتسكر وحده بعد شوية، أو اضغط إلغاء.',
+  tabBranches: 'الفروع', brTitle: 'كل الفروع، مباشر', brName: 'الفرع', brOpen: 'الآن', brWaiting: 'يستنوا', brServing: 'قاعد يتخدم', brBk: 'حجوزات اليوم', brDelay: 'تأخير',
+  brTotal: 'المجموع', brOpenPage: 'صفحة الزبائن', brNone: 'مافيش', brOther: 'فروعنا الأخرى', brNote: 'الأرقام تتحدث مباشرة. عدد اللي تخدموا والسجل موجودين في صفحة إدارة كل فرع.',
+  bGroup: 'مجموعة الفروع', bGroupHelp: 'نفس اسم المجموعة = فروع لنفس النشاط (مثلاً cocos). خليه فاضي لو مافيش.'
 });

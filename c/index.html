@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261215i">
+<link rel="stylesheet" href="../assets/vq.css?v=20261216a">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -111,6 +111,7 @@
       <div class="card home-loyal" id="home-loyal" hidden></div>
       <div class="card home-svcs" id="home-svcs" hidden><h2 data-t="hSvcs"></h2><div id="home-svc-list"></div></div>
       <div class="contact-row" id="home-contact" hidden></div>
+      <div class="card branches-card" id="home-branches" hidden><h2 data-t="brOther"></h2><div id="home-br-list"></div></div>
     </section>
 
     <section id="s-book" hidden>
@@ -134,6 +135,11 @@
           <button class="btn btn-ghost" id="bkd-cal" type="button" data-t="bkAddCal"></button>
           <button class="btn btn-ghost" id="bkd-change" type="button" data-t="bkChangeBtn"></button>
         </div>
+        <div class="late-box" id="bkd-late" hidden>
+          <div id="bkd-late-ask"><b data-t="lateQ"></b><div class="late-btns"><button type="button" class="btn btn-sm btn-ghost" data-late="10"></button><button type="button" class="btn btn-sm btn-ghost" data-late="20"></button><button type="button" class="btn btn-sm btn-ghost" data-late="30"></button></div></div>
+          <div id="bkd-late-done" hidden><span id="bkd-late-txt"></span> <button type="button" class="link-btn" id="bkd-late-chg" data-t="lateChange"></button></div>
+        </div>
+        <div class="delay-note" id="bkd-delay" hidden></div>
         <div id="bkd-manage" hidden><button class="btn btn-ghost btn-block bkd-cancel" id="bkd-cancel" type="button" data-t="bkCancelBtn"></button></div>
         <button class="btn btn-block" id="bkd-newbk" type="button" data-t="bkOpenNew" hidden></button>
         <div id="bkd-newbk-gap" hidden></div>
@@ -150,6 +156,7 @@
     </section>
 
     <section id="s-status" hidden>
+      <div class="delay-note" id="my-delay" hidden></div>
       <div class="card status-card">
         <p class="muted" style="margin:0" data-t="yourTicket"></p>
         <div class="ring" id="my-ring"><div class="ring-in"><div class="big-ticket" id="my-tk"></div><span id="ring-sub"></span></div></div>
@@ -218,6 +225,7 @@
       <h1 id="d-name">VQ</h1>
       <div class="disp-clock" id="d-clock"></div>
     </div>
+    <div class="disp-delay" id="d-delay" hidden></div>
     <div class="disp-body">
       <div>
         <div class="disp-label" data-t="nowServing"></div>
@@ -229,12 +237,13 @@
       </div>
     </div>
   </div>
+  <div class="disp-offer" id="d-offer" hidden></div>
   <div class="disp-foot"><span data-t="poweredBy"></span> <img src="../assets/vq-logo.png" alt="VQ"></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261215i"></script>
+<script src="../assets/vq.js?v=20261216a"></script>
 <script>
 (function () {
   'use strict';
@@ -281,6 +290,11 @@
   base.child('pub/team').on('value', function (s) { team = s.val() || {}; render(); }, function () {});
   var stats = {};
   base.child('pub/stats').on('value', function (s) { stats = s.val() || {}; render(); }, function () {});
+  var delays = {};
+  base.child('pub/state/delay').on('value', function (s) { delays = s.val() || {}; render(); }, function () {});
+  setInterval(function () { if (profile && (isDisplay || mode === 'status' || mode === 'booked')) render(); }, 60000);   // delay notices switch off by themselves
+  if (isDisplay) base.child('pub/offers').on('value', function (s) { offers = s.val() || {}; startOffers(); }, function () {});
+  else loadBranches();
   base.child('pub/q').on('value', function (s) { queue = s.val() || {}; loaded.q = true; render(); }, function () { loaded.q = true; render(); });
 
   // Restore the ticket this phone was tracking
@@ -355,6 +369,7 @@
     if (me.lv) VQ.setStored('vq_lv_' + slug, String(me.lv));
     show('s-status');
     $('my-tk').textContent = me.tk;
+    showDelay('my-delay', me.st === 'c' ? null : delayFor(me.tm));
     var turn = me.st === 'c';
     document.body.classList.toggle('turn', turn);
     $('turn-box').hidden = !turn;
@@ -379,6 +394,8 @@
       var mins = ahead.reduce(function (s, e) { return s + svcMin(e); }, 0);
       if (profile.perTeam && !lane) mins = Math.ceil(mins / Math.max(1, onTeamCount()));
       if (!profile.perTeam && stats.gap) mins = ahead.length * stats.gap;   // one shared line: learned time between calls
+      var myDl = delayFor(me.tm);
+      if (myDl) mins += myDl.m;
       $('my-pos').textContent = ahead.length;
       mins = Math.round(mins);
       if (mins < 3) { $('my-eta').textContent = t('estNow'); $('my-wait').textContent = ''; }
@@ -422,7 +439,70 @@
     $('g-count').textContent = w.length;
   }
 
+  /* ---------- delay notice from staff ("we're running 20 minutes late") ---------- */
+  function delayValid(x) {
+    if (!x || !x.m || x.d !== VQ.dayKey()) return false;
+    return Date.now() - (x.t || 0) < Math.max(30, x.m * 2) * 60000;   // switches off by itself after a while
+  }
+  function delayFor(tm) {
+    if (tm && tm !== '_' && delayValid(delays[tm])) return { m: delays[tm].m, tm: tm };
+    if (delayValid(delays._all)) return { m: delays._all.m };
+    return null;
+  }
+  function delayText(x) {
+    return x.tm && teamName(x.tm) ? t('dlCustTm', { name: teamName(x.tm), m: x.m }) : t('dlCust', { m: x.m });
+  }
+  function showDelay(el, x) { $(el).hidden = !x; if (x) $(el).textContent = '⏱ ' + delayText(x); }
+
+  /* ---------- TV: rotating offers at the bottom ---------- */
+  var offers = {}, offerIdx = 0, offerTimer = null;
+  function offerList() { return VQ.toList(offers).filter(function (o) { return o.t && o.on !== false; }).sort(function (a, b) { return (a.o || 0) - (b.o || 0); }); }
+  function startOffers() { clearInterval(offerTimer); offerIdx = 0; showOffer(); offerTimer = setInterval(function () { offerIdx++; showOffer(); }, 9000); }
+  function showOffer() {
+    var L = offerList(), el = $('d-offer');
+    document.body.classList.toggle('has-offers', L.length > 0);
+    if (!L.length) { el.hidden = true; return; }
+    var o = L[offerIdx % L.length];
+    el.hidden = false;
+    el.innerHTML = (o.img ? '<img src="' + esc(o.img) + '" alt="">' : '') +
+      '<div class="of-txt"><b>' + esc(o.t) + '</b>' + (o.dt ? '<span>' + esc(o.dt) + '</span>' : '') + '</div>' +
+      (o.p ? '<div class="of-price">' + esc(o.p) + '</div>' : '') +
+      (L.length > 1 ? '<div class="of-dots">' + L.map(function (x, i) { return '<i' + (i === offerIdx % L.length ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' : '');
+    el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
+  }
+
+  /* ---------- other branches of the same business ---------- */
+  var branches = [];
+  function loadBranches() {
+    base.child('acct/group').once('value').then(function (s) {
+      var g = s.val(); if (!g) return null;
+      return db.ref('groups/' + g + '/slugs').once('value').then(function (x) {
+        var sl = Object.keys(x.val() || {}).filter(function (k) { return k !== slug; }).slice(0, 12);
+        return Promise.all(sl.map(function (k) {
+          return db.ref('biz/' + k + '/pub/profile').once('value').then(function (p) { var v = p.val(); return v ? { slug: k, p: v } : null; }).catch(function () { return null; });
+        }));
+      });
+    }).then(function (list) { branches = (list || []).filter(Boolean); render(); }).catch(function () {});
+  }
+  function openTxt(p) {
+    if (!p.hours) return '';
+    var now = new Date(), m = now.getHours() * 60 + now.getMinutes(), h = B.dayHours(p, VQ.dayKey());
+    return h && m >= h.o && m < h.c ? t('openNow', { time: B.fmtClock(h.c) }) : t('closedNow');
+  }
+  function renderBranches() {
+    $('home-branches').hidden = !branches.length;
+    $('home-br-list').innerHTML = branches.map(function (b) {
+      var ot = openTxt(b.p);
+      return '<a class="br-row" href="./?b=' + encodeURIComponent(b.slug) + '"><img src="' + esc(b.p.logo || '../assets/vq-logo.png') + '" alt=""><span><b>' + esc(VQ.bizName(b.p)) + '</b>' +
+        (ot ? '<small>' + esc(ot) + '</small>' : '') + '</span><em aria-hidden="true">›</em></a>';
+    }).join('');
+  }
+
   function renderDisplay() {
+    var dl = [];
+    if (delayValid(delays._all)) dl.push(t('dlTv', { m: delays._all.m }));
+    Object.keys(delays).forEach(function (k) { if (k !== '_all' && delayValid(delays[k]) && teamName(k)) dl.push(teamName(k) + ': ' + t('dlTv', { m: delays[k].m })); });
+    $('d-delay').hidden = !dl.length; $('d-delay').textContent = '⏱ ' + dl.join('  ·  ');
     var c = called();
     var now = Date.now();
     $('d-serving').innerHTML = c.length ? c.slice(0, 8).map(function (e) {
@@ -528,7 +608,7 @@
   var trackOpen = false;
   function renderEntry() {
     if (pendingBook && bookingOn()) { pendingBook = false; startBook(); return; }
-    renderA2Bar();
+    renderA2Bar(); renderBranches();
     var on = bookingOn();
     if ($('tk-err').textContent) trackOpen = true;
     $('home-tiles').hidden = !on;
@@ -806,7 +886,7 @@
   /* Cancel my booking (also used when moving it): needs the secret key saved on this phone */
   function cancelUpd(upd, id, b, movedTo) {
     upd['pub/bk/' + id + '/st'] = 'x';
-    upd['pub/bk/' + id + '/cx'] = tokOf(id);
+    if (!b.cx) upd['pub/bk/' + id + '/cx'] = tokOf(id);
     upd['pub/bk/' + id + '/by'] = 'c';
     if (movedTo) upd['pub/bk/' + id + '/mv'] = movedTo;
     B.lockKeys(b.s, b.e - b.s).forEach(function (k) {
@@ -853,6 +933,8 @@
     $('bkd-call').innerHTML = late + (ph ? esc(t('bkCallToChange')) + ' <a class="ltr" href="tel:' + esc(ph.replace(/[^\d+]/g, '')) + '"><b>' + esc(ph) + '</b></a>' : esc(t('bkContactToChange')));
     $('bkd-cal').hidden = st !== 'ok';
     $('bkd-change').hidden = !manage;
+    renderLate(b, st);
+    showDelay('bkd-delay', st === 'ok' && b.d === VQ.dayKey() ? delayFor(b.tm) : null);
     var showA2 = st === 'ok' && !standalone();
     $('a2hs').hidden = !showA2;
     if (showA2) {
@@ -863,6 +945,29 @@
     }
   }
   $('a2hs-btn').addEventListener('click', a2Install);
+
+  /* "I'm running late": only on the day, from 3 hours before until 1 hour after the start */
+  var lateEdit = false;
+  function renderLate(b, st) {
+    var start = B.dateOf(b.d).getTime() + b.s * 60000, now = Date.now();
+    var can = st === 'ok' && !!tokOf(myBk) && b.d === VQ.dayKey() && now > start - 3 * 3600000 && now < start + 3600000;
+    $('bkd-late').hidden = !can;
+    if (!can) return;
+    var done = !!b.late && !lateEdit;
+    $('bkd-late-ask').hidden = done; $('bkd-late-done').hidden = !done;
+    if (done) $('bkd-late-txt').textContent = '✓ ' + t('lateSent', { biz: VQ.bizName(profile), m: b.late });
+    $('bkd-late').querySelectorAll('[data-late]').forEach(function (x) { x.textContent = t('lateBtn', { m: x.getAttribute('data-late') }); x.classList.toggle('on', +x.getAttribute('data-late') === b.late); });
+  }
+  $('bkd-late').addEventListener('click', function (e) {
+    if (e.target.id === 'bkd-late-chg') { lateEdit = true; renderBooked(); return; }
+    var x = e.target.closest('[data-late]'), b = myBkData; if (!x || !b) return;
+    var upd = {}, id = myBk;
+    if (!b.cx) upd['pub/bk/' + id + '/cx'] = tokOf(id);
+    upd['pub/bk/' + id + '/late'] = +x.getAttribute('data-late');
+    upd['pub/bk/' + id + '/lt'] = Date.now();
+    x.disabled = true;
+    base.update(upd).then(function () { lateEdit = false; renderBooked(); }).catch(function () { VQ.toast(t('actionFailed'), true); }).then(function () { x.disabled = false; });
+  });
   $('bkd-cal').addEventListener('click', function () {
     var b = myBkData; if (!b) return;
     var title = (services[b.svc] ? VQ.svcName(services[b.svc]) + ' - ' : '') + VQ.bizName(profile);
