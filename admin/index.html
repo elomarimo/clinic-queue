@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261216b">
+<link rel="stylesheet" href="../assets/vq.css?v=20261216c">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -427,7 +427,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261216b"></script>
+<script src="../assets/vq.js?v=20261216c"></script>
 <script>
 (function () {
   'use strict';
@@ -642,18 +642,21 @@
     clearTimeout(offTimer);
     if (up) {
       if (everOnline && !online) VQ.toast(t('offBack'));
-      online = true; everOnline = true; $('off-bar').hidden = true; return;
+      online = true; everOnline = true; netDoubt = 0; $('off-bar').hidden = true; return;
     }
     if (!everOnline) return;   // still connecting after opening the page
     offTimer = setTimeout(function () { online = false; $('off-bar').hidden = false; }, 2500);
   }
+  // the browser knows at once when the computer itself loses the network
+  window.addEventListener('offline', function () { if (everOnline) { clearTimeout(offTimer); online = false; $('off-bar').hidden = false; } });
   window.addEventListener('beforeunload', function (e) { if (!online) { e.preventDefault(); e.returnValue = t('offLeave'); return t('offLeave'); } });
-  /* Save now; when offline don't wait for the server (it is sent later) */
+  var netDoubt = 0;   // the server stopped answering a moment ago
+  function isOnline() { return online && navigator.onLine !== false && Date.now() - netDoubt > 20000; }
+  /* Save now; never wait more than 3 seconds for the server (without internet it is sent later) */
   function save(upd) {
     var p = base.update(upd);
-    if (online) return p;
-    p.catch(fail);
-    return Promise.resolve();
+    if (!isOnline()) { p.catch(fail); return Promise.resolve(); }
+    return Promise.race([p, new Promise(function (r) { setTimeout(r, 3000); })]);
   }
 
   function svcList() { return VQ.toList(services); }
@@ -711,23 +714,32 @@
   /* Next automatic ticket number (restarts each day). In manual mode the fallback is used. */
   function nextTicket(fallback) {
     if (profile.ticketMode === 'manual') return Promise.resolve(String(fallback || '').toUpperCase());
-    if (!online) {   // no internet: count on this device (the server cannot be asked)
+    function fmt(n) { return (profile.prefix || '') + (n < 10 ? '00' : n < 100 ? '0' : '') + n; }
+    function local() {   // no internet: count on this device (the server cannot be asked)
       var d0 = VQ.dayKey(), n0 = (stateNow.day === d0 ? +stateNow.counter || 0 : 0);
       entries().forEach(function (e) { var m = String(e.tk).match(/(\d+)$/); if (m && e.t && VQ.dayKey(e.t) === d0) n0 = Math.max(n0, +m[1]); });
       n0++;
       stateNow.day = d0; stateNow.counter = n0;
-      base.child('pub/state').update({ day: d0, counter: n0 }).catch(fail);
-      return Promise.resolve((profile.prefix || '') + (n0 < 10 ? '00' : n0 < 100 ? '0' : '') + n0);
+      base.child('pub/state').update({ day: d0, counter: n0 }).catch(function () {});
+      return fmt(n0);
     }
-    return base.child('pub/state').transaction(function (cur) {
-      cur = cur || {};
-      var d = VQ.dayKey();
-      if (cur.day !== d) { cur.day = d; cur.counter = 0; }
-      cur.counter = (cur.counter || 0) + 1;
-      return cur;
-    }).then(function (res) {
-      var n = res.snapshot.val().counter;
-      return (profile.prefix || '') + (n < 10 ? '00' : n < 100 ? '0' : '') + n;
+    if (!isOnline()) return Promise.resolve(local());
+    // ask the server; if it doesn't answer within 2.5 seconds (internet just dropped), count on this device
+    return new Promise(function (resolve) {
+      var done = false;
+      var timer = setTimeout(function () { if (!done) { done = true; netDoubt = Date.now(); resolve(local()); } }, 2500);
+      base.child('pub/state').transaction(function (cur) {
+        cur = cur || {};
+        var d = VQ.dayKey();
+        if (cur.day !== d) { cur.day = d; cur.counter = 0; }
+        cur.counter = (cur.counter || 0) + 1;
+        return cur;
+      }, undefined, false).then(function (res) {
+        if (done) return;
+        done = true; clearTimeout(timer);
+        var v = res.snapshot.val() || {}; stateNow.day = v.day; stateNow.counter = v.counter;
+        resolve(fmt(v.counter));
+      }).catch(function () { if (!done) { done = true; clearTimeout(timer); resolve(local()); } });
     });
   }
 
