@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261216a">
+<link rel="stylesheet" href="../assets/vq.css?v=20261216b">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -224,6 +224,7 @@
       <img id="d-logo" src="../assets/vq-logo.png" alt="">
       <h1 id="d-name">VQ</h1>
       <div class="disp-clock" id="d-clock"></div>
+      <button class="lang-btn disp-lang" type="button"></button>
     </div>
     <div class="disp-delay" id="d-delay" hidden></div>
     <div class="disp-body">
@@ -243,7 +244,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261216a"></script>
+<script src="../assets/vq.js?v=20261216b"></script>
 <script>
 (function () {
   'use strict';
@@ -260,7 +261,7 @@
 
   VQ.setLang(VQ.getLang());
   VQ.bindLangButtons();
-  VQ.onLang(function () { render(); });
+  VQ.onLang(function () { render(); if (isDisplay) showOffer(); });
 
   var screens = ['s-loading', 's-missing', 's-off', 's-enter', 's-status', 's-done', 's-general', 's-book', 's-booked'];
   function show(id) {
@@ -456,17 +457,18 @@
 
   /* ---------- TV: rotating offers at the bottom ---------- */
   var offers = {}, offerIdx = 0, offerTimer = null;
-  function offerList() { return VQ.toList(offers).filter(function (o) { return o.t && o.on !== false; }).sort(function (a, b) { return (a.o || 0) - (b.o || 0); }); }
+  function offerList() { return VQ.toList(offers).filter(function (o) { return (o.t || o.te) && o.on !== false; }).sort(function (a, b) { return (a.o || 0) - (b.o || 0); }); }
   function startOffers() { clearInterval(offerTimer); offerIdx = 0; showOffer(); offerTimer = setInterval(function () { offerIdx++; showOffer(); }, 9000); }
   function showOffer() {
     var L = offerList(), el = $('d-offer');
     document.body.classList.toggle('has-offers', L.length > 0);
     if (!L.length) { el.hidden = true; return; }
-    var o = L[offerIdx % L.length];
+    var o = L[offerIdx % L.length], en = VQ.getLang() === 'en';
+    var ti = en ? (o.te || o.t) : (o.t || o.te), de = en ? (o.de || o.dt) : (o.dt || o.de);   // Arabic and English text, each falls back to the other
     el.hidden = false;
     el.innerHTML = (o.img ? '<img src="' + esc(o.img) + '" alt="">' : '') +
-      '<div class="of-txt"><b>' + esc(o.t) + '</b>' + (o.dt ? '<span>' + esc(o.dt) + '</span>' : '') + '</div>' +
-      (o.p ? '<div class="of-price">' + esc(o.p) + '</div>' : '') +
+      '<div class="of-txt"><b>' + esc(ti) + '</b>' + (de ? '<span>' + esc(de) + '</span>' : '') + '</div>' +
+      (o.p ? '<div class="of-price" dir="auto">' + esc(o.p) + '</div>' : '') +
       (L.length > 1 ? '<div class="of-dots">' + L.map(function (x, i) { return '<i' + (i === offerIdx % L.length ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' : '');
     el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
   }

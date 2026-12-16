@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261216a">
+<link rel="stylesheet" href="../assets/vq.css?v=20261216b">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -367,7 +367,7 @@
             </div>
             <div class="card">
               <h2 data-t="sOffers"></h2>
-              <p class="muted small" data-t="sOffersHelp" style="margin-top:0"></p>
+              <p class="muted small" style="margin-top:0"><span data-t="sOffersHelp"></span> <span data-t="ofLangHelp"></span></p>
               <div id="s-of-list"></div>
               <button class="btn btn-ghost btn-sm" type="button" id="s-of-add" data-t="sAdd"></button>
             </div>
@@ -427,7 +427,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261216a"></script>
+<script src="../assets/vq.js?v=20261216b"></script>
 <script>
 (function () {
   'use strict';
@@ -1775,8 +1775,10 @@
       '<div class="of-pic"><img class="of-img" src="' + esc(o.img || '') + '" alt=""' + (o.img ? '' : ' hidden') + '>' +
         '<label class="btn btn-ghost btn-sm"><span>' + esc(t('ofImgPick')) + '</span><input type="file" accept="image/*" class="of-file" hidden></label>' +
         '<button type="button" class="link-btn of-imgrm"' + (o.img ? '' : ' hidden') + '>' + esc(t('ofImgRm')) + '</button></div>' +
-      '<div class="of-fields"><input type="text" class="of-t" maxlength="60" placeholder="' + esc(t('ofTitle')) + '" value="' + esc(o.t || '') + '">' +
-        '<input type="text" class="of-d" maxlength="120" placeholder="' + esc(t('ofDetail')) + '" value="' + esc(o.dt || '') + '">' +
+      '<div class="of-fields"><div class="of-2"><input type="text" class="of-t" dir="rtl" maxlength="60" placeholder="' + esc(t('ofTitleAr')) + '" value="' + esc(o.t || '') + '">' +
+        '<input type="text" class="of-te" dir="ltr" maxlength="60" placeholder="' + esc(t('ofTitleEn')) + '" value="' + esc(o.te || '') + '"></div>' +
+        '<div class="of-2"><input type="text" class="of-d" dir="rtl" maxlength="120" placeholder="' + esc(t('ofDetailAr')) + '" value="' + esc(o.dt || '') + '">' +
+        '<input type="text" class="of-de" dir="ltr" maxlength="120" placeholder="' + esc(t('ofDetailEn')) + '" value="' + esc(o.de || '') + '"></div>' +
         '<input type="text" class="of-p" maxlength="20" placeholder="' + esc(t('ofPrice')) + '" value="' + esc(o.p || '') + '">' +
         '<label class="check"><input type="checkbox" class="of-on"' + (o.on === false ? '' : ' checked') + '><span>' + esc(t('ofOn')) + '</span></label></div>' +
       '<button type="button" class="btn btn-danger btn-sm" data-rm>&times;</button></div>';
@@ -1807,9 +1809,9 @@
   function offersUpd() {
     var out = {}, n = 0;
     $('s-of-list').querySelectorAll('.of-row').forEach(function (r) {
-      var ti = r.querySelector('.of-t').value.trim(); if (!ti) return;
+      var ti = r.querySelector('.of-t').value.trim(), te = r.querySelector('.of-te').value.trim(); if (!ti && !te) return;
       var id = r.getAttribute('data-id') || base.child('pub/offers').push().key, im = r.querySelector('.of-img');
-      out[id] = { t: ti, dt: r.querySelector('.of-d').value.trim(), p: r.querySelector('.of-p').value.trim(), on: r.querySelector('.of-on').checked, o: n++ };
+      out[id] = { t: ti, te: te, dt: r.querySelector('.of-d').value.trim(), de: r.querySelector('.of-de').value.trim(), p: r.querySelector('.of-p').value.trim(), on: r.querySelector('.of-on').checked, o: n++ };
       if (!im.hidden && /^data:image\//.test(im.getAttribute('src') || '')) out[id].img = im.getAttribute('src');
     });
     return Object.keys(out).length ? out : null;

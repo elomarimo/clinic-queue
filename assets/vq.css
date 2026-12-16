@@ -707,3 +707,7 @@ body.display.has-offers .disp { padding-bottom: 22vh; }
 @media (max-width: 560px) { .of-row { grid-template-columns: 1fr auto; } .of-pic { grid-column: 1 / -1; flex-direction: row; align-items: center; flex-wrap: wrap; } }
 .br-tbl tr.br-me td:first-child b::after { content: ' ●'; color: var(--accent); }
 .br-tbl tr.br-total td { border-top: 2px solid var(--line, #E2DDEA); }
+.of-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+@media (max-width: 560px) { .of-2 { grid-template-columns: 1fr; } }
+.disp-head .disp-lang { color: #fff; font-size: 1.8vh; padding: .6vh 1.4vw; opacity: .55; }
+.disp-head .disp-lang:hover { opacity: 1; }
