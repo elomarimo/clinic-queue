@@ -14,7 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261216c">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../assets/vq.css?v=20261216d">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -51,21 +52,51 @@
 </div>
 
 <!-- App -->
-<div id="v-app" hidden>
-  <header class="app-head">
-    <div class="brand"><img id="h-logo" src="../assets/vq-logo.png" alt=""><span id="h-name"></span></div>
-    <span class="live" id="h-live">Live</span>
-    <nav class="tabs" role="tablist">
-      <button class="tab on" type="button" data-tab="queue" data-t="tabQueue"></button>
-      <button class="tab" type="button" data-tab="bookings" data-t="tabBookings" id="tab-bookings" hidden></button>
-      <button class="tab" type="button" data-tab="history" data-t="tabHistory" id="tab-history"></button>
-      <button class="tab" type="button" data-tab="reports" data-t="tabReports" id="tab-reports"></button>
-      <button class="tab" type="button" data-tab="branches" data-t="tabBranches" id="tab-branches" hidden></button>
-      <button class="tab" type="button" data-tab="settings" data-t="tabSettings" id="tab-settings"></button>
-    </nav>
-    <button class="lang-btn" type="button"></button>
-    <button class="head-btn" type="button" data-signout data-t="signOut"></button>
-  </header>
+<div id="v-app" class="vq2" hidden>
+  <nav class="sidenav" role="tablist">
+    <div class="sn-logo"><img id="h-logo" src="../assets/vq-logo.png" alt=""></div>
+    <button class="tab on" type="button" data-tab="queue"><i class="ti ti-layout-dashboard" aria-hidden="true"></i><span data-t="tabToday"></span></button>
+    <button class="tab" type="button" data-tab="bookings" id="tab-bookings" hidden><i class="ti ti-calendar-week" aria-hidden="true"></i><span data-t="tabCalendar"></span></button>
+    <button class="tab" type="button" data-tab="history" id="tab-history"><i class="ti ti-history" aria-hidden="true"></i><span data-t="tabHistory"></span></button>
+    <button class="tab" type="button" data-tab="reports" id="tab-reports"><i class="ti ti-chart-bar" aria-hidden="true"></i><span data-t="tabReports"></span></button>
+    <button class="tab" type="button" data-tab="branches" id="tab-branches" hidden><i class="ti ti-building-store" aria-hidden="true"></i><span data-t="tabBranches"></span></button>
+    <button class="tab" type="button" data-tab="settings" id="tab-settings"><i class="ti ti-settings" aria-hidden="true"></i><span data-t="tabSettings"></span></button>
+    <div class="sn-sp"></div>
+    <button class="sn-btn" type="button" id="b-share"><i class="ti ti-qrcode" aria-hidden="true"></i><span data-t="share"></span></button>
+  </nav>
+
+  <div class="mainc">
+    <header class="hdr2">
+      <div class="h-title"><b id="h-greet"></b><small><span id="h-name"></span><span id="h-sub"></span></small></div>
+      <label class="g-search"><i class="ti ti-search" aria-hidden="true"></i><input type="search" id="g-search" data-tp="searchPh" autocomplete="off"><span class="kbd">/</span></label>
+      <span class="live" id="h-live" title="Live"></span>
+      <button class="hb" type="button" id="b-bell" aria-label="Alerts"><i class="ti ti-bell" aria-hidden="true"></i><span class="hb-n" id="bell-n" hidden></span></button>
+      <button class="hb hb-new" type="button" id="b-new"><i class="ti ti-plus" aria-hidden="true"></i><span data-t="newBtn"></span></button>
+      <button class="lang-btn" type="button"></button>
+      <button class="hb" type="button" data-signout aria-label="Sign out" title="Sign out"><i class="ti ti-logout" aria-hidden="true"></i></button>
+    </header>
+
+    <div class="pop" id="pop-bell" hidden>
+      <div class="pop-h"><b data-t="alertsT"></b><button type="button" class="link-btn" id="al-read" data-t="markRead"></button></div>
+      <button class="btn btn-sm btn-ghost" type="button" id="al-perm" hidden data-t="alTurnOn"></button>
+      <div id="al-list"></div>
+    </div>
+    <div class="pop pop-share" id="pop-share" hidden>
+      <div class="pop-h"><b data-t="share"></b></div>
+      <div class="qr-row">
+        <div class="qr-box" id="qr-main"></div>
+        <div class="links">
+          <p class="muted small" data-t="qrHelp" style="margin:0"></p>
+          <div class="url" id="qr-url"></div>
+        </div>
+      </div>
+      <div class="share-acts">
+        <button class="btn btn-ghost btn-sm" type="button" id="btn-print"><i class="ti ti-printer" aria-hidden="true"></i> <span data-t="printQr"></span></button>
+        <a class="btn btn-ghost btn-sm" id="lnk-display" target="_blank" rel="noopener"><i class="ti ti-device-tv" aria-hidden="true"></i> <span data-t="openDisplay"></span></a>
+        <a class="btn btn-ghost btn-sm" id="lnk-customer" target="_blank" rel="noopener"><i class="ti ti-external-link" aria-hidden="true"></i> <span data-t="openCustomer"></span></a>
+        <button class="btn btn-ghost btn-sm" type="button" id="btn-copy"><i class="ti ti-copy" aria-hidden="true"></i> <span data-t="copyLink"></span></button>
+      </div>
+    </div>
 
   <div class="wrap">
     <div class="off-bar" id="off-bar" hidden role="alert"><strong data-t="offTitle"></strong><span data-t="offSub"></span></div>
@@ -73,78 +104,49 @@
     <div class="al-stack" id="al-stack" aria-live="polite"></div>
     <div class="lock grace" id="grace" hidden><strong data-t="graceTitle"></strong><span id="grace-sub"></span></div>
 
-    <!-- QUEUE -->
+    <!-- TODAY -->
     <section id="p-queue">
-      <div class="stats-row">
-        <div class="stat"><span data-t="waitingStat"></span><b id="s-waiting">0</b></div>
-        <div class="stat"><span data-t="servingStat"></span><b id="s-serving" class="tk">—</b></div>
-        <div class="stat"><span data-t="servedToday"></span><b id="s-served">0</b></div>
-        <div class="stat"><span data-t="avgWaitStat"></span><b id="s-avg">—</b></div>
+      <div class="kpis">
+        <div class="kpi"><span class="ki k1"><i class="ti ti-users" aria-hidden="true"></i></span><div><b id="s-waiting">0</b><span data-t="waitingStat"></span></div></div>
+        <div class="kpi"><span class="ki k2"><i class="ti ti-hourglass-high" aria-hidden="true"></i></span><div><b id="s-avg">—</b><span data-t="kAvg"></span></div></div>
+        <div class="kpi"><span class="ki k3"><i class="ti ti-circle-check" aria-hidden="true"></i></span><div><b id="s-served">0</b><span data-t="servedToday"></span></div></div>
+        <div class="kpi"><span class="ki k4"><i class="ti ti-calendar-event" aria-hidden="true"></i></span><div><b id="s-later">0</b><span id="s-later-l"></span></div></div>
       </div>
-      <div class="admin-grid">
-        <div class="card">
-          <div class="card-head">
-            <h2 data-t="queueTitle"></h2>
-            <span class="muted small" id="q-count"></span>
-            <button class="btn btn-ghost btn-sm" type="button" id="btn-delay">⏱ <span data-t="dlBtn"></span></button>
-            <button class="btn btn-danger btn-sm" type="button" id="btn-reset" data-t="resetQueue"></button>
-          </div>
-          <div class="dl-bar" id="dl-bar" hidden></div>
-          <div class="tbl-wrap">
-            <table class="tbl cards">
-              <thead><tr>
-                <th data-t="colTicket"></th><th data-t="colName"></th><th data-t="colService"></th>
-                <th data-t="colTeam" class="col-team"></th><th data-t="colWaited"></th><th data-t="colStatus"></th><th></th>
-              </tr></thead>
-              <tbody id="q-body"></tbody>
-            </table>
-          </div>
+      <div class="dl-bar" id="dl-bar" hidden></div>
+      <div class="sec">
+        <h2 data-t="servingStat"></h2>
+        <div class="sec-r">
+          <button class="chip2" type="button" id="btn-delay"><i class="ti ti-clock-pause" aria-hidden="true"></i> <span data-t="dlBtn"></span></button>
+          <button class="chip2 danger" type="button" id="btn-reset"><i class="ti ti-trash" aria-hidden="true"></i> <span data-t="resetQueue"></span></button>
         </div>
-
-        <div class="side">
-          <div class="card serve-card" id="serve-card">
-            <h2 data-t="servingStat"></h2>
-            <div id="serve-body"></div>
-          </div>
-
-          <form class="card" id="add-form" novalidate>
-            <h2 data-t="addTitle"></h2>
-            <label class="field" id="f-tk-wrap"><span data-t="ticketManual"></span><input type="text" id="f-tk" dir="ltr" autocomplete="off" style="font-weight:700"></label>
-            <p class="muted small" id="f-tk-auto" data-t="ticketAuto" hidden></p>
-            <label class="field"><span data-t="nameOptional"></span><input type="text" id="f-name" autocomplete="off"></label>
-            <div class="row2">
-              <label class="field"><span data-t="colService"></span><select id="f-svc"></select></label>
-              <label class="field" id="f-tm-wrap"><span data-t="colTeam"></span><select id="f-tm"></select></label>
-            </div>
-            <div class="row2">
-              <label class="field"><span data-t="phoneOptional"></span><input type="tel" id="f-phone" dir="ltr" autocomplete="off"><span class="ns-hint" id="f-phone-hint"></span><span class="cc-hint" id="f-phone-cc"></span></label>
-              <label class="field"><span data-t="addressOptional"></span><input type="text" id="f-addr" autocomplete="off"></label>
-            </div>
-            <label class="field"><span data-t="noteOptional"></span><input type="text" id="f-note" autocomplete="off"></label>
-            <label class="check" style="margin-bottom:12px"><input type="checkbox" id="f-vip"><span data-t="vip"></span></label>
-            <p class="err" id="f-err"></p>
-            <button class="btn btn-accent btn-block" type="submit" id="f-submit" data-t="addToQueue"></button>
-          </form>
-
-          <div class="card">
-            <h2 data-t="customerQr"></h2>
-            <div class="qr-row">
-              <div class="qr-box" id="qr-main"></div>
-              <div class="links">
-                <p class="muted small" data-t="qrHelp" style="margin:0"></p>
-                <div class="url" id="qr-url"></div>
-                <a class="btn btn-ghost btn-sm" id="lnk-customer" target="_blank" rel="noopener" data-t="openCustomer"></a>
-                <a class="btn btn-ghost btn-sm" id="lnk-display" target="_blank" rel="noopener" data-t="openDisplay"></a>
-                <button class="btn btn-ghost btn-sm" type="button" id="btn-print" data-t="printQr"></button>
-              </div>
-            </div>
-          </div>
+      </div>
+      <div class="serving" id="serve-body"></div>
+      <div class="panes" id="panes">
+        <div class="pane">
+          <div class="sec"><h2><span data-t="upNext"></span> <span class="muted" id="q-count"></span></h2>
+            <div class="sec-r" id="q-filter"><button type="button" class="chip2 on" data-f="all" data-t="fAll"></button><button type="button" class="chip2" data-f="walk" data-t="fWalk"></button><button type="button" class="chip2" data-f="bk" data-t="fBk"></button></div></div>
+          <div id="q-body"></div>
+          <div id="later-wrap"><div class="grp" data-t="laterToday"></div><div id="later-list"></div></div>
+        </div>
+        <div class="pane" id="sched-pane">
+          <div class="sec"><h2 data-t="schedTitle"></h2><button class="chip2" type="button" id="go-week" data-t="weekView"></button></div>
+          <div id="sched"></div>
         </div>
       </div>
     </section>
 
-    <!-- BOOKINGS -->
+    <!-- CALENDAR -->
     <section id="p-bookings" hidden>
+      <div class="card wk-card">
+        <div class="sec"><h2 id="wk-title"></h2>
+          <div class="sec-r">
+            <button class="chip2" type="button" id="wk-prev" aria-label="Previous week"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+            <button class="chip2" type="button" id="wk-this" data-t="wkThis"></button>
+            <button class="chip2" type="button" id="wk-next" aria-label="Next week"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+            <button class="hb hb-new" type="button" id="b-newbk"><i class="ti ti-plus" aria-hidden="true"></i><span data-t="fBkOne"></span></button>
+          </div></div>
+        <div class="wk-scroll"><div class="week" id="wk"></div></div>
+      </div>
       <div class="admin-grid">
         <div class="card">
           <div class="card-head" style="flex-wrap:wrap">
@@ -168,26 +170,6 @@
           </div>
         </div>
         <div class="side">
-          <form class="card" id="bk-form" novalidate>
-            <h2 data-t="bkAddTitle"></h2>
-            <label class="field"><span data-t="colService"></span><select id="bkf-svc"></select></label>
-            <label class="field" id="bkf-tm-wrap"><span data-t="colTeam"></span><select id="bkf-tm"></select></label>
-            <div class="row2">
-              <label class="field"><span data-t="historyDate"></span><input type="date" id="bkf-date"></label>
-              <label class="field"><span data-t="colTime"></span><select id="bkf-time"></select></label>
-            </div>
-            <p class="muted small" id="bkf-none" data-t="bkNoTimes" hidden></p>
-            <label class="field"><span data-t="colName"></span><input type="text" id="bkf-name" autocomplete="off"></label>
-            <label class="field"><span data-t="colPhone"></span><input type="tel" id="bkf-phone" dir="ltr" autocomplete="off"><span class="ns-hint" id="bkf-phone-hint"></span><span class="cc-hint" id="bkf-phone-cc"></span></label>
-            <label class="field"><span data-t="bkNote"></span><input type="text" id="bkf-note" autocomplete="off"></label>
-            <p class="err" id="bkf-err"></p>
-            <button class="btn btn-accent btn-block" type="submit" data-t="bkAddTitle"></button>
-          </form>
-          <div class="card" id="al-card">
-            <h2 data-t="alRecent"></h2>
-            <button class="btn btn-sm btn-ghost" type="button" id="al-perm" hidden data-t="alTurnOn"></button>
-            <div id="al-list"></div>
-          </div>
           <div class="card" id="wl-card">
             <h2><span data-t="wlTitle"></span> <span class="muted small" id="wl-count"></span></h2>
             <div id="wl-list"></div>
@@ -377,7 +359,49 @@
       </form>
     </section>
   </div>
+  </div>
 </div>
+
+<div class="drawer-wrap" id="m-new" hidden>
+  <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="nw-h">
+    <div class="dr-h"><h2 id="nw-h" data-t="newTitle"></h2><button class="dr-x" type="button" id="nw-x" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <div class="seg2" id="nw-seg"><button type="button" class="on" data-nm="walk"><i class="ti ti-walk" aria-hidden="true"></i> <span data-t="modeWalk"></span></button><button type="button" data-nm="bk" id="nw-bk"><i class="ti ti-calendar-plus" aria-hidden="true"></i> <span data-t="modeBk"></span></button></div>
+    <form class="nf" id="add-form" novalidate>
+            
+            <label class="field" id="f-tk-wrap"><span data-t="ticketManual"></span><input type="text" id="f-tk" dir="ltr" autocomplete="off" style="font-weight:700"></label>
+            <p class="muted small" id="f-tk-auto" data-t="ticketAuto" hidden></p>
+            <label class="field"><span data-t="nameOptional"></span><input type="text" id="f-name" autocomplete="off"></label>
+            <div class="row2">
+              <label class="field"><span data-t="colService"></span><select id="f-svc"></select></label>
+              <label class="field" id="f-tm-wrap"><span data-t="colTeam"></span><select id="f-tm"></select></label>
+            </div>
+            <div class="row2">
+              <label class="field"><span data-t="phoneOptional"></span><input type="tel" id="f-phone" dir="ltr" autocomplete="off"><span class="ns-hint" id="f-phone-hint"></span><span class="cc-hint" id="f-phone-cc"></span></label>
+              <label class="field"><span data-t="addressOptional"></span><input type="text" id="f-addr" autocomplete="off"></label>
+            </div>
+            <label class="field"><span data-t="noteOptional"></span><input type="text" id="f-note" autocomplete="off"></label>
+            <label class="check" style="margin-bottom:12px"><input type="checkbox" id="f-vip"><span data-t="vip"></span></label>
+            <p class="err" id="f-err"></p>
+            <button class="btn btn-accent btn-block" type="submit" id="f-submit" data-t="addToQueue"></button>
+          </form>
+    <form class="nf" id="bk-form" hidden novalidate>
+            
+            <label class="field"><span data-t="colService"></span><select id="bkf-svc"></select></label>
+            <label class="field" id="bkf-tm-wrap"><span data-t="colTeam"></span><select id="bkf-tm"></select></label>
+            <div class="row2">
+              <label class="field"><span data-t="historyDate"></span><input type="date" id="bkf-date"></label>
+              <label class="field"><span data-t="colTime"></span><select id="bkf-time"></select></label>
+            </div>
+            <p class="muted small" id="bkf-none" data-t="bkNoTimes" hidden></p>
+            <label class="field"><span data-t="colName"></span><input type="text" id="bkf-name" autocomplete="off"></label>
+            <label class="field"><span data-t="colPhone"></span><input type="tel" id="bkf-phone" dir="ltr" autocomplete="off"><span class="ns-hint" id="bkf-phone-hint"></span><span class="cc-hint" id="bkf-phone-cc"></span></label>
+            <label class="field"><span data-t="bkNote"></span><input type="text" id="bkf-note" autocomplete="off"></label>
+            <p class="err" id="bkf-err"></p>
+            <button class="btn btn-accent btn-block" type="submit" data-t="bkAddTitle"></button>
+          </form>
+  </div>
+</div>
+<div class="qmenu" id="q-menu" hidden></div>
 
 <div class="modal" id="m-qr" hidden>
   <div class="card">
@@ -427,7 +451,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261216c"></script>
+<script src="../assets/vq.js?v=20261216d"></script>
 <script>
 (function () {
   'use strict';
@@ -491,8 +515,8 @@
     on(base.child('pub/team'), function (s) { team = s.val() || {}; renderForm(); renderQueue(); });
     on(base.child('pub/q'), function (s) { pubQ = s.val() || {}; renderQueue(); });
     on(base.child('priv/q'), function (s) { privQ = s.val() || {}; renderQueue(); });
-    on(base.child('pub/bk'), function (s) { pubBk = s.val() || {}; buildNs(); queueBkCheck(); });
-    on(base.child('priv/bk'), function (s) { privBk = s.val() || {}; buildNs(); queueBkCheck(); });
+    on(base.child('pub/bk'), function (s) { pubBk = s.val() || {}; buildNs(); queueBkCheck(); renderQueue(); });
+    on(base.child('priv/bk'), function (s) { privBk = s.val() || {}; buildNs(); queueBkCheck(); renderQueue(); });
     on(base.child('pub/lock'), function (s) { locks = s.val() || {}; renderBookings(); renderWl(); });
     on(base.child('sec'), function (s) { secs = s.val() || {}; });
     on(base.child('priv/hist/' + VQ.monthKey()), function (s) { todayHist = s.val() || {}; renderStats(); buildNs(); });
@@ -525,6 +549,10 @@
 
   function renderHeader() {
     $('h-name').textContent = VQ.bizName(profile) || slug;
+    var hr = new Date().getHours();
+    $('h-greet').textContent = t(hr < 12 ? 'gMorning' : 'gEvening');
+    var hh = B.dayHours(profile, VQ.dayKey());
+    $('h-sub').textContent = ' · ' + B.fmtDay(VQ.dayKey(), { weekday: 'long', day: 'numeric', month: 'long' }) + (profile.hours ? ' · ' + (hh ? t('openUntil', { time: B.fmtClock(hh.c) }) : t('closedDay')) : '');
     $('h-logo').src = profile.logo || '../assets/vq-logo.png';
     document.title = (VQ.bizName(profile) || 'VQ') + ' · VQ Admin';
   }
@@ -533,11 +561,12 @@
   document.querySelectorAll('.tab').forEach(function (b) {
     b.addEventListener('click', function () {
       tab = b.getAttribute('data-tab');
-      $('fab-next').hidden = true; window.scrollTo(0, 0);
+      closePops(); $('fab-next').hidden = true; window.scrollTo(0, 0);
+      if (tab === 'queue') renderQueue();
       document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === b); });
       ['queue', 'bookings', 'history', 'reports', 'branches', 'settings'].forEach(function (p) { $('p-' + p).hidden = p !== tab; });
       if (tab === 'branches') renderBranches();
-      if (tab === 'bookings') { pruneLocks(); renderBookings(); alUnread = 0; updateAlBadge(); }
+      if (tab === 'bookings') { pruneLocks(); renderBookings(); }
       if (tab === 'history') loadHistory();
       if (tab === 'reports') loadReport();
       if (tab === 'settings') fillSettings();
@@ -579,7 +608,7 @@
   function addAlert(kind, d, title, body) {
     var a = { n: ++alSeq, kind: kind, d: d, title: title, body: body, at: Date.now(), shown: true };
     alerts.unshift(a); alerts = alerts.slice(0, 20);
-    if (tab !== 'bookings' || document.hidden) { alUnread++; updateAlBadge(); }
+    if ($('pop-bell').hidden || document.hidden) { alUnread++; updateAlBadge(); }
     setTimeout(function () { a.shown = false; renderAlerts(); }, 30000);
     renderAlerts(); chimeAlert();
     if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
@@ -588,8 +617,8 @@
     }
   }
   function updateAlBadge() {
-    if (alUnread > 0) $('tab-bookings').setAttribute('data-count', alUnread > 9 ? '9+' : String(alUnread));
-    else $('tab-bookings').removeAttribute('data-count');
+    $('bell-n').hidden = !(alUnread > 0);
+    $('bell-n').textContent = alUnread > 9 ? '9+' : String(alUnread);
   }
   function alIcon(k) { return k === 'new' ? '📅' : k === 'cancel' ? '✖' : k === 'moved' ? '↻' : k === 'late' ? '⏰' : '⏳'; }
   function renderAlerts() {
@@ -613,12 +642,12 @@
     a.shown = false;
     if (tab !== 'bookings') document.querySelector('.tab[data-tab=bookings]').click();
     if (a.d) { $('bk-date').value = a.d; $('bkf-date').value = a.d; renderBookings(); }
-    renderAlerts(); window.scrollTo(0, 0);
+    closePops(); renderAlerts(); window.scrollTo(0, 0);
   });
   $('al-perm').addEventListener('click', function () {
     try { Notification.requestPermission().then(renderAlerts); } catch (e) { Notification.requestPermission(renderAlerts); }
   });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && tab === 'bookings') { alUnread = 0; updateAlBadge(); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !$('pop-bell').hidden) { alUnread = 0; updateAlBadge(); } });
   function chimeAlert() {
     try {
       alCtx = alCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -702,7 +731,7 @@
       var lv = loyalVisitNo(phoneNow); if (lv) upd['pub/q/' + id].lv = lv;
       upd['priv/q/' + id] = { name: $('f-name').value.trim(), phone: $('f-phone').value.trim(), addr: $('f-addr').value.trim(), note: $('f-note').value.trim(), by: userEmail };
       return save(upd).then(function () {
-        VQ.toast(t('added', { tk: ticket }));
+        VQ.toast(t('added', { tk: ticket })); closeNew();
         waGo(waWin, VQ.waUrl(phoneNow, queueTrackMsg(ticket), profile.cc));
         ['f-tk', 'f-name', 'f-phone', 'f-addr', 'f-note'].forEach(function (f) { $(f).value = ''; }); nsHint('f-phone');
         $('f-vip').checked = false;
@@ -775,9 +804,20 @@
     autoTurnWa(cands[0].id, tm);
   }
 
-  $('q-body').addEventListener('click', function (e) {
+  function qClick(e) {
     var b = e.target.closest('button[data-a]'); if (!b) return;
     var id = b.getAttribute('data-id'), a = b.getAttribute('data-a');
+    if (a === 'menu') { e.stopPropagation(); openQMenu(id, b); return; }
+    $('q-menu').hidden = true;
+    if (a === 'move') { if (locked()) return; act(function (upd) { upd['pub/q/' + id + '/tm'] = b.getAttribute('data-tm') || ''; }); return; }
+    if (a === 'donext') {   // finish this customer and call the next one for the same staff member
+      if (locked()) return;
+      var lane = b.getAttribute('data-tm') || '', rt = rateWaPrep(id), nx = nextFor(lane);
+      act(function (upd, now) { finishUpd(upd, id, 'done', now); if (nx) callUpd(upd, nx.id, lane, now); });
+      if (nx) autoTurnWa(nx.id, lane);
+      if (rt) VQ.waOpen(rt.phone, rateMsg(VQ.monthKey(), id), profile.cc);
+      return;
+    }
     if (a === 'qr') { showTicketQr(id); return; }
     if (a === 'wa') { sendQueueWa(id); return; }
     if (locked()) return;
@@ -790,7 +830,10 @@
     });
     if (a === 'call' || a === 'recall') autoTurnWa(id, pubQ[id] && pubQ[id].tm);
     if (rateTo) VQ.waOpen(rateTo.phone, rateMsg(VQ.monthKey(), id), profile.cc);
-  });
+  }
+  $('q-body').addEventListener('click', qClick);
+  $('serve-body').addEventListener('click', qClick);
+  $('q-menu').addEventListener('click', qClick);
   /* "Ask for a rating automatically": pressing Done opens WhatsApp with the rating link */
   function rateWaPrep(id) {
     var p = privQ[id] || {};
@@ -815,66 +858,218 @@
     });
   });
 
-  /* ---------- queue render ---------- */
+  /* ---------- Today screen ---------- */
+  var qFilter = 'all', gq = '';
+  function qMatch(name, phone, tk, code) {
+    var q = gq.trim().toLowerCase(); if (!q) return true;
+    var digits = q.replace(/\D/g, '');
+    return (String(name || '') + ' ' + String(tk || '') + ' ' + String(code || '')).toLowerCase().indexOf(q) >= 0 || (digits.length >= 3 && String(phone || '').replace(/\D/g, '').indexOf(digits) >= 0);
+  }
+  /* who is next for a staff member: their own waiting customers first, then "anyone" */
+  function nextFor(tm) {
+    var w = waitingList();
+    if (!profile.perTeam || !tm) return w[0] || null;
+    return w.filter(function (e) { return e.tm === tm; })[0] || w.filter(function (e) { return !e.tm; })[0] || null;
+  }
+  function svcMinOf(e) { return services[e.svc] ? +services[e.svc].min || 0 : 0; }
+  function initials(n) { n = String(n || '').trim(); if (!n) return '·'; return n.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
+  function laneTone(tm) { var ids = teamList(false).map(function (m) { return m.id; }), i = ids.indexOf(tm); return i < 0 ? 't0' : 't' + (i % 4 + 1); }
+  function waitingFor(tm) { return waitingList().filter(function (e) { return !profile.perTeam || !tm ? true : e.tm === tm; }); }
+  function serveCard(lane, cur, label) {
+    var nx = nextFor(lane), lock = locked();
+    var head = '<div class="sv-top"><span class="av2 ' + laneTone(lane) + '">' + esc(initials(label)) + '</span><div><b>' + esc(label) + '</b><small>' + esc(t('waitingN', { n: waitingFor(lane).length })) + '</small></div>';
+    var nextLine = '<div class="sv-next">' + (nx ? esc(t('nextLbl')) + ' <b>' + esc(nx.tk) + ' · ' + esc((privQ[nx.id] || {}).name || t('guest')) + '</b>' + (nx.vip && !nx.bk ? ' <span class="tag2 vip">' + esc(t('vip')) + '</span>' : '') : esc(t('noOneWaiting'))) + '</div>';
+    if (!cur) {
+      return '<div class="sv">' + head + '<span class="st2 free">' + esc(t('free')) + '</span></div>' +
+        '<div class="freebox"><i class="ti ti-armchair" aria-hidden="true"></i>' + esc(t('freeSub')) + '</div>' +
+        '<div class="sv-b"><button class="bigb gold" type="button" data-next="' + esc(lane) + '"' + (lock || !nx ? ' disabled' : '') + '><i class="ti ti-player-play" aria-hidden="true"></i> ' + esc(t('callNext')) + '</button></div>' + nextLine + '</div>';
+    }
+    var p = privQ[cur.id] || {}, len = svcMinOf(cur), m = VQ.minsBetween(cur.ct || cur.t, null), over = len && m > len;
+    var pct = len ? Math.min(100, Math.round(m / len * 100)) : 0;
+    return '<div class="sv busy' + (over ? ' over' : '') + '">' + head + '<span class="st2 ' + (over ? 'over' : 'busy') + '">' + esc(t(over ? 'overTime' : 'servingNow')) + '</span></div>' +
+      '<div class="cur"><div class="ring" style="--p:' + (len ? pct : 100) + '"><div>' + m + '<small>' + esc(len ? t('ofMin', { m: len }) : t('minShort')) + '</small></div></div>' +
+      '<div class="cur-t"><div class="tk2">' + esc(cur.tk) + '</div><div class="nm">' + esc(p.name || t('guest')) + '</div><div class="muted small">' + esc(svcLabel(cur.svc)) + '</div>' + (p.phone ? custLink(p.phone) : '') + '</div></div>' +
+      '<div class="sv-b"><button class="bigb" type="button" data-a="donext" data-id="' + cur.id + '" data-tm="' + esc(lane) + '"' + (lock ? ' disabled' : '') + '><i class="ti ti-check" aria-hidden="true"></i> ' + esc(t(nx ? 'doneNext' : 'actDone')) + '</button>' +
+      '<button class="smb" type="button" data-a="menu" data-id="' + cur.id + '" aria-label="More"><i class="ti ti-dots" aria-hidden="true"></i></button></div>' + nextLine + '</div>';
+  }
+  function qRow(e) {
+    var p = privQ[e.id] || {}, b = e.bk && pubBk[e.bk];
+    var tags = (b ? '<span class="tag2 bk"><i class="ti ti-calendar" aria-hidden="true"></i> ' + esc(B.fmtClock(b.s)) + '</span>' : '<span class="tag2 walk">' + esc(t('walkIn')) + '</span>') +
+      (e.vip && !e.bk ? ' <span class="tag2 vip">' + esc(t('vip')) + '</span>' : '');
+    return '<div class="qrow"><div class="when"><b>' + esc(e.tk) + '</b><small>' + VQ.minsBetween(e.t, null) + ' ' + esc(t('minShort')) + '</small></div>' +
+      (profile.perTeam ? '<span class="av2 sm ' + laneTone(e.tm) + '">' + esc(e.tm && teamName(e.tm) ? initials(teamName(e.tm)) : '·') + '</span>' : '') +
+      '<div class="who"><b>' + esc(p.name || t('guest')) + '</b><small>' + esc([svcLabel(e.svc), profile.perTeam ? (teamName(e.tm) || t('anyoneFree')) : ''].filter(Boolean).join(' · ')) + '</small>' + custBits(p.phone) + (p.note ? '<small>' + esc(p.note) + '</small>' : '') + '</div>' +
+      '<div class="tags">' + tags + '</div>' +
+      '<button class="rbtn" type="button" data-a="call" data-id="' + e.id + '"' + (locked() ? ' disabled' : '') + '>' + esc(t('actCall')) + '</button>' +
+      '<button class="smb sm" type="button" data-a="menu" data-id="' + e.id + '" aria-label="More"><i class="ti ti-dots" aria-hidden="true"></i></button></div>';
+  }
+  function laterToday() {
+    if (!bookingOn()) return [];
+    var d = VQ.dayKey();
+    return VQ.toList(pubBk).filter(function (b) { return b.d === d && (b.st || 'ok') === 'ok'; }).sort(function (a, b) { return a.s - b.s; });
+  }
+  function laterRow(b) {
+    var p = privBk[b.id] || {};
+    return '<div class="qrow later"><div class="when"><b>' + esc(B.fmtClock(b.s)) + '</b><small>' + esc(b.code || '') + '</small></div>' +
+      (profile.perTeam ? '<span class="av2 sm ' + laneTone(b.tm) + '">' + esc(bkTeamName(b.tm) ? initials(bkTeamName(b.tm)) : '·') + '</span>' : '') +
+      '<div class="who"><b>' + esc(p.name || t('guest')) + '</b><small>' + esc([svcLabel(b.svc), bkTeamName(b.tm)].filter(Boolean).join(' · ')) + '</small>' + custBits(p.phone) + '</div>' +
+      '<div class="tags">' + (b.late ? '<span class="tag2 late">' + esc(t('lateTag', { m: b.late })) + '</span>' : '<span class="tag2 bk">' + esc(t(b.src === 'web' ? 'bkFromWeb' : 'bkFromStaff')) + '</span>') + '</div>' +
+      '<button class="rbtn pr" type="button" data-b="arr" data-id="' + b.id + '"' + (locked() ? ' disabled' : '') + '>' + esc(t('checkIn')) + '</button>' +
+      (p.phone ? '<button class="smb sm" type="button" data-b="wa" data-id="' + b.id + '" aria-label="WhatsApp"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i></button>' : '') + '</div>';
+  }
   function renderQueue() {
     if (!base) return;
-    var w = waitingList(), c = calledList();
-    var rows = c.concat(w);
-    var showTeam = teamList(false).length > 0;
-    document.querySelectorAll('.col-team').forEach(function (th) { th.hidden = !showTeam; });
-    $('q-count').textContent = rows.length ? rows.length : '';
-    $('q-body').innerHTML = rows.length ? rows.map(function (e) {
-      var p = privQ[e.id] || {};
-      var isC = e.st === 'c';
-      var name = p.name || t('guest');
-      var status = isC ? '<span class="pill called">' + esc(t('servingStat')) + '</span>' : '<span class="pill">' + esc(t('stWaiting')) + '</span>';
-      if (e.vip) status += ' <span class="pill vip">' + esc(t('vip')) + '</span>';
-      var acts = isC
-        ? '<button class="btn btn-sm btn-ghost" type="button" data-a="recall" data-id="' + e.id + '">' + esc(t('actRecall')) + '</button>' +
-          '<button class="btn btn-sm" type="button" data-a="done" data-id="' + e.id + '">' + esc(t('actDone')) + '</button>'
-        : '<button class="btn btn-sm btn-accent" type="button" data-a="call" data-id="' + e.id + '">' + esc(t('actCall')) + '</button>' +
-          '<button class="btn btn-sm btn-ghost" type="button" data-a="skip" data-id="' + e.id + '">' + esc(t('actSkip')) + '</button>';
-      if (p.phone) acts += '<button class="btn btn-sm btn-wa" type="button" data-a="wa" data-id="' + e.id + '">' + esc(t('actWa')) + '</button>';
-      acts += '<button class="btn btn-sm btn-ghost" type="button" data-a="qr" data-id="' + e.id + '">QR</button>';
-      return '<tr>' +
-        '<td data-l="' + esc(t('colTicket')) + '"><span class="tk" style="font-size:17px">' + esc(e.tk) + '</span></td>' +
-        '<td data-l="' + esc(t('colName')) + '">' + esc(name) + custBits(p.phone) + (p.note ? '<div class="muted small">' + esc(p.note) + '</div>' : '') + '</td>' +
-        '<td data-l="' + esc(t('colService')) + '">' + esc(svcLabel(e.svc)) + '</td>' +
-        (showTeam ? '<td data-l="' + esc(t('colTeam')) + '">' + esc(teamName(e.tm) || '—') + '</td>' : '') +
-        '<td data-l="' + esc(t('colWaited')) + '">' + VQ.minsBetween(e.t, isC ? e.ct : null) + ' ' + esc(t('minutes')) + '</td>' +
-        '<td data-l="' + esc(t('colStatus')) + '">' + status + '</td>' +
-        '<td class="acts-cell"><div class="acts">' + acts + '</div></td></tr>';
-    }).join('') : '<tr><td colspan="7" class="empty-row">' + esc(t('queueEmpty')) + '</td></tr>';
-
-    // Now-serving panel
-    var tl = teamList(true);
-    var html = '';
+    var w = waitingList(), c = calledList(), tl = teamList(true);
+    var cards = [];
     if (profile.perTeam && tl.length) {
-      html = tl.map(function (m) {
-        var cur = c.filter(function (x) { return x.tm === m.id; })[0];
-        return '<div class="team-card" style="background:#fff;color:var(--ink)"><div class="who"><b>' + esc(m.name) + '</b>' +
-          (cur ? '<span class="tk">' + esc(cur.tk) + '</span>' : '<span class="muted small">' + esc(t('nobody')) + '</span>') + '</div>' +
-          '<button class="btn btn-accent btn-sm" type="button" data-next="' + esc(m.id) + '"' + (locked() ? ' disabled' : '') + '>' + esc(t('callNext')) + '</button></div>';
-      }).join('');
+      tl.forEach(function (m) { cards.push(serveCard(m.id, c.filter(function (x) { return x.tm === m.id; })[0], m.name)); });
     } else {
-      html = '<div class="chips" style="margin-bottom:12px">' + (c.length ? c.map(function (x) { return '<span class="chip serving">' + esc(x.tk) + '</span>'; }).join('') : '<span class="muted">' + esc(t('nobody')) + '</span>') + '</div>' +
-        '<button class="btn btn-accent btn-block" type="button" data-next=""' + (locked() || !w.length ? ' disabled' : '') + '>' + esc(t('callNext')) + '</button>';
+      c.slice(0, 3).forEach(function (x) { cards.push(serveCard('', x, teamName(x.tm) || VQ.bizName(profile))); });
+      if (!c.length) cards.push(serveCard('', null, VQ.bizName(profile)));
     }
-    $('serve-body').innerHTML = html;
+    $('serve-body').innerHTML = cards.join('');
+    $('serve-body').className = 'serving n' + Math.min(cards.length, 4);
+    var list = w.filter(function (e) {
+      var p = privQ[e.id] || {}, b = e.bk && pubBk[e.bk];
+      if (qFilter === 'walk' && e.bk) return false;
+      if (qFilter === 'bk' && !e.bk) return false;
+      return qMatch(p.name, p.phone, e.tk, b && b.code);
+    });
+    $('q-count').textContent = '· ' + w.length;
+    $('q-body').innerHTML = list.length ? list.map(qRow).join('') : '<div class="empty2">' + esc(gq ? t('noMatch') : t('queueEmpty')) + '</div>';
+    var lt = laterToday().filter(function (b) { var p = privBk[b.id] || {}; return qMatch(p.name, p.phone, '', b.code); });
+    $('later-wrap').hidden = !bookingOn() || qFilter === 'walk';
+    $('q-filter').hidden = !bookingOn();
+    $('later-list').innerHTML = lt.length ? lt.map(laterRow).join('') : '<div class="empty2">' + esc(t('noMoreBk')) + '</div>';
+    $('sched-pane').hidden = !bookingOn();
+    $('panes').classList.toggle('one', !bookingOn());
+    if (bookingOn()) renderSched();
     var fab = $('fab-next');
     fab.hidden = !(tab === 'queue' && !profile.perTeam && w.length > 0 && !locked());
-    renderStats();
+    renderStats(); if (typeof renderDelayBar === 'function') renderDelayBar();
   }
+  setInterval(function () { if (tab === 'queue' && !document.hidden && $('q-menu').hidden) renderQueue(); }, 60000);   // timers and "minutes waiting"
+
+  /* today's schedule: bookings per staff member on a timeline, with a "now" line */
+  function renderSched() {
+    var d = VQ.dayKey(), now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
+    var hh = B.dayHours(profile, d) || { o: 9 * 60, c: 21 * 60 };
+    var from = Math.max(hh.o, Math.floor((nm - 60) / 60) * 60), to = Math.min(hh.c, from + 6 * 60);
+    if (to - from < 120) { from = Math.max(0, hh.o); to = Math.min(24 * 60, from + 6 * 60); }
+    var lanes = profile.perTeam ? teamList(true).map(function (m) { return { id: m.id, name: m.name }; }) : [];
+    if (!lanes.length) lanes = [{ id: '*', name: VQ.bizName(profile) }];
+    lanes = lanes.slice(0, 4);
+    var PX = 46, hours = [];
+    for (var m = Math.ceil(from / 60) * 60; m < to; m += 60) hours.push(m);
+    var H = (to - from) / 60 * PX;
+    var h = '<div class="tl" style="grid-template-columns:52px repeat(' + lanes.length + ',minmax(0,1fr))"><div></div>' + lanes.map(function (l) { return '<div class="tl-h">' + (l.id !== '*' ? '<span class="av2 xs ' + laneTone(l.id) + '">' + esc(initials(l.name)) + '</span>' : '') + esc(l.name) + '</div>'; }).join('');
+    h += '<div class="tl-hrs" style="height:' + H + 'px">' + hours.map(function (x) { return '<span style="top:' + ((x - from) / 60 * PX) + 'px">' + esc(B.fmtClock(x)) + '</span>'; }).join('') + '</div>';
+    var bks = VQ.toList(pubBk).filter(function (b) { return b.d === d && (b.st || 'ok') !== 'x' && b.st !== 'ns' && b.e > from && b.s < to; });
+    var cl = calledList();
+    lanes.forEach(function (l) {
+      var blocks = '';
+      bks.filter(function (b) { return l.id === '*' || b.tm === l.id; }).forEach(function (b) {
+        var s0 = Math.max(b.s, from), e0 = Math.min(b.e, to), p = privBk[b.id] || {};
+        blocks += '<div class="blk ' + (b.late && (b.st || 'ok') === 'ok' ? 'late' : b.st === 'arr' ? 'arr' : 'bk') + '" style="top:' + ((s0 - from) / 60 * PX) + 'px;height:' + Math.max(18, (e0 - s0) / 60 * PX - 3) + 'px"><b>' + esc(p.name || t('guest')) + '</b>' + esc(svcLabel(b.svc)) + '</div>';
+      });
+      cl.filter(function (x) { return (l.id === '*' || x.tm === l.id) && !x.bk; }).forEach(function (x) {
+        var ct = new Date(x.ct || x.t), s0 = ct.getHours() * 60 + ct.getMinutes(), e0 = s0 + (svcMinOf(x) || 30);
+        if (e0 < from || s0 > to) return; s0 = Math.max(s0, from); e0 = Math.min(e0, to);
+        blocks += '<div class="blk now" style="top:' + ((s0 - from) / 60 * PX) + 'px;height:' + Math.max(18, (e0 - s0) / 60 * PX - 3) + 'px"><b>' + esc(x.tk) + '</b>' + esc((privQ[x.id] || {}).name || svcLabel(x.svc)) + '</div>';
+      });
+      h += '<div class="tl-lane" style="height:' + H + 'px;background-size:100% ' + PX + 'px;background-position:0 ' + (((Math.ceil(from / 60) * 60) - from) / 60 * PX) + 'px">' + blocks + '</div>';
+    });
+    if (nm >= from && nm <= to) h += '<div class="tl-now" style="top:calc(30px + ' + ((nm - from) / 60 * PX) + 'px)"></div>';
+    $('sched').innerHTML = h + '</div>' + (bks.length ? '' : '<div class="empty2">' + esc(t('schedEmpty')) + '</div>');
+  }
+
+  /* "⋯" menu on a customer */
+  function openQMenu(id, btn) {
+    var e = pubQ[id]; if (!e) return;
+    var p = privQ[id] || {}, isC = e.st === 'c', h = '';
+    h += isC ? '<button type="button" data-a="recall" data-id="' + id + '"><i class="ti ti-volume" aria-hidden="true"></i> ' + esc(t('actRecall')) + '</button>'
+             : '<button type="button" data-a="call" data-id="' + id + '"><i class="ti ti-player-play" aria-hidden="true"></i> ' + esc(t('actCall')) + '</button>';
+    if (profile.perTeam) teamList(true).forEach(function (m) { if (m.id !== e.tm) h += '<button type="button" data-a="move" data-id="' + id + '" data-tm="' + esc(m.id) + '"><i class="ti ti-arrows-exchange" aria-hidden="true"></i> ' + esc(t('moveTo', { name: m.name })) + '</button>'; });
+    if (profile.perTeam && e.tm && !isC) h += '<button type="button" data-a="move" data-id="' + id + '" data-tm=""><i class="ti ti-users" aria-hidden="true"></i> ' + esc(t('moveTo', { name: t('anyoneFree') })) + '</button>';
+    if (p.phone) h += '<button type="button" class="cust-link" data-ph="' + esc(p.phone) + '"><i class="ti ti-id-badge-2" aria-hidden="true"></i> ' + esc(t('ccView')) + '</button>' +
+      '<button type="button" data-a="wa" data-id="' + id + '"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> WhatsApp</button>';
+    h += '<button type="button" data-a="qr" data-id="' + id + '"><i class="ti ti-qrcode" aria-hidden="true"></i> ' + esc(t('ticketQr')) + '</button>';
+    h += isC ? '<button type="button" data-a="done" data-id="' + id + '"><i class="ti ti-check" aria-hidden="true"></i> ' + esc(t('actDone')) + '</button>'
+             : '<button type="button" class="danger" data-a="skip" data-id="' + id + '"><i class="ti ti-user-x" aria-hidden="true"></i> ' + esc(t('noShow')) + '</button>';
+    var m = $('q-menu'); m.innerHTML = h; m.hidden = false;
+    var r = btn.getBoundingClientRect(), mw = m.offsetWidth || 220, rtl = document.documentElement.dir === 'rtl';
+    var x = rtl ? r.left : r.right - mw; x = Math.min(window.innerWidth - mw - 8, Math.max(8, x));
+    var y = r.bottom + 6; if (y + m.offsetHeight > window.innerHeight - 8) y = Math.max(8, r.top - m.offsetHeight - 6);
+    m.style.left = x + 'px'; m.style.top = y + 'px';
+  }
+  document.addEventListener('click', function (e) {
+    if (!$('q-menu').hidden && !e.target.closest('#q-menu') && !e.target.closest('[data-a="menu"]')) $('q-menu').hidden = true;
+    if (!e.target.closest('.pop') && !e.target.closest('#b-bell') && !e.target.closest('#b-share')) { $('pop-bell').hidden = true; $('pop-share').hidden = true; }
+  });
+  window.addEventListener('scroll', function () { $('q-menu').hidden = true; }, true);
+  $('q-menu').addEventListener('click', function (e) { if (e.target.closest('.cust-link')) $('q-menu').hidden = true; });
+  $('q-filter').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-f]'); if (!b) return;
+    qFilter = b.getAttribute('data-f');
+    this.querySelectorAll('[data-f]').forEach(function (x) { x.classList.toggle('on', x === b); });
+    renderQueue();
+  });
+  $('g-search').addEventListener('input', function () {
+    gq = this.value;
+    if (tab !== 'queue') document.querySelector('.tab[data-tab=queue]').click();
+    renderQueue();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); $('g-search').focus(); }
+    if (e.key === 'Escape') { closePops(); closeNew(); }
+  });
+  $('later-list').addEventListener('click', function (e) { bkClick(e); });
+
+  /* header popups: alerts and share */
+  function closePops() { $('pop-bell').hidden = true; $('pop-share').hidden = true; $('q-menu').hidden = true; }
+  $('b-bell').addEventListener('click', function () {
+    var open = $('pop-bell').hidden; closePops(); $('pop-bell').hidden = !open;
+    if (open) { alUnread = 0; updateAlBadge(); renderAlerts(); }
+  });
+  $('al-read').addEventListener('click', function () { alUnread = 0; updateAlBadge(); $('pop-bell').hidden = true; });
+  $('b-share').addEventListener('click', function () { var open = $('pop-share').hidden; closePops(); $('pop-share').hidden = !open; if (open) renderQr(); });
+  $('btn-copy').addEventListener('click', function () {
+    var u = VQ.customerUrl(slug);
+    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { VQ.toast(t('copied')); }).catch(function () { window.prompt(t('copyLink'), u); });
+  });
+
+  /* "+ New": one panel for walk-ins and bookings */
+  function openNew(mode) {
+    closePops();
+    if (mode === 'bk' && !bookingOn()) mode = 'walk';
+    $('nw-bk').hidden = !bookingOn();
+    setNewMode(mode || 'walk');
+    $('m-new').hidden = false;
+    setTimeout(function () { (mode === 'bk' ? $('bkf-name') : $('f-name')).focus(); }, 60);
+  }
+  function setNewMode(mode) {
+    $('nw-seg').querySelectorAll('[data-nm]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-nm') === mode); });
+    $('add-form').hidden = mode !== 'walk'; $('bk-form').hidden = mode !== 'bk';
+    if (mode === 'bk') renderBkForm();
+  }
+  function closeNew() { $('m-new').hidden = true; }
+  $('b-new').addEventListener('click', function () { openNew('walk'); });
+  $('b-newbk').addEventListener('click', function () { $('bkf-date').value = selDay(); openNew('bk'); });
+  $('nw-seg').addEventListener('click', function (e) { var b = e.target.closest('[data-nm]'); if (b) setNewMode(b.getAttribute('data-nm')); });
+  $('nw-x').addEventListener('click', closeNew);
+  $('m-new').addEventListener('click', function (e) { if (e.target === this) closeNew(); });
+  $('go-week').addEventListener('click', function () { document.querySelector('.tab[data-tab=bookings]').click(); });
 
   function renderStats() {
     var w = waitingList(), c = calledList();
     $('s-waiting').textContent = w.length;
-    $('s-serving').textContent = c.length ? c[0].tk : '—';
+    if (bookingOn()) { $('s-later').textContent = laterToday().length; $('s-later-l').textContent = t('kLater'); }
+    else { $('s-later').textContent = c.length; $('s-later-l').textContent = t('kServing'); }
     var d = VQ.dayKey();
     var today = VQ.toList(todayHist).filter(function (h) { return VQ.dayKey(h.dt) === d && h.res === 'done'; });
     $('s-served').textContent = today.length;
     var waits = today.filter(function (h) { return h.ct; }).map(function (h) { return VQ.minsBetween(h.t, h.ct); });
-    $('s-avg').textContent = waits.length ? Math.round(waits.reduce(function (a, b) { return a + b; }, 0) / waits.length) : '—';
+    $('s-avg').textContent = waits.length ? Math.round(waits.reduce(function (a, b) { return a + b; }, 0) / waits.length) + ' ' + t('minShort') : '—';
   }
 
   /* ---------- QR ---------- */
@@ -1516,7 +1711,7 @@
       $('bkf-date').value = w.d; renderBkForm();
       $('bkf-name').value = w.name || ''; $('bkf-phone').value = w.phone || ''; $('bkf-note').value = w.note || '';
       nsHint('bkf-phone'); wlFrom = id;
-      $('bk-form').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('bkf-time').focus();
+      openNew('bk'); setTimeout(function () { $('bkf-time').focus(); }, 80);
     }
   });
   $('wl-alert').addEventListener('click', function (e) {
@@ -1923,8 +2118,41 @@
         '<td data-l="' + esc(t('colStatus')) + '"><span class="pill ' + pillCls + '">' + esc(stText) + '</span>' + (st === 'ok' && b.late ? ' <span class="pill warn">' + esc(t('lateTag', { m: b.late })) + '</span>' : '') + '</td>' +
         '<td class="acts-cell"><div class="acts">' + acts + '</div></td></tr>';
     }).join('') : '<tr><td colspan="8" class="empty-row">' + esc(t('bkNoneDay')) + '</td></tr>';
-    renderBkForm(); renderWl();
+    renderBkForm(); renderWl(); renderWeek();
   }
+
+  /* week view: 7 days starting on Saturday, bookings placed by time, coloured by staff member */
+  function weekStart(d) { var dt = B.dateOf(d), back = (dt.getDay() + 1) % 7; return B.addDays(d, -back); }
+  function renderWeek() {
+    var sel = selDay(), start = weekStart(sel), days = [], i, today = VQ.dayKey();
+    for (i = 0; i < 7; i++) days.push(B.addDays(start, i));
+    var o = 24 * 60, c = 0;
+    days.forEach(function (d) { var h = B.dayHours(profile, d); if (h) { o = Math.min(o, h.o); c = Math.max(c, h.c); } });
+    if (c <= o) { o = 9 * 60; c = 21 * 60; }
+    o = Math.floor(o / 60) * 60; c = Math.min(24 * 60, Math.ceil(c / 60) * 60);
+    var PX = 44, H = (c - o) / 60 * PX;
+    $('wk-title').textContent = B.fmtDay(start, { day: 'numeric', month: 'long' }) + ' – ' + B.fmtDay(days[6], { day: 'numeric', month: 'long', year: 'numeric' });
+    var h = '<div class="wk-h"></div>' + days.map(function (d) {
+      var closed = !B.dayHours(profile, d), n = VQ.toList(pubBk).filter(function (b) { return b.d === d && (b.st || 'ok') !== 'x'; }).length;
+      return '<button type="button" class="wk-h' + (d === today ? ' today' : '') + (d === sel ? ' sel' : '') + '" data-wd="' + d + '">' + esc(B.fmtDay(d, { weekday: 'short' })) + '<small>' + esc(B.fmtDay(d, { day: 'numeric', month: 'short' })) + (closed ? ' · ' + esc(t('closedDay')) : n ? ' · ' + n : '') + '</small></button>';
+    }).join('');
+    var hrs = '';
+    for (var m = o; m < c; m += 60) hrs += '<span style="top:' + ((m - o) / 60 * PX) + 'px">' + esc(B.fmtClock(m)) + '</span>';
+    h += '<div class="wk-hrs" style="height:' + H + 'px">' + hrs + '</div>';
+    days.forEach(function (d) {
+      var closed = !B.dayHours(profile, d), ev = '';
+      VQ.toList(pubBk).filter(function (b) { return b.d === d && (b.st || 'ok') !== 'x' && b.e > o && b.s < c; }).forEach(function (b) {
+        var p = privBk[b.id] || {}, s0 = Math.max(b.s, o), e0 = Math.min(b.e, c);
+        ev += '<button type="button" class="wk-ev ' + laneTone(b.tm) + (b.st === 'ns' ? ' ns' : '') + '" data-wd="' + d + '" style="top:' + ((s0 - o) / 60 * PX + 1) + 'px;height:' + Math.max(16, (e0 - s0) / 60 * PX - 2) + 'px"><b>' + esc(p.name || t('guest')) + '</b>' + esc(B.fmtClock(b.s) + ' · ' + svcLabel(b.svc)) + '</button>';
+      });
+      h += '<div class="wk-col' + (closed ? ' closed' : '') + (d === sel ? ' sel' : '') + '" style="height:' + H + 'px;background-size:100% ' + PX + 'px">' + ev + '</div>';
+    });
+    $('wk').innerHTML = h;
+  }
+  $('wk').addEventListener('click', function (e) { var b = e.target.closest('[data-wd]'); if (!b) return; $('bk-date').value = b.getAttribute('data-wd'); renderBookings(); });
+  $('wk-prev').addEventListener('click', function () { $('bk-date').value = B.addDays(selDay(), -7); renderBookings(); });
+  $('wk-next').addEventListener('click', function () { $('bk-date').value = B.addDays(selDay(), 7); renderBookings(); });
+  $('wk-this').addEventListener('click', function () { $('bk-date').value = VQ.dayKey(); renderBookings(); });
 
   function renderBkForm() {
     var sv = $('bkf-svc').value, tv = $('bkf-tm').value, dv = $('bkf-date').value || selDay(), tmv = $('bkf-time').value;
@@ -1964,7 +2192,7 @@
     if (wlFrom && wl[wlFrom] && phoneKey(wl[wlFrom].phone) === phoneKey(phone)) upd['priv/wl/' + wlFrom] = null;
     var waWin = autoWaWindow(phone);
     base.update(upd).then(function () {
-      VQ.toast(t('bkAdded')); wlFrom = null;
+      VQ.toast(t('bkAdded')); wlFrom = null; closeNew();
       waGo(waWin, VQ.waUrl(phone, bookingMsg(id, upd['pub/bk/' + id], upd['sec/' + id]), profile.cc));
       ['bkf-name', 'bkf-phone', 'bkf-note'].forEach(function (f) { $(f).value = ''; }); nsHint('bkf-phone');
       $('bk-date').value = d; renderBookings();
@@ -1974,7 +2202,8 @@
   function freeLocks(upd, b) {
     B.lockKeys(b.s, b.e - b.s).forEach(function (k) { if (locks[b.d] && locks[b.d][b.tm] && locks[b.d][b.tm][k] === b.id) upd['pub/lock/' + b.d + '/' + b.tm + '/' + k] = null; });
   }
-  $('bk-body').addEventListener('click', function (e) {
+  $('bk-body').addEventListener('click', function (e) { bkClick(e); });
+  function bkClick(e) {
     var btn = e.target.closest('button[data-b]'); if (!btn || locked()) return;
     var id = btn.getAttribute('data-id'), a = btn.getAttribute('data-b'), b = pubBk[id]; if (!b) return;
     b.id = id;
@@ -1994,7 +2223,7 @@
     }
     var upd = {}; upd['pub/bk/' + id + '/st'] = a; freeLocks(upd, b);
     base.update(upd).catch(fail);
-  });
+  }
 
   function shiftDay(n) { $('bk-date').value = B.addDays(selDay(), n); renderBookings(); }
   $('bk-prev').addEventListener('click', function () { shiftDay(-1); });
