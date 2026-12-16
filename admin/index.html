@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<link rel="stylesheet" href="../assets/vq.css?v=20261216e">
+<link rel="stylesheet" href="../assets/vq.css?v=20261216f">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -451,7 +451,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261216e"></script>
+<script src="../assets/vq.js?v=20261216f"></script>
 <script>
 (function () {
   'use strict';
@@ -720,8 +720,10 @@
     var tk = $('f-tk').value.trim().toUpperCase();
     if (manual && !tk) { err.textContent = t('ticketRequired'); $('f-tk').focus(); return; }
     if (manual && entries().some(function (x) { return String(x.tk).toUpperCase() === tk; })) { err.textContent = t('ticketDup'); return; }
+    var phoneNow = $('f-phone').value.trim();
+    if (phoneNow && !phoneKey(phoneNow)) { err.textContent = t('badPhone'); $('f-phone').focus(); return; }
     var btn = $('f-submit'); btn.disabled = true;
-    var phoneNow = $('f-phone').value.trim(), waWin = autoWaWindow(phoneNow);
+    var waWin = autoWaWindow(phoneNow);
     var getTk = manual ? Promise.resolve(tk) : nextTicket();
     getTk.then(function (ticket) {
       var id = base.child('pub/q').push().key;
@@ -991,8 +993,9 @@
              : '<button type="button" data-a="call" data-id="' + id + '"><i class="ti ti-player-play" aria-hidden="true"></i> ' + esc(t('actCall')) + '</button>';
     if (profile.perTeam) teamList(true).forEach(function (m) { if (m.id !== e.tm) h += '<button type="button" data-a="move" data-id="' + id + '" data-tm="' + esc(m.id) + '"><i class="ti ti-arrows-exchange" aria-hidden="true"></i> ' + esc(t('moveTo', { name: m.name })) + '</button>'; });
     if (profile.perTeam && e.tm && !isC) h += '<button type="button" data-a="move" data-id="' + id + '" data-tm=""><i class="ti ti-users" aria-hidden="true"></i> ' + esc(t('moveTo', { name: t('anyoneFree') })) + '</button>';
-    if (p.phone) h += '<button type="button" class="cust-link" data-ph="' + esc(p.phone) + '"><i class="ti ti-id-badge-2" aria-hidden="true"></i> ' + esc(t('ccView')) + '</button>' +
+    if (p.phone && phoneKey(p.phone)) h += '<button type="button" class="cust-link" data-ph="' + esc(p.phone) + '"><i class="ti ti-id-badge-2" aria-hidden="true"></i> ' + esc(t('ccView')) + '</button>' +
       '<button type="button" data-a="wa" data-id="' + id + '"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i> WhatsApp</button>';
+    else if (p.phone) h += '<div class="qm-note"><i class="ti ti-alert-triangle" aria-hidden="true"></i> ' + esc(t('badPhoneShort', { ph: p.phone })) + '</div>';
     h += '<button type="button" data-a="qr" data-id="' + id + '"><i class="ti ti-qrcode" aria-hidden="true"></i> ' + esc(t('ticketQr')) + '</button>';
     h += isC ? '<button type="button" data-a="done" data-id="' + id + '"><i class="ti ti-check" aria-hidden="true"></i> ' + esc(t('actDone')) + '</button>'
              : '<button type="button" class="danger" data-a="skip" data-id="' + id + '"><i class="ti ti-user-x" aria-hidden="true"></i> ' + esc(t('noShow')) + '</button>';
@@ -1494,7 +1497,7 @@
       var url = VQ.customerUrl(slug) + (bookingOn() ? '&book=1' : '');
       return t(bookingOn() ? 'waInviteBook' : 'waInvite', { biz: VQ.bizName(profile), name: p.name || '', url: url });
     });
-    VQ.waOpen(p.phone, msg, profile.cc);
+    if (!VQ.waOpen(p.phone, msg, profile.cc)) VQ.toast(t('badPhone'), true);
   });
 
   function renderTop(done, prevDone) {
@@ -1608,7 +1611,7 @@
   function stars(n) { return '<span class="cc-stars">' + '★★★★★'.slice(0, n) + '<span>' + '★★★★★'.slice(n) + '</span></span>'; }
 
   function openCard(ph) {
-    var k = phoneKey(ph); if (!k) return;
+    var k = phoneKey(ph); if (!k) { VQ.toast(t('badPhone'), true); return; }
     ccKey = k; ccPhone = ph;
     $('cc-note').value = (custNotes[k] || {}).note || '';
     renderCard(); VQ.applyI18n($('m-cust'));
@@ -2177,6 +2180,7 @@
     var err = $('bkf-err'); err.textContent = '';
     var name = $('bkf-name').value.trim(), phone = $('bkf-phone').value.trim(), s = $('bkf-time').value;
     if (!name || !phone) { err.textContent = t('bkNeedName'); return; }
+    if (!phoneKey(phone)) { err.textContent = t('badPhone'); $('bkf-phone').focus(); return; }
     if (s === '') { err.textContent = t('bkPickTime'); return; }
     s = +s;
     var d = $('bkf-date').value, svc = $('bkf-svc').value, len = services[svc] ? +services[svc].min || 30 : 30;
@@ -2305,7 +2309,7 @@
       }
       return t('waTrack', { biz: biz, tk: e.tk, url: VQ.customerUrl(slug, e.tk) });
     });
-    VQ.waOpen(p.phone, msg, profile.cc);
+    if (!VQ.waOpen(p.phone, msg, profile.cc)) VQ.toast(t('badPhone'), true);
   }
   function bookingMsg(id, b, key) {
     return VQ.withLang(b.lg || custLang(), function () {
@@ -2323,7 +2327,7 @@
     var b = pubBk[id], p = privBk[id] || {};
     if (!b) return;
     if (!p.phone) { VQ.toast(t('waNoPhone'), true); return; }
-    VQ.waOpen(p.phone, bookingMsg(id, b, secs[id]), profile.cc);
+    if (!VQ.waOpen(p.phone, bookingMsg(id, b, secs[id]), profile.cc)) VQ.toast(t('badPhone'), true);
   }
   function waGo(w, url) { if (!w || !url) return; if (w === 'app') location.href = url; else w.location.href = url; }
   function waStop(w) { if (w && w !== 'app') w.close(); }

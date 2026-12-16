@@ -1323,3 +1323,5 @@ Object.assign(VQ.STR.ar, {
   minShort: 'د', noMatch: 'ما فيه حد بهذا البحث', noMoreBk: 'مافيش حجوزات أخرى اليوم', schedEmpty: 'مافيش حجوزات اليوم',
   alertsT: 'التنبيهات', markRead: 'تمت القراءة', copyLink: 'نسخ رابط الزبائن', copied: 'تم نسخ الرابط'
 });
+Object.assign(VQ.STR.en, { badPhone: 'This phone number is not valid. Enter digits, for example 0912345678.', badPhoneShort: 'Phone "{ph}" is not a valid number, so there is no customer card or WhatsApp' });
+Object.assign(VQ.STR.ar, { badPhone: 'رقم الهاتف غير صحيح. اكتب أرقام، مثلاً 0912345678.', badPhoneShort: 'الرقم "{ph}" مش رقم صحيح، فما فيش بطاقة زبون ولا واتساب' });

@@ -937,3 +937,5 @@ div.wk-h { cursor: default; }
   .vq2 .hdr2 .lang-btn { height: 36px; padding: 0 8px; font-size: 12px; border-radius: 10px; }
 }
 .vq2 .card { border-radius: 18px; }
+.qmenu .qm-note { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; font-size: 12px; line-height: 1.4; color: #7A4E0E; background: #FBF1DE; border-radius: 9px; margin: 3px 2px; max-width: 240px; }
+.qmenu .qm-note i { font-size: 16px; }
