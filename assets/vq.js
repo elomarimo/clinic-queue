@@ -1325,3 +1325,5 @@ Object.assign(VQ.STR.ar, {
 });
 Object.assign(VQ.STR.en, { badPhone: 'This phone number is not valid. Enter digits, for example 0912345678.', badPhoneShort: 'Phone "{ph}" is not a valid number, so there is no customer card or WhatsApp' });
 Object.assign(VQ.STR.ar, { badPhone: 'رقم الهاتف غير صحيح. اكتب أرقام، مثلاً 0912345678.', badPhoneShort: 'الرقم "{ph}" مش رقم صحيح، فما فيش بطاقة زبون ولا واتساب' });
+Object.assign(VQ.STR.en, { hSub: 'Every visit, by day or by month', hVisits: 'Visits', rSub: 'How your month is going, with tips', setSub: 'Your business, services, staff, booking hours, loyalty and TV offers', saveHint: 'Changes apply after you press Save.' });
+Object.assign(VQ.STR.ar, { hSub: 'كل الزيارات، باليوم أو بالشهر', hVisits: 'الزيارات', rSub: 'كيف ماشي شهرك، مع نصائح', setSub: 'نشاطك وخدماتك وموظفينك ومواعيد الحجز والولاء وعروض التلفزيون', saveHint: 'التغييرات تتطبق بعد ما تضغط حفظ.' });

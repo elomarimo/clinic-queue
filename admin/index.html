@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<link rel="stylesheet" href="../assets/vq.css?v=20261216f">
+<link rel="stylesheet" href="../assets/vq.css?v=20261216g">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -180,13 +180,16 @@
 
     <!-- HISTORY -->
     <section id="p-history" hidden>
-      <div class="card">
-        <div class="toolbar">
-          <label class="field"><span data-t="hView"></span><select id="h-mode"><option value="day" data-t="hDay"></option><option value="month" data-t="hMonth"></option></select></label>
-          <label class="field" id="h-date-f"><span data-t="historyDate"></span><input type="date" id="h-date"></label>
-          <label class="field" id="h-month-f" hidden><span data-t="hMonthLabel"></span><input type="month" id="h-month"></label>
-          <span class="muted small" id="h-count" style="align-self:center"></span>
+      <div class="pg-head">
+        <div class="pg-t"><h1 data-t="tabHistory"></h1><p data-t="hSub"></p></div>
+        <div class="pg-tools">
+          <label class="mini-f"><span data-t="hView"></span><select id="h-mode"><option value="day" data-t="hDay"></option><option value="month" data-t="hMonth"></option></select></label>
+          <label class="mini-f" id="h-date-f"><span data-t="historyDate"></span><input type="date" id="h-date"></label>
+          <label class="mini-f" id="h-month-f" hidden><span data-t="hMonthLabel"></span><input type="month" id="h-month"></label>
         </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2><i class="ti ti-history" aria-hidden="true"></i> <span data-t="hVisits"></span></h2><span class="count-pill" id="h-count"></span></div>
         <div class="tbl-wrap">
           <table class="tbl cards">
             <thead><tr>
@@ -202,11 +205,14 @@
 
     <!-- REPORTS -->
     <section id="p-reports" hidden>
-      <div class="card" style="margin-bottom:16px">
-        <div class="toolbar">
-          <label class="field"><span data-t="reportMonth"></span><input type="month" id="r-month"></label>
-          <button class="btn btn-ghost" type="button" id="r-export" data-t="exportCsv"></button>
+      <div class="pg-head">
+        <div class="pg-t"><h1 data-t="tabReports"></h1><p data-t="rSub"></p></div>
+        <div class="pg-tools">
+          <label class="mini-f"><span data-t="reportMonth"></span><input type="month" id="r-month"></label>
+          <button class="hb" type="button" id="r-export"><i class="ti ti-download" aria-hidden="true"></i><span data-t="exportCsv"></span></button>
         </div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
         <div class="rp-summary" id="r-summary" hidden><b data-t="sumTitle"></b><p id="r-summary-text"></p></div>
         <div class="kpis" id="r-kpis"></div>
         <p class="muted small" style="margin:10px 0 0" data-t="rTrendNote"></p>
@@ -287,10 +293,21 @@
     </section>
 
     <section id="p-settings" hidden>
+      <div class="pg-head">
+        <div class="pg-t"><h1 data-t="tabSettings"></h1><p data-t="setSub"></p></div>
+      </div>
+      <nav class="set-nav" id="set-nav">
+        <button type="button" data-go="set-biz"><i class="ti ti-building-store" aria-hidden="true"></i> <span data-t="sBusiness"></span></button>
+        <button type="button" data-go="set-svc"><i class="ti ti-list-details" aria-hidden="true"></i> <span data-t="sServices"></span></button>
+        <button type="button" data-go="set-team"><i class="ti ti-users" aria-hidden="true"></i> <span data-t="sTeam"></span></button>
+        <button type="button" data-go="set-bk"><i class="ti ti-calendar-time" aria-hidden="true"></i> <span data-t="sBooking"></span></button>
+        <button type="button" data-go="set-loyal"><i class="ti ti-gift" aria-hidden="true"></i> <span data-t="sLoyal"></span></button>
+        <button type="button" data-go="set-offers"><i class="ti ti-device-tv" aria-hidden="true"></i> <span data-t="sOffers"></span></button>
+      </nav>
       <form id="set-form" novalidate>
         <div class="settings-grid">
-          <div class="card">
-            <h2 data-t="sBusiness"></h2>
+          <div class="card" id="set-biz">
+            <h2><i class="ti ti-building-store" aria-hidden="true"></i> <span data-t="sBusiness"></span></h2>
             <label class="field"><span data-t="sNameEn"></span><input type="text" id="s-name" dir="ltr"></label>
             <label class="field"><span data-t="sNameAr"></span><input type="text" id="s-nameAr" dir="rtl"></label>
             <div class="field"><span data-t="sLogo"></span>
@@ -312,28 +329,28 @@
             <label class="check" style="margin-top:10px"><input type="checkbox" id="s-warate"><span data-t="sWaRate"></span></label>
           </div>
           <div class="stack">
-            <div class="card">
-              <h2 data-t="sServices"></h2>
+            <div class="card" id="set-svc">
+              <h2><i class="ti ti-list-details" aria-hidden="true"></i> <span data-t="sServices"></span></h2>
               <div class="editor-head"><span data-t="sSvcEn"></span><span data-t="sSvcAr"></span><span data-t="sSvcMin"></span><span data-t="sSvcPrice"></span><span></span></div>
               <div id="s-svc-list"></div>
               <button class="btn btn-ghost btn-sm" type="button" id="s-svc-add" data-t="sAdd"></button>
               <label class="field" style="margin-top:12px;max-width:160px"><span data-t="sCur"></span><input type="text" id="s-cur" dir="ltr" maxlength="8" placeholder="LYD"></label>
             </div>
-            <div class="card">
-              <h2 data-t="sLoyal"></h2>
+            <div class="card" id="set-loyal">
+              <h2><i class="ti ti-gift" aria-hidden="true"></i> <span data-t="sLoyal"></span></h2>
               <label class="check" style="margin-bottom:12px"><input type="checkbox" id="s-loyal"><span data-t="sLoyalOn"></span></label>
               <div class="row2">
                 <label class="field"><span data-t="sLoyalN"></span><input type="number" id="s-loyal-n" min="2" max="50"></label>
                 <label class="field"><span data-t="sLoyalGift"></span><input type="text" id="s-loyal-gift" maxlength="60" data-tp="sLoyalGiftPh"></label>
               </div>
             </div>
-            <div class="card">
-              <h2 data-t="sTeam"></h2>
+            <div class="card" id="set-team">
+              <h2><i class="ti ti-users" aria-hidden="true"></i> <span data-t="sTeam"></span></h2>
               <div id="s-tm-list"></div>
               <button class="btn btn-ghost btn-sm" type="button" id="s-tm-add" data-t="sAdd"></button>
             </div>
-            <div class="card">
-              <h2 data-t="sBooking"></h2>
+            <div class="card" id="set-bk">
+              <h2><i class="ti ti-calendar-time" aria-hidden="true"></i> <span data-t="sBooking"></span></h2>
               <label class="check" style="margin-bottom:12px"><input type="checkbox" id="s-booking"><span data-t="sBookingOn"></span></label>
               <label class="field"><span data-t="sPhone"></span><input type="tel" id="s-phone" dir="ltr"></label>
               <label class="field"><span data-t="sMaps"></span><input type="url" id="s-maps" dir="ltr" placeholder="https://maps.app.goo.gl/..."></label>
@@ -347,15 +364,15 @@
                 <div class="closed-list" id="s-closed"></div>
               </div>
             </div>
-            <div class="card">
-              <h2 data-t="sOffers"></h2>
+            <div class="card" id="set-offers">
+              <h2><i class="ti ti-device-tv" aria-hidden="true"></i> <span data-t="sOffers"></span></h2>
               <p class="muted small" style="margin-top:0"><span data-t="sOffersHelp"></span> <span data-t="ofLangHelp"></span></p>
               <div id="s-of-list"></div>
               <button class="btn btn-ghost btn-sm" type="button" id="s-of-add" data-t="sAdd"></button>
             </div>
-            <button class="btn btn-accent btn-block" type="submit" data-t="sSave"></button>
           </div>
         </div>
+        <div class="save-bar"><span class="muted small" data-t="saveHint"></span><button class="bigb gold" type="submit"><i class="ti ti-device-floppy" aria-hidden="true"></i> <span data-t="sSave"></span></button></div>
       </form>
     </section>
   </div>
@@ -451,7 +468,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261216f"></script>
+<script src="../assets/vq.js?v=20261216g"></script>
 <script>
 (function () {
   'use strict';
@@ -1890,6 +1907,13 @@
     fillBookingSettings(); fillOffers();
     VQ.applyI18n($('set-form'));
   }
+  $('set-nav').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-go]'); if (!b) return;
+    var el = $(b.getAttribute('data-go')); if (!el) return;
+    var y = el.getBoundingClientRect().top + window.scrollY - (document.querySelector('.hdr2').offsetHeight + 64);
+    window.scrollTo({ top: y, behavior: 'smooth' });
+    this.querySelectorAll('[data-go]').forEach(function (x) { x.classList.toggle('on', x === b); });
+  });
   $('s-mode').addEventListener('change', function () { $('s-prefix-wrap').hidden = this.value === 'manual'; });
   $('s-svc-add').addEventListener('click', function () { $('s-svc-list').insertAdjacentHTML('beforeend', svcRow({ min: 15 })); });
   $('s-tm-add').addEventListener('click', function () { $('s-tm-list').insertAdjacentHTML('beforeend', tmRow({})); });
