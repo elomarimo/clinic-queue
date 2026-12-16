@@ -1327,3 +1327,7 @@ Object.assign(VQ.STR.en, { badPhone: 'This phone number is not valid. Enter digi
 Object.assign(VQ.STR.ar, { badPhone: 'رقم الهاتف غير صحيح. اكتب أرقام، مثلاً 0912345678.', badPhoneShort: 'الرقم "{ph}" مش رقم صحيح، فما فيش بطاقة زبون ولا واتساب' });
 Object.assign(VQ.STR.en, { hSub: 'Every visit, by day or by month', hVisits: 'Visits', rSub: 'How your month is going, with tips', setSub: 'Your business, services, staff, booking hours, loyalty and TV offers', saveHint: 'Changes apply after you press Save.' });
 Object.assign(VQ.STR.ar, { hSub: 'كل الزيارات، باليوم أو بالشهر', hVisits: 'الزيارات', rSub: 'كيف ماشي شهرك، مع نصائح', setSub: 'نشاطك وخدماتك وموظفينك ومواعيد الحجز والولاء وعروض التلفزيون', saveHint: 'التغييرات تتطبق بعد ما تضغط حفظ.' });
+Object.assign(VQ.STR.en, { bDemo: 'Fill with demo data', bDemoWorking: 'Building demo data…', bDemoDone: 'Demo data ready: {v} visits and {b} bookings',
+  bDemoAsk: 'This REPLACES all data of {name} (queue, bookings, history, ratings, customer notes) with 2 months of sample data. Services, staff and hours are added if missing. Type the code "{slug}" to confirm.' });
+Object.assign(VQ.STR.ar, { bDemo: 'تعبئة ببيانات تجريبية', bDemoWorking: 'جاري تجهيز البيانات…', bDemoDone: 'البيانات التجريبية جاهزة: {v} زيارة و{b} حجز',
+  bDemoAsk: 'هذا يستبدل كل بيانات {name} (الطابور والحجوزات والسجل والتقييمات وملاحظات الزبائن) ببيانات تجريبية لشهرين. الخدمات والموظفين والمواعيد تتزاد لو ناقصة. اكتب الرمز "{slug}" للتأكيد.' });

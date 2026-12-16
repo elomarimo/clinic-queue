@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261216g">
+<link rel="stylesheet" href="../assets/vq.css?v=20261216h">
 <style>
   :root { --brand: #111111; --accent: #F08A24; }
   .create-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
@@ -98,7 +98,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261216g"></script>
+<script src="../assets/vq.js?v=20261216h"></script>
+<script src="../assets/vq-demo.js?v=20261216h"></script>
 <script>
 (function () {
   'use strict';
@@ -170,6 +171,7 @@
           '<label class="contact-in" title="' + esc(t('bGroupHelp')) + '"><span>' + esc(t('bGroup')) + '</span><input type="text" dir="ltr" data-group maxlength="30" placeholder="—" value="' + esc(a.group || '') + '"></label></div>' +
         '<div class="ctrl"><label class="small muted">' + esc(t('bPaidUntil')) + ' <input type="date" data-paid value="' + paid + '"></label>' +
           '<button class="btn btn-ghost btn-sm" type="button" data-month>' + esc(t('bAddMonth')) + '</button>' +
+          (/demo/i.test(slug + ' ' + (b.name || '')) ? '<button class="btn btn-ghost btn-sm" type="button" data-demo>' + esc(t('bDemo')) + '</button>' : '') +
           '<button class="btn btn-danger btn-sm" type="button" data-clear>' + esc(t('bClear')) + '</button>' +
           (a.active === false ? '<button class="btn btn-sm" type="button" data-on>' + esc(t('bTurnOn')) + '</button>'
                               : '<button class="btn btn-danger btn-sm" type="button" data-off>' + esc(t('bTurnOff')) + '</button>') + '</div>' +
@@ -281,6 +283,15 @@
       ['pub/q', 'pub/bk', 'pub/lock', 'pub/stats', 'priv/q', 'priv/hist', 'priv/bk', 'priv/rate', 'priv/wl', 'priv/cust', 'sec'].forEach(function (k) { upd[p + k] = null; });
       upd[p + 'pub/state'] = { day: VQ.dayKey(), counter: 0, resetAt: Date.now() };
       db.ref().update(upd).then(function () { VQ.toast(t('bClearDone')); delete act[slug]; loadAct(slug); }).catch(fail);
+    }
+    else if (e.target.closest('[data-demo]')) {   // sample data for sales visits (demo businesses only)
+      var dn = index[slug] ? index[slug].name : slug, btnD = e.target.closest('[data-demo]');
+      var typedD = prompt(t('bDemoAsk', { name: dn, slug: slug }));
+      if (typedD == null) return;
+      if (typedD.trim().toLowerCase() !== slug) { VQ.toast(t('bClearWrong'), true); return; }
+      btnD.disabled = true; btnD.textContent = t('bDemoWorking');
+      VQ.demo.build(db, slug).then(function (r) { VQ.toast(t('bDemoDone', { v: r.visits, b: r.bookings })); delete act[slug]; loadAct(slug); })
+        .catch(fail).then(function () { btnD.disabled = false; btnD.textContent = t('bDemo'); });
     }
     else if (e.target.closest('[data-month]')) {
       var a = accts[slug] || {};
