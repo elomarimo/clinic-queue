@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<link rel="stylesheet" href="../assets/vq.css?v=20261216h">
+<link rel="stylesheet" href="../assets/vq.css?v=20261216i">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -79,6 +79,7 @@
     <div class="pop" id="pop-bell" hidden>
       <div class="pop-h"><b data-t="alertsT"></b><button type="button" class="link-btn" id="al-read" data-t="markRead"></button></div>
       <button class="btn btn-sm btn-ghost" type="button" id="al-perm" hidden data-t="alTurnOn"></button>
+      <button class="ms-open" type="button" id="ms-open" hidden><i class="ti ti-sun" aria-hidden="true"></i> <span data-t="msOpen"></span></button>
       <div id="al-list"></div>
     </div>
     <div class="pop pop-share" id="pop-share" hidden>
@@ -91,7 +92,7 @@
         </div>
       </div>
       <div class="share-acts">
-        <button class="btn btn-ghost btn-sm" type="button" id="btn-print"><i class="ti ti-printer" aria-hidden="true"></i> <span data-t="printQr"></span></button>
+        <button class="btn btn-ghost btn-sm" type="button" id="btn-print"><i class="ti ti-printer" aria-hidden="true"></i> <span data-t="poBtn"></span></button>
         <a class="btn btn-ghost btn-sm" id="lnk-display" target="_blank" rel="noopener"><i class="ti ti-device-tv" aria-hidden="true"></i> <span data-t="openDisplay"></span></a>
         <a class="btn btn-ghost btn-sm" id="lnk-customer" target="_blank" rel="noopener"><i class="ti ti-external-link" aria-hidden="true"></i> <span data-t="openCustomer"></span></a>
         <button class="btn btn-ghost btn-sm" type="button" id="btn-copy"><i class="ti ti-copy" aria-hidden="true"></i> <span data-t="copyLink"></span></button>
@@ -106,6 +107,7 @@
 
     <!-- TODAY -->
     <section id="p-queue">
+      <div class="ms-card" id="ms-card" hidden></div>
       <div class="kpis">
         <div class="kpi"><span class="ki k1"><i class="ti ti-users" aria-hidden="true"></i></span><div><b id="s-waiting">0</b><span data-t="waitingStat"></span></div></div>
         <div class="kpi"><span class="ki k2"><i class="ti ti-hourglass-high" aria-hidden="true"></i></span><div><b id="s-avg">—</b><span data-t="kAvg"></span></div></div>
@@ -420,6 +422,24 @@
 </div>
 <div class="qmenu" id="q-menu" hidden></div>
 
+<div class="modal" id="m-poster" hidden>
+  <div class="card poster-dlg" role="dialog" aria-modal="true" aria-labelledby="po-h">
+    <div class="dr-h"><h2 id="po-h" data-t="poTitle"></h2><button class="dr-x" type="button" id="po-x" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button></div>
+    <div class="po-body">
+      <div class="po-opts">
+        <div class="field"><span data-t="poLayout"></span>
+          <div class="seg2" id="po-layout"><button type="button" class="on" data-v="a4"><i class="ti ti-file" aria-hidden="true"></i> <span data-t="poA4"></span></button><button type="button" data-v="cards"><i class="ti ti-layout-grid" aria-hidden="true"></i> <span data-t="poCards"></span></button></div></div>
+        <div class="field"><span data-t="poLang"></span>
+          <div class="seg2" id="po-lang"><button type="button" class="on" data-v="ar">العربية</button><button type="button" data-v="en">English</button></div></div>
+        <label class="check"><input type="checkbox" id="po-prices" checked><span data-t="poPrices"></span></label>
+        <p class="muted small" data-t="poHelp"></p>
+        <button class="bigb gold" type="button" id="po-print"><i class="ti ti-printer" aria-hidden="true"></i> <span data-t="poPrint"></span></button>
+      </div>
+      <div class="po-prev"><div class="po-scale" id="po-prev"></div></div>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="m-qr" hidden>
   <div class="card">
     <h2 id="m-qr-title"></h2>
@@ -468,7 +488,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261216h"></script>
+<script src="../assets/vq.js?v=20261216i"></script>
 <script>
 (function () {
   'use strict';
@@ -547,6 +567,8 @@
     $('tab-history').hidden = !mgr; $('tab-reports').hidden = !mgr;
     $('tab-settings').hidden = !(role === 'manager' || role === 'owner');
     $('btn-reset').hidden = !(role === 'manager' || role === 'owner');
+    $('ms-open').hidden = !mgr;
+    if (mgr) setTimeout(function () { morningSummary(false); }, 1500);
     $('h-date').value = VQ.dayKey(); $('h-month').value = VQ.monthKey();
     try { if (localStorage.getItem('vq_hmode') === 'month') $('h-mode').value = 'month'; } catch (e) {}
     $('h-date-f').hidden = $('h-mode').value === 'month'; $('h-month-f').hidden = $('h-mode').value !== 'month';
@@ -1109,16 +1131,91 @@
   }
   $('m-qr-close').addEventListener('click', function () { $('m-qr').hidden = true; });
   $('m-qr').addEventListener('click', function (e) { if (e.target === $('m-qr')) $('m-qr').hidden = true; });
+  /* ---------- printable QR poster (A4) and table cards (4 per A4) ---------- */
+  var po = { layout: 'a4', lang: VQ.getLang() === 'en' ? 'en' : 'ar' };
+  function tl(lang, key, vars) {
+    var s = (VQ.STR[lang] && VQ.STR[lang][key]) || (VQ.STR.en && VQ.STR.en[key]) || key;
+    Object.keys(vars || {}).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); });
+    return s;
+  }
+  function qrDataUrl(text) {
+    var tmp = document.createElement('div'); VQ.makeQr(tmp, text, 600);
+    var c = tmp.querySelector('canvas'); if (c) return c.toDataURL('image/png');
+    var im = tmp.querySelector('img'); return im ? im.src : '';
+  }
+  function posterHtml() {
+    var L = po.lang, ar = L === 'ar', bk = bookingOn(), url = VQ.customerUrl(slug), qr = qrDataUrl(url);
+    var brand = profile.brand || '#17181D', accent = profile.accent || '#F08A24';
+    var name = (ar ? profile.nameAr : '') || profile.name || slug, tp = VQ.TYPES[profile.type] ? VQ.TYPES[profile.type].label[L] : '';
+    var cur = profile.cur || 'LYD', curL = ar && cur === 'LYD' ? 'د.ل' : cur;
+    var sv = VQ.toList(services).filter(function (x) { return x.en || x.ar; }).slice(0, 12);
+    function svName(x) { return (ar ? x.ar || x.en : x.en || x.ar) || ''; }
+    function svMeta(x) {   // each part isolated so numbers and units keep their order in Arabic
+      var a = []; if (+x.min && bk) a.push(x.min + ' ' + tl(L, 'minShort')); if (+x.price) a.push(Number(x.price).toLocaleString('en-US') + ' ' + curL);
+      return a.map(function (v) { return '<span dir="' + (ar ? 'rtl' : 'ltr') + '" style="unicode-bidi:isolate">' + esc(v) + '</span>'; }).join(' · ');
+    }
+    var phone = profile.phone ? '<span dir="ltr" style="unicode-bidi:isolate">' + esc(profile.phone) + '</span>' : '';
+    var logo = profile.logo ? '<img src="' + esc(profile.logo) + '" alt="" style="width:100%;height:100%;object-fit:contain">' : '<b style="font-size:28px;color:' + esc(brand) + '">' + esc(name.charAt(0)) + '</b>';
+    var font = ar ? "'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif" : "'IBM Plex Sans','Segoe UI',Arial,sans-serif";
+    var head = tl(L, bk ? 'poHeadBk' : 'poHeadQ'), steps = [tl(L, 'poStep1'), tl(L, bk ? 'poStep2Bk' : 'poStep2Q'), tl(L, 'poStep3')];
+    var showPrices = $('po-prices').checked && sv.length;
+    if (po.layout === 'a4') {
+      return '<div class="pp" dir="' + (ar ? 'rtl' : 'ltr') + '" style="width:794px;height:1123px;box-sizing:border-box;background:#fff;color:#17181D;font-family:' + font + ';display:flex;flex-direction:column;overflow:hidden">' +
+        '<div style="background:' + esc(brand) + ';color:#fff;padding:40px 56px 70px;display:flex;align-items:center;gap:20px">' +
+          '<div style="width:96px;height:96px;border-radius:24px;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none;padding:6px;box-sizing:border-box">' + logo + '</div>' +
+          '<div><div style="font-size:40px;font-weight:700;line-height:1.15">' + esc(name) + '</div>' + (tp ? '<div style="font-size:20px;opacity:.85;margin-top:4px">' + esc(tp) + '</div>' : '') + '</div></div>' +
+        '<div style="margin:-46px 56px 0;background:#fff;border-radius:28px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:30px 34px;display:flex;align-items:center;gap:30px">' +
+          '<div style="flex:none;padding:12px;border:4px solid ' + esc(accent) + ';border-radius:22px;background:#fff"><img src="' + qr + '" alt="" style="width:250px;height:250px;display:block"></div>' +
+          '<div style="flex:1;min-width:0"><div style="font-size:34px;font-weight:700;line-height:1.25;margin-bottom:18px">' + esc(head) + '</div>' +
+            steps.map(function (s, i) { return '<div style="display:flex;align-items:center;gap:12px;font-size:19px;margin:10px 0"><span style="flex:none;width:34px;height:34px;border-radius:50%;background:' + esc(accent) + ';color:#fff;font-weight:700;display:grid;place-items:center;font-size:17px">' + (i + 1) + '</span><span>' + esc(s) + '</span></div>'; }).join('') +
+            '<div dir="ltr" style="margin-top:16px;font-size:15px;color:#5C5E68;text-align:' + (ar ? 'right' : 'left') + '">' + esc(url.replace(/^https?:\/\//, '')) + '</div></div></div>' +
+        (showPrices ? '<div style="padding:30px 56px 0;flex:1;min-height:0"><div style="font-size:24px;font-weight:700;margin-bottom:12px;color:' + esc(brand) + '">' + esc(tl(L, 'poPriceList')) + '</div>' +
+          '<div style="display:grid;grid-template-columns:' + (sv.length > 6 ? '1fr 1fr' : '1fr') + ';column-gap:36px">' +
+          sv.map(function (x) { return '<div style="display:flex;align-items:baseline;gap:10px;padding:11px 0;border-bottom:1px dashed #D9DADF;font-size:20px"><span style="font-weight:600">' + esc(svName(x)) + '</span><span style="flex:1"></span><span style="white-space:nowrap;color:#3A3C45">' + svMeta(x) + '</span></div>'; }).join('') +
+          '</div></div>' : '<div style="flex:1"></div>') +
+        '<div style="margin-top:auto;padding:22px 56px 30px;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:18px;border-top:1px solid #ECECF0">' +
+          '<span>' + (phone ? esc(tl(L, 'poContact')) + ' ' + phone : '') + '</span><span style="color:#8A8C96;font-size:14px" dir="ltr">Powered by VQ · vqueue.io</span></div></div>';
+    }
+    // table cards: 4 per A4 page, with cut lines
+    var top4 = sv.slice(0, 4);
+    var card = '<div style="box-sizing:border-box;padding:26px 28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;height:100%;border:1px dashed #C9CAD1">' +
+      '<div style="display:flex;align-items:center;gap:12px;max-width:100%"><div style="width:52px;height:52px;border-radius:14px;background:#fff;border:1px solid #ECECF0;display:grid;place-items:center;overflow:hidden;flex:none;padding:3px;box-sizing:border-box">' + logo + '</div>' +
+      '<div style="font-size:24px;font-weight:700;color:' + esc(brand) + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(name) + '</div></div>' +
+      '<div style="font-size:19px;font-weight:700;line-height:1.3">' + esc(head) + '</div>' +
+      '<div style="padding:8px;border:3px solid ' + esc(accent) + ';border-radius:16px"><img src="' + qr + '" alt="" style="width:170px;height:170px;display:block"></div>' +
+      (showPrices ? '<div style="width:100%;font-size:14px">' + top4.map(function (x) { return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed #E2E3E8"><span style="font-weight:600">' + esc(svName(x)) + '</span><span style="white-space:nowrap">' + svMeta(x) + '</span></div>'; }).join('') + '</div>' : '') +
+      '<div style="margin-top:auto;font-size:12px;color:#8A8C96" dir="ltr">' + (profile.phone ? esc(profile.phone) + ' · ' : '') + 'vqueue.io</div></div>';
+    return '<div class="pp" dir="' + (ar ? 'rtl' : 'ltr') + '" style="width:794px;height:1123px;box-sizing:border-box;background:#fff;color:#17181D;font-family:' + font + ';display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr">' + card + card + card + card + '</div>';
+  }
+  function renderPoster() { $('po-prev').innerHTML = posterHtml(); }
   $('btn-print').addEventListener('click', function () {
-    var pa = $('print-area');
-    pa.hidden = false;
-    pa.innerHTML = '<div style="text-align:center;padding-top:60px;font-family:var(--font)">' +
-      (profile.logo ? '<img src="' + profile.logo + '" style="width:120px;height:120px;object-fit:contain"><br>' : '') +
-      '<h1 style="font-size:34px;margin:16px 0">' + esc(VQ.bizName(profile)) + '</h1><div id="pq" style="display:inline-block"></div>' +
-      '<p style="font-size:24px;margin-top:20px">' + esc(t('scanToTrack')) + '</p></div>';
-    VQ.makeQr($('pq'), VQ.customerUrl(slug), 320);
-    setTimeout(function () { window.print(); pa.hidden = true; }, 400);
+    closePops(); VQ.applyI18n($('m-poster'));
+    $('po-lang').querySelectorAll('[data-v]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === po.lang); });
+    $('m-poster').hidden = false; renderPoster();
   });
+  [['po-layout', 'layout'], ['po-lang', 'lang']].forEach(function (x) {
+    $(x[0]).addEventListener('click', function (e) {
+      var b = e.target.closest('[data-v]'); if (!b) return;
+      po[x[1]] = b.getAttribute('data-v');
+      this.querySelectorAll('[data-v]').forEach(function (y) { y.classList.toggle('on', y === b); });
+      renderPoster();
+    });
+  });
+  $('po-prices').addEventListener('change', renderPoster);
+  $('po-x').addEventListener('click', function () { $('m-poster').hidden = true; });
+  $('m-poster').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
+  $('po-print').addEventListener('click', function () {
+    var pa = $('print-area');
+    pa.innerHTML = '<style>@page{size:A4;margin:0}</style>' + posterHtml();
+    pa.hidden = false; document.body.classList.add('printing-poster');
+    var imgs = pa.querySelectorAll('img'), left = imgs.length;
+    function go() { window.print(); setTimeout(function () { pa.hidden = true; pa.innerHTML = ''; document.body.classList.remove('printing-poster'); }, 500); }
+    if (!left) return go();
+    var done = false; function one() { if (--left <= 0 && !done) { done = true; go(); } }
+    imgs.forEach(function (im) { if (im.complete) one(); else { im.onload = one; im.onerror = one; } });
+    setTimeout(function () { if (!done) { done = true; go(); } }, 2500);
+  });
+
 
   /* ---------- history ---------- */
   var histRows = [], histMonth = '';
@@ -1962,6 +2059,83 @@
     base.update(upd).then(function () { pendingLogo = null; VQ.toast(t('saved')); fillSettings(); })
       .catch(function (err) { console.warn(err); VQ.toast(t('saveFailed'), true); });
   });
+
+  /* ---------- morning summary for managers: yesterday, today, and what's worth doing ---------- */
+  function msKey() { return 'vq_ms_' + slug + '_' + VQ.dayKey(); }
+  function morningSummary(force) {
+    if (!(role === 'manager' || role === 'owner')) return;
+    if (!force && VQ.getStored(msKey()) === 'closed') return;
+    Promise.all([
+      base.child('priv/hist').once('value').then(function (x) { return x.val() || {}; }),
+      base.child('priv/rate').once('value').then(function (x) { return x.val() || {}; }).catch(function () { return {}; })
+    ]).then(function (r) { renderMs(r[0], r[1]); }).catch(function () {});
+  }
+  function renderMs(hist, rates) {
+    var today = VQ.dayKey(), all = [];
+    Object.keys(hist).forEach(function (mk) { Object.keys(hist[mk] || {}).forEach(function (id) { var h = hist[mk][id]; h.id = id; h.m = mk; h.d = VQ.dayKey(h.t); all.push(h); }); });
+    // the last day before today that had visits (yesterday, or the last open day within a week)
+    var prevDay = null;
+    for (var i = 1; i <= 7 && !prevDay; i++) { var d0 = B.addDays(today, -i); if (all.some(function (h) { return h.d === d0; })) prevDay = d0; }
+    var y = prevDay ? all.filter(function (h) { return h.d === prevDay; }) : [];
+    var done = y.filter(function (h) { return h.res !== 'skip'; }), ns = y.length - done.length;
+    function avgWait(list) { var w = list.filter(function (h) { return h.ct && h.res !== 'skip'; }).map(function (h) { return (h.ct - h.t) / 60000; }); return w.length ? Math.round(w.reduce(function (a, b) { return a + b; }, 0) / w.length) : null; }
+    var aw = avgWait(y), wk = avgWait(all.filter(function (h) { return prevDay && h.d < prevDay && h.d >= B.addDays(prevDay, -7); }));
+    var sales = done.reduce(function (a, h) { return a + (services[h.svc] && +services[h.svc].price || 0); }, 0);
+    var rs = done.map(function (h) { var x = rates[h.m] && rates[h.m][h.id]; return x ? { r: +x.r, c: x.c, h: h } : null; }).filter(Boolean);
+    var ravg = rs.length ? (rs.reduce(function (a, x) { return a + x.r; }, 0) / rs.length) : 0, low = rs.filter(function (x) { return x.r <= 3; }).slice(0, 2);
+    // today
+    var bks = VQ.toList(pubBk).filter(function (b) { return b.d === today && (b.st || 'ok') !== 'x'; }).sort(function (a, b) { return a.s - b.s; });
+    var first = bks.filter(function (b) { return (b.st || 'ok') === 'ok'; })[0];
+    var wdT = B.dateOf(today).getDay(), byHour = {};
+    all.filter(function (h) { return h.d < today && h.d >= B.addDays(today, -28) && B.dateOf(h.d).getDay() === wdT; }).forEach(function (h) { var hr = new Date(h.t).getHours(); byHour[hr] = (byHour[hr] || 0) + 1; });
+    var peak = null; Object.keys(byHour).forEach(function (hr) { hr = +hr; var sum = (byHour[hr] || 0) + (byHour[hr + 1] || 0) + (byHour[hr + 2] || 0); if (!peak || sum > peak.n) peak = { h: hr, n: sum }; });
+    var hh = B.dayHours(profile, today), freeLines = [];
+    if (hh && profile.perTeam && bookingOn()) teamList(true).forEach(function (m) {
+      var ends = bks.filter(function (b) { return b.tm === m.id; }).map(function (b) { return b.e; }), last = ends.length ? Math.max.apply(null, ends) : null;
+      if (last != null && last <= hh.c - 180) freeLines.push(t('msFreeAfter', { name: m.name, time: B.fmtClock(last) }));
+      else if (last == null) freeLines.push(t('msFreeAll', { name: m.name }));
+    });
+    var wlToday = VQ.toList(wl).filter(function (x) { return x.d === today; }).length;
+    // worth doing: regulars who stopped coming, loyalty gifts due today
+    var byPh = {};
+    all.forEach(function (h) { var k = phoneKey(h.phone); if (!k || h.res === 'skip') return; var c = byPh[k] || (byPh[k] = { n: 0, last: '', name: h.name }); c.n++; if (h.d > c.last) { c.last = h.d; c.name = h.name || c.name; } });
+    var lapsed = Object.keys(byPh).filter(function (k) { var c = byPh[k]; return c.n >= 3 && c.last < B.addDays(today, -30) && c.last >= B.addDays(today, -90); }).length;
+    var L = VQ.loyal(profile), gifts = [];
+    if (L) bks.forEach(function (b) { var p = privBk[b.id] || {}, c = byPh[phoneKey(p.phone)]; if (c && (c.n + 1) % L.n === 0) gifts.push(p.name || c.name); });
+
+    var cur = profile.cur || 'LYD', h = '';
+    h += '<div class="ms-h"><span class="ms-ic"><i class="ti ti-sun" aria-hidden="true"></i></span><div><b>' + esc(t('msTitle', { biz: VQ.bizName(profile) })) + '</b><small>' + esc(B.fmtDay(today, { weekday: 'long', day: 'numeric', month: 'long' })) + '</small></div>' +
+      '<button class="dr-x" type="button" id="ms-x" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button></div><div class="ms-cols">';
+    h += '<div class="ms-col"><h3>' + esc(prevDay === B.addDays(today, -1) ? t('msYesterday') : t('msLastDay', { day: prevDay ? B.fmtDay(prevDay, { weekday: 'long' }) : '' })) + '</h3>';
+    if (!prevDay) h += '<p class="muted">' + esc(t('msNoVisits')) + '</p>';
+    else {
+      h += '<div class="ms-li"><i class="ti ti-users" aria-hidden="true"></i><span>' + esc(t('msServed', { n: done.length })) + (ns ? ' · ' + esc(t('msNs', { n: ns })) : '') + '</span></div>';
+      if (aw != null) h += '<div class="ms-li"><i class="ti ti-hourglass" aria-hidden="true"></i><span>' + esc(t('msWait', { m: aw })) + (wk != null && wk !== aw ? ' <em class="' + (aw < wk ? 'good' : 'bad') + '">' + esc(t(aw < wk ? 'msBetter' : 'msWorse', { m: wk })) + '</em>' : '') + '</span></div>';
+      if (sales) h += '<div class="ms-li"><i class="ti ti-cash" aria-hidden="true"></i><span>' + esc(t('msSales')) + ' <b>' + esc(VQ.money(sales, cur)) + '</b></span></div>';
+      if (rs.length) h += '<div class="ms-li"><i class="ti ti-star" aria-hidden="true"></i><span>' + esc(t('msRate', { r: ravg.toFixed(1), n: rs.length })) + '</span></div>';
+      low.forEach(function (x) { h += '<div class="ms-li warn"><i class="ti ti-mood-sad" aria-hidden="true"></i><span>' + esc(t('msLow', { r: x.r, name: x.h.name || t('guest'), time: VQ.fmtTime(x.h.t) })) + (x.c ? ': “' + esc(x.c) + '”' : '') + '</span></div>'; });
+    }
+    h += '</div><div class="ms-col"><h3>' + esc(t('msToday')) + '</h3>';
+    if (!hh) h += '<div class="ms-li"><i class="ti ti-door-off" aria-hidden="true"></i><span>' + esc(t('msClosed')) + '</span></div>';
+    if (bookingOn()) h += '<div class="ms-li"><i class="ti ti-calendar-event" aria-hidden="true"></i><span>' + esc(t('msBk', { n: bks.length })) + (first ? ' · ' + esc(t('msFirst', { time: B.fmtClock(first.s), name: bkTeamName(first.tm) ? ' ' + t('msWith', { name: bkTeamName(first.tm) }) : '' })) : '') + '</span></div>';
+    if (peak && peak.n >= 3) h += '<div class="ms-li"><i class="ti ti-flame" aria-hidden="true"></i><span>' + esc(t('msPeak', { from: B.fmtClock(peak.h * 60), to: B.fmtClock((peak.h + 3) * 60) })) + '</span></div>';
+    freeLines.slice(0, 2).forEach(function (l) { h += '<div class="ms-li"><i class="ti ti-armchair" aria-hidden="true"></i><span>' + esc(l) + '</span></div>'; });
+    if (wlToday) h += '<div class="ms-li"><i class="ti ti-list" aria-hidden="true"></i><span>' + esc(t('msWl', { n: wlToday })) + '</span></div>';
+    h += '</div><div class="ms-col"><h3>' + esc(t('msTodo')) + '</h3>';
+    var todo = 0;
+    if (lapsed) { todo++; h += '<button type="button" class="ms-li ms-link" data-ms="lapsed"><i class="ti ti-user-heart" aria-hidden="true"></i><span>' + esc(t('msLapsed', { n: lapsed })) + '</span></button>'; }
+    gifts.slice(0, 3).forEach(function (n) { todo++; h += '<div class="ms-li"><i class="ti ti-gift" aria-hidden="true"></i><span>' + esc(t('msGift', { name: n })) + '</span></div>'; });
+    if (low.length) { todo++; h += '<div class="ms-li"><i class="ti ti-message-circle" aria-hidden="true"></i><span>' + esc(t('msLowTodo')) + '</span></div>'; }
+    if (!todo) h += '<p class="muted">' + esc(t('msNothing')) + '</p>';
+    h += '</div></div>';
+    $('ms-card').innerHTML = h; $('ms-card').hidden = false;
+  }
+  $('ms-card').addEventListener('click', function (e) {
+    if (e.target.closest('#ms-x')) { $('ms-card').hidden = true; VQ.setStored(msKey(), 'closed'); return; }
+    var b = e.target.closest('[data-ms]');
+    if (b && b.getAttribute('data-ms') === 'lapsed') { document.querySelector('.tab[data-tab=reports]').click(); setTimeout(function () { var el = $('r-lapsed-days'); if (el) el.closest('.card').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 600); }
+  });
+  $('ms-open').addEventListener('click', function () { closePops(); if (tab !== 'queue') document.querySelector('.tab[data-tab=queue]').click(); morningSummary(true); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
   /* ---------- delay notice: tell waiting customers (phone pages and TV) ---------- */
   var dlMin = 20;

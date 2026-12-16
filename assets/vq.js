@@ -1331,3 +1331,29 @@ Object.assign(VQ.STR.en, { bDemo: 'Fill with demo data', bDemoWorking: 'Building
   bDemoAsk: 'This REPLACES all data of {name} (queue, bookings, history, ratings, customer notes) with 2 months of sample data. Services, staff and hours are added if missing. Type the code "{slug}" to confirm.' });
 Object.assign(VQ.STR.ar, { bDemo: 'تعبئة ببيانات تجريبية', bDemoWorking: 'جاري تجهيز البيانات…', bDemoDone: 'البيانات التجريبية جاهزة: {v} زيارة و{b} حجز',
   bDemoAsk: 'هذا يستبدل كل بيانات {name} (الطابور والحجوزات والسجل والتقييمات وملاحظات الزبائن) ببيانات تجريبية لشهرين. الخدمات والموظفين والمواعيد تتزاد لو ناقصة. اكتب الرمز "{slug}" للتأكيد.' });
+Object.assign(VQ.STR.en, { poBtn: 'Print QR poster', poTitle: 'Print QR poster', poLayout: 'Layout', poA4: 'A4 poster', poCards: 'Table cards (4 per page)', poLang: 'Language', poPrices: 'Show services and prices',
+  poHelp: 'In the print window choose A4, and turn on "Background graphics" so the colours print.', poPrint: 'Print',
+  poHeadBk: 'Scan to book or take your turn', poHeadQ: 'Scan to follow your turn on your phone', poStep1: 'Scan the code with your phone camera', poStep2Bk: 'Book a time, or take your turn now', poStep2Q: 'Take your turn, no app needed',
+  poStep3: 'Your phone beeps when it is your turn', poPriceList: 'Services and prices', poContact: 'WhatsApp / call:' });
+Object.assign(VQ.STR.ar, { poBtn: 'طباعة ملصق QR', poTitle: 'طباعة ملصق QR', poLayout: 'الشكل', poA4: 'ملصق A4', poCards: 'بطاقات طاولة (4 في الصفحة)', poLang: 'اللغة', poPrices: 'إظهار الخدمات والأسعار',
+  poHelp: 'في نافذة الطباعة اختار A4، وفعّل "رسومات الخلفية" باش تطلع الألوان.', poPrint: 'طباعة',
+  poHeadBk: 'امسح الرمز واحجز أو خذ دورك', poHeadQ: 'امسح الرمز وتابع دورك من تلفونك', poStep1: 'امسح الرمز بكاميرا التلفون', poStep2Bk: 'احجز موعد أو خذ دورك توا', poStep2Q: 'خذ دورك بدون أي تطبيق',
+  poStep3: 'تلفونك يرن أول ما يجي دورك', poPriceList: 'الخدمات والأسعار', poContact: 'واتساب / اتصال:' });
+Object.assign(VQ.STR.en, {
+  msOpen: 'Morning summary', msTitle: 'Good morning, {biz}', msYesterday: 'Yesterday', msLastDay: 'Last open day ({day})', msNoVisits: 'No visits in the last week.',
+  msServed: '{n} customers served', msNs: "{n} didn't show up", msWait: 'Average wait {m} min', msBetter: 'better than last week ({m} min)', msWorse: 'longer than last week ({m} min)',
+  msSales: 'Estimated sales:', msRate: 'Rating {r} ★ from {n} customers', msLow: '{r} ★ from {name} at {time}',
+  msToday: 'Today', msClosed: 'Closed today', msBk: '{n} bookings', msFirst: 'first at {time}{name}', msWith: 'with {name}', msPeak: 'Busiest expected {from} – {to}',
+  msFreeAfter: '{name} has no bookings after {time}, good for walk-ins', msFreeAll: '{name} has no bookings today', msWl: '{n} on the waiting list for today',
+  msTodo: 'Worth doing', msLapsed: '{n} regular customers have not come back in 30+ days. Invite them on WhatsApp', msGift: 'Loyalty gift due today: {name}',
+  msLowTodo: 'Reply to the low rating to show you care', msNothing: 'Nothing urgent. Have a good day!'
+});
+Object.assign(VQ.STR.ar, {
+  msOpen: 'ملخص الصباح', msTitle: 'صباح الخير، {biz}', msYesterday: 'أمس', msLastDay: 'آخر يوم شغل ({day})', msNoVisits: 'مافيش زيارات في الأسبوع اللي فات.',
+  msServed: '{n} زبون تخدموا', msNs: '{n} ما جوش', msWait: 'متوسط الانتظار {m} دقيقة', msBetter: 'أحسن من الأسبوع اللي فات ({m} د)', msWorse: 'أطول من الأسبوع اللي فات ({m} د)',
+  msSales: 'المبيعات التقديرية:', msRate: 'التقييم {r} ★ من {n} زبون', msLow: '{r} ★ من {name} الساعة {time}',
+  msToday: 'اليوم', msClosed: 'مقفول اليوم', msBk: '{n} حجز', msFirst: 'أول واحد {time}{name}', msWith: 'مع {name}', msPeak: 'أزحم وقت متوقع {from} – {to}',
+  msFreeAfter: '{name}: مافيش حجوزات بعد {time}، وقت مناسب لزبائن بدون حجز', msFreeAll: '{name}: مافيش حجوزات اليوم', msWl: '{n} في قائمة الانتظار لليوم',
+  msTodo: 'يستاهل تديره', msLapsed: '{n} زبائن دائمين ما رجعوش من أكثر من 30 يوم، ادعوهم بالواتساب', msGift: 'هدية الولاء مستحقة اليوم: {name}',
+  msLowTodo: 'رد على التقييم المنخفض باش يحس الزبون بالاهتمام', msNothing: 'مافيش حاجة مستعجلة. نهارك زين!'
+});

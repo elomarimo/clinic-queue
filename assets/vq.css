@@ -984,3 +984,47 @@ div.wk-h { cursor: default; }
   .vq2 .save-bar .muted { display: none; }
   .vq2 .save-bar .bigb { flex: 1; }
 }
+
+/* ---------- QR poster dialog and printing ---------- */
+#m-poster .poster-dlg { width: min(980px, calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 24px); overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+.po-body { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
+.po-opts { display: flex; flex-direction: column; gap: 14px; }
+.po-opts .field > span { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+.po-opts .seg2 button { font-size: 12.5px; }
+.po-prev { background: #ECEAF2; border-radius: 14px; padding: 16px; display: flex; justify-content: center; overflow: hidden; height: 520px; }
+.po-scale { width: 794px; height: 1123px; flex: none; transform: scale(.433); transform-origin: top center; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
+@media (max-width: 760px) { .po-body { grid-template-columns: 1fr; } .po-prev { height: 380px; } .po-scale { transform: scale(.31); } }
+#print-area .pp, #print-area .pp * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media print {
+  body.printing-poster { margin: 0; }
+  body.printing-poster #print-area { position: absolute; inset: 0 auto auto 0; width: 794px; }
+  body.printing-poster .vq2, body.printing-poster .modal { display: none !important; }
+  body.printing-poster #print-area { visibility: visible; }
+}
+#m-poster .bigb { min-height: 46px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 700; font-size: 14.5px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+#m-poster .bigb i { font-size: 19px; }
+#m-poster .po-opts .field > span { text-align: start; }
+
+/* ---------- morning summary ---------- */
+.vq2 .ms-card { background: #fff; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 18px; padding: 16px; margin-bottom: 14px; animation: vq-dr .25s ease; }
+.vq2 .ms-card[hidden] { display: none; }
+.vq2 .ms-h { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.vq2 .ms-h > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.vq2 .ms-h b { font-size: 17px; }
+.vq2 .ms-h small { font-size: 12.5px; color: var(--muted); }
+.vq2 .ms-ic { width: 42px; height: 42px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 18%, #fff); color: color-mix(in srgb, var(--accent) 60%, #000); display: grid; place-items: center; font-size: 22px; flex: none; }
+.vq2 .ms-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.vq2 .ms-col { background: var(--bll); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.vq2 .ms-col h3 { margin: 0 0 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.vq2 .ms-col p { margin: 0; font-size: 13px; }
+.vq2 .ms-li { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; text-align: start; }
+.vq2 .ms-li i { font-size: 18px; color: var(--b); flex: none; margin-top: 1px; }
+.vq2 .ms-li em { font-style: normal; font-size: 12px; font-weight: 600; }
+.vq2 .ms-li em.good { color: #2F8A5B; } .vq2 .ms-li em.bad { color: #B3261E; }
+.vq2 .ms-li.warn { color: #7A4E0E; } .vq2 .ms-li.warn i { color: #B7791F; }
+.vq2 .ms-link { border: 0; background: #fff; border-radius: 10px; padding: 8px; font: inherit; font-size: 13.5px; cursor: pointer; color: var(--bd); }
+.vq2 .ms-link:hover { background: var(--bl); }
+.ms-open { display: flex; align-items: center; gap: 8px; width: 100%; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; font: inherit; font-size: 13.5px; font-weight: 650; color: var(--ink); cursor: pointer; }
+.ms-open[hidden] { display: none; }
+.ms-open i { font-size: 18px; color: var(--accent); }
+@media (max-width: 900px) { .vq2 .ms-cols { grid-template-columns: minmax(0, 1fr); } }
