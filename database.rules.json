@@ -1,0 +1,134 @@
+{
+  "rules": {
+    "owners": {
+      ".read": "auth != null && root.child('owners').child(auth.uid).val() === true",
+      ".write": false,
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "index": {
+      ".read": "auth != null && root.child('owners').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('owners').child(auth.uid).val() === true"
+    },
+    "users": {
+      ".read": "auth != null && root.child('owners').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('owners').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "biz": {
+      ".read": "auth != null && root.child('owners').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('owners').child(auth.uid).val() === true",
+      "$slug": {
+        "acct": {
+          ".read": "auth != null && root.child('users').child(auth.uid).child('biz').val() === $slug",
+          "active": {
+            ".read": true
+          },
+          "group": {
+            ".read": true
+          }
+        },
+        "pub": {
+          ".read": true,
+          "profile": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('biz').val() === $slug && root.child('biz').child($slug).child('acct').child('active').val() === true && root.child('biz').child($slug).child('acct').child('paidUntil').val() + 604800000 > now && root.child('users').child(auth.uid).child('role').val() === 'manager'"
+          },
+          "services": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('biz').val() === $slug && root.child('biz').child($slug).child('acct').child('active').val() === true && root.child('biz').child($slug).child('acct').child('paidUntil').val() + 604800000 > now && root.child('users').child(auth.uid).child('role').val() === 'manager'"
+          },
+          "team": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('biz').val() === $slug && root.child('biz').child($slug).child('acct').child('active').val() === true && root.child('biz').child($slug).child('acct').child('paidUntil').val() + 604800000 > now && root.child('users').child(auth.uid).child('role').val() === 'manager'"
+          },
+          "q": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('biz').val() === $slug && root.child('biz').child($slug).child('acct').child('active').val() === true && root.child('biz').child($slug).child('acct').child('paidUntil').val() + 604800000 > now"
+          },
+          "state": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('biz').val() === $slug && root.child('biz').child($slug).child('acct').child('active').val() === true && root.child('biz').child($slug).child('acct').child('paidUntil').val() + 604800000 > now"
+          },
+          "stats": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('biz').val() === $slug && root.child('biz').child($slug).child('acct').child('active').val() === true && root.child('biz').child($slug).child('acct').child('paidUntil').val() + 604800000 > now"
+          },
+          "bk": {
+            "$id": {
+              ".write": "!data.exists() && newData.child('src').val() === 'web' && newData.child('st').val() === 'ok' && newData.child('d').isString() && newData.child('tm').isString() && newData.child('k').isString() && newData.child('s').isNumber() && newData.child('e').isNumber() && newData.parent().parent().child('lock').child(newData.child('d').val()).child(newData.child('tm').val()).child(newData.child('k').val()).val() === $id && root.child('biz').child($slug).child('pub').child('profile').child('booking').val() === true && root.child('biz').child($slug).child('acct').child('active').val() === true && root.child('biz').child($slug).child('acct').child('paidUntil').val() + 604800000 > now",
+              "cx": {
+                ".write": "!data.exists() && newData.isString() && newData.val() === root.child('biz').child($slug).child('sec').child($id).val()"
+              },
+              "st": {
+                ".write": "data.val() === 'ok' && newData.val() === 'x' && newData.parent().child('cx').val() === root.child('biz').child($slug).child('sec').child($id).val()"
+              },
+              "by": {
+                ".write": "!data.exists() && newData.val() === 'c' && newData.parent().child('cx').val() === root.child('biz').child($slug).child('sec').child($id).val()"
+              },
+              "mv": {
+                ".write": "!data.exists() && newData.isString() && newData.parent().child('cx').val() === root.child('biz').child($slug).child('sec').child($id).val() && newData.parent().parent().child(newData.val()).child('st').val() === 'ok'"
+              },
+              "late": {
+                ".write": "newData.isNumber() && (newData.val() === 10 || newData.val() === 20 || newData.val() === 30) && data.parent().child('st').val() === 'ok' && newData.parent().child('cx').val() === root.child('biz').child($slug).child('sec').child($id).val()"
+              },
+              "lt": {
+                ".write": "newData.isNumber() && newData.val() <= now && newData.parent().child('cx').val() === root.child('biz').child($slug).child('sec').child($id).val()"
+              }
+            },
+            ".write": "auth != null && root.child('users').child(auth.uid).child('biz').val() === $slug && root.child('biz').child($slug).child('acct').child('active').val() === true && root.child('biz').child($slug).child('acct').child('paidUntil').val() + 604800000 > now",
+            ".indexOn": [
+              "d"
+            ]
+          },
+          "lock": {
+            "$d": {
+              "$tm": {
+                "$k": {
+                  ".write": "(!data.exists() && newData.isString() && newData.parent().parent().parent().parent().child('bk').child(newData.val()).child('d').val() === $d && root.child('biz').child($slug).child('pub').child('profile').child('booking').val() === true && root.child('biz').child($slug).child('acct').child('active').val() === true && root.child('biz').child($slug).child('acct').child('paidUntil').val() + 604800000 > now) || (!newData.exists() && data.exists() && newData.parent().parent().parent().parent().child('bk').child(data.val()).child('st').val() === 'x' && newData.parent().parent().parent().parent().child('bk').child(data.val()).child('cx').val() === root.child('biz').child($slug).child('sec').child(data.val()).val())"
+                }
+              }
+            },
+            ".write": "auth != null && root.child('users').child(auth.uid).child('biz').val() === $slug && root.child('biz').child($slug).child('acct').child('active').val() === true && root.child('biz').child($slug).child('acct').child('paidUntil').val() + 604800000 > now"
+          },
+          "offers": {
+            ".write": "auth != null && root.child('users').child(auth.uid).child('biz').val() === $slug && root.child('biz').child($slug).child('acct').child('active').val() === true && root.child('biz').child($slug).child('acct').child('paidUntil').val() + 604800000 > now && root.child('users').child(auth.uid).child('role').val() === 'manager'"
+          }
+        },
+        "priv": {
+          ".read": "auth != null && root.child('users').child(auth.uid).child('biz').val() === $slug",
+          ".write": "auth != null && root.child('users').child(auth.uid).child('biz').val() === $slug && root.child('biz').child($slug).child('acct').child('active').val() === true && root.child('biz').child($slug).child('acct').child('paidUntil').val() + 604800000 > now",
+          "hist": {
+            ".indexOn": [
+              "dt"
+            ]
+          },
+          "bk": {
+            "$id": {
+              ".write": "!data.exists() && newData.child('name').isString() && newData.child('phone').isString() && newData.parent().parent().parent().child('pub').child('bk').child($id).child('src').val() === 'web' && root.child('biz').child($slug).child('pub').child('profile').child('booking').val() === true && root.child('biz').child($slug).child('acct').child('active').val() === true && root.child('biz').child($slug).child('acct').child('paidUntil').val() + 604800000 > now"
+            }
+          },
+          "rate": {
+            "$m": {
+              "$id": {
+                ".write": "!data.exists() && newData.child('r').isNumber() && newData.child('r').val() >= 1 && newData.child('r').val() <= 5 && (!newData.child('c').exists() || (newData.child('c').isString() && newData.child('c').val().length <= 300)) && root.child('biz').child($slug).child('priv').child('hist').child($m).child($id).child('res').val() === 'done' && root.child('biz').child($slug).child('priv').child('hist').child($m).child($id).child('dt').val() > now - 1209600000 && root.child('biz').child($slug).child('acct').child('active').val() === true && root.child('biz').child($slug).child('acct').child('paidUntil').val() + 604800000 > now"
+              }
+            }
+          },
+          "wl": {
+            "$id": {
+              ".write": "!data.exists() && newData.child('d').isString() && newData.child('d').val().length === 10 && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 60 && newData.child('phone').isString() && newData.child('phone').val().length <= 25 && (!newData.child('note').exists() || (newData.child('note').isString() && newData.child('note').val().length <= 200)) && root.child('biz').child($slug).child('pub').child('profile').child('booking').val() === true && root.child('biz').child($slug).child('acct').child('active').val() === true && root.child('biz').child($slug).child('acct').child('paidUntil').val() + 604800000 > now"
+            }
+          }
+        },
+        "sec": {
+          ".read": "auth != null && root.child('users').child(auth.uid).child('biz').val() === $slug",
+          "$id": {
+            ".write": "!data.exists() && newData.isString() && newData.val().length >= 24 && newData.parent().parent().child('pub').child('bk').child($id).exists() && root.child('biz').child($slug).child('pub').child('profile').child('booking').val() === true && root.child('biz').child($slug).child('acct').child('active').val() === true && root.child('biz').child($slug).child('acct').child('paidUntil').val() + 604800000 > now"
+          }
+        }
+      }
+    },
+    "groups": {
+      ".read": true,
+      ".write": "auth != null && root.child('owners').child(auth.uid).val() === true"
+    }
+  }
+}

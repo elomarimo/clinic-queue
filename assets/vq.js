@@ -1309,7 +1309,7 @@ Object.assign(VQ.STR.en, {
   kAvg: 'Average wait', kLater: 'Bookings still to come', kServing: 'Being served', upNext: 'Up next', fAll: 'All', fWalk: 'Walk-ins', fBk: 'Bookings', fBkOne: 'Booking',
   laterToday: 'Coming later today', schedTitle: "Today's schedule", weekView: 'Week view', wkThis: 'This week', checkIn: 'Check in',
   doneNext: 'Done & call next', free: 'Free', freeSub: 'Ready for the next customer', servingNow: 'Serving', overTime: 'Over time', ofMin: 'of {m} min',
-  nextLbl: 'Next:', waitingN: '{n} waiting', walkIn: 'Walk-in', anyoneFree: 'Anyone free', moveTo: 'Move to {name}', ticketQr: 'Ticket QR', noShow: "Didn't show up",
+  nextLbl: 'Next:', posOrder: 'From the till', waitingN: '{n} waiting', walkIn: 'Walk-in', anyoneFree: 'Anyone free', moveTo: 'Move to {name}', ticketQr: 'Ticket QR', noShow: "Didn't show up",
   minShort: 'min', noMatch: 'No one matches your search', noMoreBk: 'No more bookings today', schedEmpty: 'No bookings today',
   alertsT: 'Alerts', markRead: 'Mark all read', copyLink: 'Copy customer link', copied: 'Link copied'
 });
@@ -1319,7 +1319,7 @@ Object.assign(VQ.STR.ar, {
   kAvg: 'متوسط الانتظار', kLater: 'حجوزات جاية اليوم', kServing: 'قاعد يتخدم', upNext: 'التالي', fAll: 'الكل', fWalk: 'بدون حجز', fBk: 'حجوزات', fBkOne: 'حجز',
   laterToday: 'جايين اليوم', schedTitle: 'جدول اليوم', weekView: 'عرض الأسبوع', wkThis: 'هذا الأسبوع', checkIn: 'وصل',
   doneNext: 'تم ← التالي', free: 'فاضي', freeSub: 'جاهز للزبون الجاي', servingNow: 'يخدم', overTime: 'تعدّى الوقت', ofMin: 'من {m} د',
-  nextLbl: 'التالي:', waitingN: '{n} يستنوا', walkIn: 'بدون حجز', anyoneFree: 'أي حد فاضي', moveTo: 'حوّل لـ {name}', ticketQr: 'QR التذكرة', noShow: 'ما جاش',
+  nextLbl: 'التالي:', posOrder: 'من الكاشير', waitingN: '{n} يستنوا', walkIn: 'بدون حجز', anyoneFree: 'أي حد فاضي', moveTo: 'حوّل لـ {name}', ticketQr: 'QR التذكرة', noShow: 'ما جاش',
   minShort: 'د', noMatch: 'ما فيه حد بهذا البحث', noMoreBk: 'مافيش حجوزات أخرى اليوم', schedEmpty: 'مافيش حجوزات اليوم',
   alertsT: 'التنبيهات', markRead: 'تمت القراءة', copyLink: 'نسخ رابط الزبائن', copied: 'تم نسخ الرابط'
 });
