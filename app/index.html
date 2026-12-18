@@ -83,6 +83,13 @@
   .empty b { display: block; font-size: 18px; color: var(--ink); margin-bottom: 4px; }
   .empty button { margin-top: 16px; }
   h2.sec { font-size: 15px; margin: 22px 0 10px; color: var(--muted); font-weight: 600; }
+  /* camera scanner */
+  .scanner { position: fixed; inset: 0; z-index: 50; background: #000; }
+  .scanner[hidden] { display: none; }
+  .scanner video { width: 100%; height: 100%; object-fit: cover; }
+  .scan-frame { position: absolute; top: 50%; left: 50%; width: 64vmin; height: 64vmin; transform: translate(-50%, -50%); border-radius: 24px; box-shadow: 0 0 0 100vmax rgba(0,0,0,.55); border: 3px solid var(--accent); }
+  .scan-msg { position: absolute; bottom: calc(60px + env(safe-area-inset-bottom)); inset-inline: 20px; text-align: center; color: #fff; font-size: 16px; font-weight: 600; margin: 0; }
+  .scan-x { position: absolute; top: calc(14px + env(safe-area-inset-top)); inset-inline-end: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.2); color: #fff; font-size: 20px; cursor: pointer; }
   /* tab bar */
   .tabs { position: fixed; bottom: 0; inset-inline: 0; z-index: 20; background: rgba(255,255,255,.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid #E4E0D8; padding-bottom: env(safe-area-inset-bottom); }
   .tabs .in { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 520px; margin: 0 auto; height: var(--tabh); }
@@ -122,6 +129,13 @@
   </section>
 </main>
 
+<div class="scanner" id="scanner" hidden>
+  <video id="scan-video" muted playsinline></video>
+  <div class="scan-frame" aria-hidden="true"></div>
+  <p class="scan-msg" id="scan-msg"></p>
+  <button class="scan-x" type="button" id="scan-x" aria-label="Close">✕</button>
+</div>
+
 <nav class="tabs" aria-label="Tabs">
   <div class="in">
     <button class="tab on" type="button" data-tab="explore">
@@ -152,7 +166,7 @@
     aVisitsEmpty: 'No visits yet', aVisitsEmptySub: 'Your tickets and bookings from every place show up here.', aGoExplore: 'Explore places',
     aTicket: 'TICKET', aBooking: 'BOOKING', aNow: 'Now', aUpcoming: 'Upcoming',
     aAhead: '{n} ahead of you', aNext: 'You are next', aTurn: "It's your turn!", aTurnSub: 'Tap to open',
-    aConfirmed: 'Confirmed', aArrived: 'Checked in', aWith: 'with {name}', aErr: 'Could not load. Check your internet and try again.', aRetry: 'Try again'
+    aScanHint: 'Point the camera at a VQ QR code', aScanNo: 'Allow camera access to scan the code.', aScanBad: 'This is not a VQ code. Try the QR on the poster or your receipt.', aConfirmed: 'Confirmed', aArrived: 'Checked in', aWith: 'with {name}', aErr: 'Could not load. Check your internet and try again.', aRetry: 'Try again'
   });
   Object.assign(VQ.STR.ar, {
     aExplore: 'استكشف', aVisits: 'زياراتي', aSaved: 'المحفوظة', aSearch: 'دوّر على مكان',
@@ -163,7 +177,7 @@
     aVisitsEmpty: 'مافيش زيارات لين توا', aVisitsEmptySub: 'أرقام دورك وحجوزاتك في كل الأماكن تظهر هنا.', aGoExplore: 'استكشف الأماكن',
     aTicket: 'رقم الدور', aBooking: 'حجز', aNow: 'الآن', aUpcoming: 'الجاية',
     aAhead: '{n} قبلك', aNext: 'أنت التالي', aTurn: 'جاء دورك!', aTurnSub: 'اضغط باش تفتح',
-    aConfirmed: 'مؤكد', aArrived: 'تم تسجيل الوصول', aWith: 'مع {name}', aErr: 'ما قدرناش نحمّلو. تأكد من الإنترنت وجرّب مرة ثانية.', aRetry: 'جرّب مرة ثانية'
+    aScanHint: 'وجّه الكاميرا على رمز VQ', aScanNo: 'لازم تسمح باستخدام الكاميرا باش تمسح الرمز.', aScanBad: 'هذا مش رمز VQ. جرّب الرمز اللي على الملصق أو على الإيصال.', aConfirmed: 'مؤكد', aArrived: 'تم تسجيل الوصول', aWith: 'مع {name}', aErr: 'ما قدرناش نحمّلو. تأكد من الإنترنت وجرّب مرة ثانية.', aRetry: 'جرّب مرة ثانية'
   });
 
   var $ = function (id) { return document.getElementById(id); };
@@ -171,6 +185,7 @@
   var db = VQ.initFirebase().db;
   var native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   if (native || /[?&]app=1/.test(location.search)) VQ.setStored('vq_inapp', '1');
+  if (!native && /[?&]app=0/.test(location.search)) { VQ.setStored('vq_inapp', null); location.replace('../'); }   // undo the test mode in a normal browser
 
   /* ---------- places ---------- */
   var places = [], profiles = {}, cat = 'all', city = '', near = false, here = null, tab = 'explore';
@@ -367,9 +382,11 @@
     if (b) { cat = b.getAttribute('data-cat'); chips(); renderPlaces(); return; }
     if (e.target.closest('[data-near]')) {
       near = !near; chips();
-      if (near && !here && navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(function (pos) { here = { lat: pos.coords.latitude, lng: pos.coords.longitude }; renderPlaces(); },
-          function () { renderPlaces(); }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
+      if (near && !here) {
+        var G = native && window.Capacitor.Plugins && window.Capacitor.Plugins.Geolocation;
+        var got = function (pos) { here = { lat: pos.coords.latitude, lng: pos.coords.longitude }; renderPlaces(); };
+        if (G) G.getCurrentPosition({ enableHighAccuracy: false, timeout: 10000 }).then(got).catch(function () { renderPlaces(); });
+        else if (navigator.geolocation) navigator.geolocation.getCurrentPosition(got, function () { renderPlaces(); }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
       }
       renderPlaces();
     }
@@ -377,15 +394,47 @@
   $('chips').addEventListener('change', function (e) { if (e.target.id === 'city') { city = e.target.value; renderPlaces(); } });
   $('q').addEventListener('input', renderPlaces);
 
-  /* scan a VQ poster QR with the camera (only inside the iPhone app) */
-  if (native && window.VQScan) {
+  /* scan a VQ poster QR with the camera (inside the iPhone app) */
+  var scanStream = null, scanRAF = 0;
+  function loadJsQR() {
+    return window.jsQR ? Promise.resolve() : new Promise(function (res, rej) { var s = document.createElement('script'); s.src = '../assets/jsqr.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  }
+  function closeScan() {
+    cancelAnimationFrame(scanRAF);
+    if (scanStream) scanStream.getTracks().forEach(function (tr) { tr.stop(); });
+    scanStream = null; $('scanner').hidden = true;
+  }
+  function onCode(text) {
+    var m = String(text || '').match(/[?&]b=([a-z0-9-]+)/i);
+    if (!m || !/vqueue\.io|localhost/i.test(text)) { $('scan-msg').textContent = t('aScanBad'); return false; }
+    var tk = String(text).match(/[?&]t=([A-Za-z0-9-]+)/);
+    closeScan();
+    location.href = '../c/?b=' + m[1] + (tk ? '&t=' + tk[1] : '');
+    return true;
+  }
+  function openScan() {
+    $('scanner').hidden = false; $('scan-msg').textContent = t('aScanHint');
+    var v = $('scan-video'), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
+    loadJsQR().then(function () {
+      return navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    }).then(function (st) {
+      scanStream = st; v.srcObject = st; v.setAttribute('playsinline', ''); v.play();
+      (function tick() {
+        if (!scanStream) return;
+        if (v.readyState >= 2 && v.videoWidth) {
+          var w = 480, h = Math.round(v.videoHeight * w / v.videoWidth);
+          c.width = w; c.height = h; x.drawImage(v, 0, 0, w, h);
+          var r = window.jsQR(x.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' });
+          if (r && r.data && onCode(r.data)) return;
+        }
+        scanRAF = requestAnimationFrame(tick);
+      })();
+    }).catch(function () { $('scan-msg').textContent = t('aScanNo'); });
+  }
+  if (native && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     $('scan').hidden = false;
-    $('scan').addEventListener('click', function () {
-      window.VQScan().then(function (text) {
-        var m = String(text || '').match(/[?&]b=([a-z0-9-]+)/i);
-        if (m) location.href = '../c/?b=' + m[1] + (String(text).match(/[?&]t=([A-Za-z0-9-]+)/) ? '&t=' + RegExp.$1 : '');
-      }).catch(function () {});
-    });
+    $('scan').addEventListener('click', openScan);
+    $('scan-x').addEventListener('click', closeScan);
   }
 
   VQ.setLang(VQ.getLang());
