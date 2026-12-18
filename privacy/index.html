@@ -18,10 +18,15 @@
   section + section { border-top: 1px solid #DDD8CE; margin-top: 40px; padding-top: 10px; }
   ul { padding-inline-start: 22px; }
   a { color: #A8590A; }
+  .back { display: none; align-items: center; gap: 4px; font-weight: 700; text-decoration: none; color: #17181D; background: #fff; border: 1px solid #D9D4CA; border-radius: 12px; padding: 8px 12px 8px 8px; margin-bottom: 14px; font-size: 15px; }
+  html.in-app .back { display: inline-flex; }
+  html.in-app main { padding-top: calc(env(safe-area-inset-top) + 14px); }
 </style>
+<script>if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) document.documentElement.classList.add('in-app');</script>
 </head>
 <body>
 <main>
+  <a class="back" href="../app/#settings" onclick="if (history.length > 1) { history.back(); return false; }"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg>VQ</a>
   <header><img src="../assets/vq-logo.png" alt="VQ"><h1>VQ Privacy Policy</h1></header>
   <p class="muted">Last updated: 18 December 2026</p>
   <nav class="lang"><a href="#en">English</a><a href="#ar">العربية</a></nav>
@@ -51,6 +56,11 @@
       <li>If you tap the scan button, the camera is used to read a VQ QR code. Images are processed on your phone and are not saved or sent anywhere.</li>
     </ul>
 
+    <h2>Notifications</h2>
+    <ul>
+      <li>If you allow notifications, your phone gives the app a notification address from Apple (or Google on Android). We save it only next to the ticket or booking you are following, so we can alert you when your turn comes or before your booking. It is deleted when the visit ends. You can switch alerts off any time in the app's Settings.</li>
+    </ul>
+
     <h2>What we do not do</h2>
     <ul>
       <li>We do not sell your information. We do not show ads. We do not track you across other apps or websites.</li>
@@ -60,7 +70,7 @@
     <p>Booking and queue data is stored securely on Google Firebase servers. Each business can see only its own customers' bookings and tickets.</p>
 
     <h2>Your choices</h2>
-    <p>You can cancel your booking from the app. To ask us to delete your booking details or for any privacy question, email <a href="mailto:admin@vqueue.io">admin@vqueue.io</a>.</p>
+    <p>You can cancel your booking from the app. In the app's Settings, "Clear my data on this phone" removes your visits, saved places and alerts from your phone. To ask us to delete your booking details or for any privacy question, email <a href="mailto:admin@vqueue.io">admin@vqueue.io</a>.</p>
 
     <h2>Children</h2>
     <p>VQ is not directed at children under 13.</p>
@@ -95,6 +105,11 @@
       <li>لو ضغطت زر المسح، الكاميرا تُستخدم لقراءة رمز QR الخاص بـ VQ. الصور تتعالج على موبايلك ولا تُحفظ ولا تُرسل لأي مكان.</li>
     </ul>
 
+    <h2>التنبيهات</h2>
+    <ul>
+      <li>لو سمحت بالتنبيهات، موبايلك يعطي التطبيق عنوان تنبيهات من Apple (أو Google في أندرويد). نحفظوه فقط مع رقم الدور أو الحجز اللي تتابع فيه، باش ننبّهوك لما يجي دورك أو قبل موعدك. يتمسح لما تخلص الزيارة. تقدر تطفي التنبيهات في أي وقت من إعدادات التطبيق.</li>
+    </ul>
+
     <h2>شنو ما نديروش</h2>
     <ul>
       <li>ما نبيعوش معلوماتك، وما نعرضوش إعلانات، وما نتتبعوكش في تطبيقات أو مواقع ثانية.</li>
@@ -104,7 +119,7 @@
     <p>بيانات الحجوزات والطابور محفوظة بشكل آمن على خوادم Google Firebase. كل نشاط يشوف حجوزات وأرقام زبائنه هو فقط.</p>
 
     <h2>اختياراتك</h2>
-    <p>تقدر تلغي حجزك من التطبيق. لو تبي نمسحوا بيانات حجزك أو عندك أي سؤال عن الخصوصية، راسلنا على <a href="mailto:admin@vqueue.io">admin@vqueue.io</a>.</p>
+    <p>تقدر تلغي حجزك من التطبيق. ومن إعدادات التطبيق، "امسح بياناتي من التليفون" يمسح زياراتك والأماكن المحفوظة والتنبيهات من موبايلك. لو تبي نمسحوا بيانات حجزك أو عندك أي سؤال عن الخصوصية، راسلنا على <a href="mailto:admin@vqueue.io">admin@vqueue.io</a>.</p>
 
     <h2>الأطفال</h2>
     <p>تطبيق VQ مش موجّه للأطفال تحت 13 سنة.</p>

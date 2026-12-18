@@ -133,6 +133,32 @@
     "dir": {
       ".read": true,
       ".write": "auth != null && root.child('owners').child(auth.uid).val() === true"
+    },
+    "push": {
+      "$slug": {
+        "$kind": {
+          "$id": {
+            ".read": false,
+            ".write": "($kind === 'q' || $kind === 'bk') && root.child('biz').child($slug).child('pub').child('profile').exists()",
+            ".validate": "newData.hasChildren(['to', 't']) && newData.child('to').isString() && newData.child('to').val().length > 10 && newData.child('to').val().length < 300 && newData.child('t').isNumber() && newData.child('t').val() <= now + 60000",
+            "to": {
+              ".validate": true
+            },
+            "t": {
+              ".validate": true
+            },
+            "l": {
+              ".validate": "newData.val() === 'ar' || newData.val() === 'en'"
+            },
+            "p": {
+              ".validate": "newData.val() === 'ios' || newData.val() === 'android'"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
     }
   }
 }

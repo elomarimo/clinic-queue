@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261218b">
+<link rel="stylesheet" href="../assets/vq.css?v=20261218c">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -54,6 +54,7 @@
     <div class="ch-top">
       <a class="back-app" id="back-app" href="../app/" hidden aria-label="VQ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg><span>VQ</span></a>
       <span class="open-pill" id="open-pill" hidden><i></i><span id="open-txt"></span></span>
+      <button class="share-btn" type="button" id="share-btn" hidden aria-label="Share"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg></button>
       <button class="lang-btn" type="button"></button>
     </div>
     <div class="ch-biz">
@@ -245,7 +246,8 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261218b"></script>
+<script src="../assets/vq.js?v=20261218c"></script>
+<script src="../assets/vq-native.js?v=20261218c"></script>
 <script>
 (function () {
   'use strict';
@@ -367,6 +369,7 @@
       VQ.setStored('vq_tk_' + slug, null); show('s-enter'); return;
     }
     seenMine = true; lastId = me.id;
+    if (VQ.push) VQ.push.watch(slug, 'q', me.id);   // app: alert by notification when the phone is locked
     myTk = String(me.tk).toUpperCase();
     if (me.lv) VQ.setStored('vq_lv_' + slug, String(me.lv));
     show('s-status');
@@ -583,6 +586,12 @@
   if (!nativeApp) VQ.setStored('vq_inapp', null);
   var inApp = nativeApp || (function () { try { return sessionStorage.getItem('vq_inapp') === '1'; } catch (e) { return false; } })();
   if (inApp) { $('back-app').hidden = false; document.body.classList.add('in-app'); }
+  if (VQ.native) {
+    $('share-btn').hidden = false;
+    $('share-btn').addEventListener('click', function () {
+      VQ.share({ title: profile ? VQ.bizName(profile) : 'VQ', text: profile ? VQ.bizName(profile) + ' · VQ' : 'VQ', url: 'https://vqueue.io/c/?b=' + encodeURIComponent(slug) });
+    });
+  }
   var locks = {}, locksOn = false, bk = null, bkError = '', myBk = null, myBkData = null, myBkRef = null, submitting = false;
   var pendingBook = P.has('book');
   function bookingOn() { return B.enabledFor(profile); }
@@ -928,6 +937,7 @@
     var b = myBkData;
     if (!b) { $('bkd-title').textContent = t('loading'); $('bkd-summary').innerHTML = ''; $('bkd-manage').hidden = true; return; }
     var st = b.st || 'ok';
+    if (st === 'ok' && VQ.push) VQ.push.watch(slug, 'bk', myBk);   // app: reminder before the booking
     var manage = canManage(b);
     $('bkd-manage').hidden = !manage;
     $('bkd-newbk').hidden = $('bkd-newbk-gap').hidden = !(st === 'x' && b.mv);

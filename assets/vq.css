@@ -1034,3 +1034,8 @@ div.wk-h { cursor: default; }
 /* back to the VQ app (customer page opened inside the app) */
 .back-app { display: inline-flex; align-items: center; gap: 2px; color: inherit; text-decoration: none; font-weight: 700; font-size: 14px; padding: 6px 10px 6px 6px; border-radius: 10px; background: rgba(255,255,255,.14); margin-inline-end: auto; }
 [dir=rtl] .back-app svg { transform: scaleX(-1); }
+
+.share-btn { width: 36px; height: 36px; border-radius: 10px; border: 0; background: rgba(255,255,255,.14); color: inherit; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+.share-btn[hidden] { display: none; }
+.ch-top .share-btn { margin-inline-start: auto; }
+.ch-top .share-btn:not([hidden]) + .lang-btn { margin-inline-start: 0; }

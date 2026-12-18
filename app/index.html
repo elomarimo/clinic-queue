@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261218b">
+<link rel="stylesheet" href="../assets/vq.css?v=20261218c">
 <style>
   :root { --night: #0E0F13; --accent: #F08A24; --paper: #F4F2EE; --tabh: 64px; }
   html, body { height: 100%; }
@@ -92,9 +92,30 @@
   .scan-x { position: absolute; top: calc(14px + env(safe-area-inset-top)); inset-inline-end: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.2); color: #fff; font-size: 20px; cursor: pointer; }
   /* tab bar */
   .tabs { position: fixed; bottom: 0; inset-inline: 0; z-index: 20; background: rgba(255,255,255,.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid #E4E0D8; padding-bottom: env(safe-area-inset-bottom); }
-  .tabs .in { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 520px; margin: 0 auto; height: var(--tabh); }
+  .tabs .in { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 560px; margin: 0 auto; height: var(--tabh); }
   .tab { border: 0; background: none; font: inherit; font-size: 12px; color: #8A8E99; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; position: relative; }
   .tab.on { color: var(--ink); font-weight: 700; }
+  /* settings */
+  .group { background: #fff; border: 1px solid #E8E4DC; border-radius: 18px; overflow: hidden; margin: 12px 0; }
+  .row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border: 0; background: none; font: inherit; font-size: 16px; color: var(--ink); text-align: start; text-decoration: none; cursor: pointer; min-height: 56px; }
+  .row + .row { border-top: 1px solid #F0ECE5; }
+  .row .ri { width: 34px; height: 34px; flex: none; border-radius: 10px; background: var(--paper); display: flex; align-items: center; justify-content: center; color: var(--ink); }
+  .row .rt { flex: 1; min-width: 0; }
+  .row .rt small { display: block; color: var(--muted); font-size: 13px; margin-top: 1px; }
+  .row .chev { color: #B9B3A8; flex: none; }
+  [dir=rtl] .row .chev { transform: scaleX(-1); }
+  .row.danger { color: #B3261E; }
+  .sw { position: relative; width: 52px; height: 32px; flex: none; }
+  .sw input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+  .sw i { position: absolute; inset: 0; border-radius: 16px; background: #D9D4CA; transition: background .2s; }
+  .sw i::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+  .sw input:checked + i { background: #1A7F4B; }
+  .sw input:checked + i::after { transform: translateX(20px); }
+  [dir=rtl] .sw input:checked + i::after { transform: translateX(-20px); }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; gap: 4px; }
+  .seg button { border: 0; border-radius: 14px; padding: 12px; font: inherit; font-size: 15px; background: transparent; color: var(--ink); cursor: pointer; }
+  .seg button.on { background: var(--ink); color: #fff; font-weight: 700; }
+  .ver { text-align: center; color: var(--muted); font-size: 13px; margin: 22px 0 8px; }
   .tab .badge { position: absolute; top: 8px; inset-inline-start: calc(50% + 6px); min-width: 18px; height: 18px; border-radius: 9px; background: #D50000; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
 </style>
 </head>
@@ -127,6 +148,39 @@
   <section class="pane" id="p-saved" hidden>
     <div class="wrap-x" style="padding-top:14px"><div class="list grid2" id="saved"></div></div>
   </section>
+  <section class="pane" id="p-settings" hidden>
+    <div class="wrap-x" style="padding-top:6px">
+      <div class="group" id="push-group" hidden>
+        <div class="row">
+          <span class="ri"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></span>
+          <span class="rt"><span data-t="sPush"></span><small id="push-sub"></small></span>
+          <label class="sw"><input type="checkbox" id="push-sw" role="switch"><i></i></label>
+        </div>
+      </div>
+      <h2 class="sec" data-t="sLang"></h2>
+      <div class="group seg" id="lang-seg"><button type="button" data-setlang="ar" lang="ar">العربية</button><button type="button" data-setlang="en" lang="en">English</button></div>
+      <div class="group">
+        <button class="row" type="button" id="set-scan" hidden>
+          <span class="ri"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"></path></svg></span>
+          <span class="rt" data-t="sScan"></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>
+        <a class="row" id="set-contact" href="mailto:admin@vqueue.io">
+          <span class="ri"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg></span>
+          <span class="rt"><span data-t="sContact"></span><small>admin@vqueue.io</small></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></a>
+        <a class="row" id="set-biz" href="mailto:admin@vqueue.io">
+          <span class="ri"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 5 4h14l2 5.5M3 9.5h18M3 9.5V20h18V9.5M9 20v-6h6v6"></path></svg></span>
+          <span class="rt"><span data-t="sBiz"></span><small data-t="sBizSub"></small></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></a>
+        <a class="row" href="../privacy/">
+          <span class="ri"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"></path></svg></span>
+          <span class="rt" data-t="sPrivacy"></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></a>
+      </div>
+      <div class="group">
+        <button class="row danger" type="button" id="set-clear">
+          <span class="ri"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg></span>
+          <span class="rt"><span data-t="sClear"></span><small data-t="sClearSub"></small></span></button>
+      </div>
+      <p class="ver" id="ver">VQ</p>
+    </div>
+  </section>
 </main>
 
 <div class="scanner" id="scanner" hidden>
@@ -147,12 +201,16 @@
     <button class="tab" type="button" data-tab="saved">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3.2 4.5 7 4.5c2.1 0 3.6 1.1 5 2.9 1.4-1.8 2.9-2.9 5-2.9 3.8 0 6.1 3.7 4.6 7.2C19.5 16.4 12 21 12 21Z"></path></svg>
       <span data-t="aSaved"></span></button>
+    <button class="tab" type="button" data-tab="settings">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+      <span data-t="aSettings"></span></button>
   </div>
 </nav>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261218b"></script>
+<script src="../assets/vq.js?v=20261218c"></script>
+<script src="../assets/vq-native.js?v=20261218c"></script>
 <script>
 (function () {
   'use strict';
@@ -166,7 +224,7 @@
     aVisitsEmpty: 'No visits yet', aVisitsEmptySub: 'Your tickets and bookings from every place show up here.', aGoExplore: 'Explore places',
     aTicket: 'TICKET', aBooking: 'BOOKING', aNow: 'Now', aUpcoming: 'Upcoming',
     aAhead: '{n} ahead of you', aNext: 'You are next', aTurn: "It's your turn!", aTurnSub: 'Tap to open',
-    aScanHint: 'Point the camera at a VQ QR code', aScanNo: 'Allow camera access to scan the code.', aScanBad: 'This is not a VQ code. Try the QR on the poster or your receipt.', aConfirmed: 'Confirmed', aArrived: 'Checked in', aWith: 'with {name}', aErr: 'Could not load. Check your internet and try again.', aRetry: 'Try again'
+    aScanHint: 'Point the camera at a VQ QR code', aScanNo: 'Allow camera access to scan the code.', aScanBad: 'This is not a VQ code. Try the QR on the poster or your receipt.', aSettings: 'Settings', sPush: 'Turn alerts', sPushOn: 'On: we alert you when your turn comes, even with the phone locked', sPushOff: 'Off', sPushDenied: 'Blocked in iPhone Settings. Tap to open Settings.', sPushAsk: 'Get an alert when your turn comes', sLang: 'Language', sScan: 'Scan a QR code', sContact: 'Contact us', sBiz: 'Add your business to VQ', sBizSub: 'Restaurants, spas, salons, clinics and hospitals', sPrivacy: 'Privacy policy', sClear: 'Clear my data on this phone', sClearSub: 'Your visits, saved places and alerts', sClearQ: 'Clear your visits, saved places and alerts from this phone?', sCleared: 'Done. Your data was cleared from this phone.', sVersion: 'Version {v}', sMailSubject: 'VQ app', sBizMail: 'Add my business to VQ', aConfirmed: 'Confirmed', aArrived: 'Checked in', aWith: 'with {name}', aErr: 'Could not load. Check your internet and try again.', aRetry: 'Try again'
   });
   Object.assign(VQ.STR.ar, {
     aExplore: 'استكشف', aVisits: 'زياراتي', aSaved: 'المحفوظة', aSearch: 'دوّر على مكان',
@@ -177,7 +235,7 @@
     aVisitsEmpty: 'مافيش زيارات لين توا', aVisitsEmptySub: 'أرقام دورك وحجوزاتك في كل الأماكن تظهر هنا.', aGoExplore: 'استكشف الأماكن',
     aTicket: 'رقم الدور', aBooking: 'حجز', aNow: 'الآن', aUpcoming: 'الجاية',
     aAhead: '{n} قبلك', aNext: 'أنت التالي', aTurn: 'جاء دورك!', aTurnSub: 'اضغط باش تفتح',
-    aScanHint: 'وجّه الكاميرا على رمز VQ', aScanNo: 'لازم تسمح باستخدام الكاميرا باش تمسح الرمز.', aScanBad: 'هذا مش رمز VQ. جرّب الرمز اللي على الملصق أو على الإيصال.', aConfirmed: 'مؤكد', aArrived: 'تم تسجيل الوصول', aWith: 'مع {name}', aErr: 'ما قدرناش نحمّلو. تأكد من الإنترنت وجرّب مرة ثانية.', aRetry: 'جرّب مرة ثانية'
+    aScanHint: 'وجّه الكاميرا على رمز VQ', aScanNo: 'لازم تسمح باستخدام الكاميرا باش تمسح الرمز.', aScanBad: 'هذا مش رمز VQ. جرّب الرمز اللي على الملصق أو على الإيصال.', aSettings: 'الإعدادات', sPush: 'تنبيهات الدور', sPushOn: 'شغّالة: ننبّهوك لما يجي دورك حتى لو التليفون مقفول', sPushOff: 'مطفية', sPushDenied: 'مقفولة من إعدادات الآيفون. اضغط باش تفتح الإعدادات.', sPushAsk: 'خلّينا ننبّهوك لما يجي دورك', sLang: 'اللغة', sScan: 'امسح رمز QR', sContact: 'تواصل معانا', sBiz: 'ضيف نشاطك في VQ', sBizSub: 'مطاعم، سبا، صالونات، عيادات ومستشفيات', sPrivacy: 'سياسة الخصوصية', sClear: 'امسح بياناتي من التليفون', sClearSub: 'زياراتك، الأماكن المحفوظة والتنبيهات', sClearQ: 'تبي تمسح زياراتك والأماكن المحفوظة والتنبيهات من هذا التليفون؟', sCleared: 'تم. انمسحت بياناتك من هذا التليفون.', sVersion: 'الإصدار {v}', sMailSubject: 'تطبيق VQ', sBizMail: 'نبي نضيف نشاطي في VQ', aConfirmed: 'مؤكد', aArrived: 'تم تسجيل الوصول', aWith: 'مع {name}', aErr: 'ما قدرناش نحمّلو. تأكد من الإنترنت وجرّب مرة ثانية.', aRetry: 'جرّب مرة ثانية'
   });
 
   var $ = function (id) { return document.getElementById(id); };
@@ -254,8 +312,12 @@
     $('saved').innerHTML = list.length ? list.map(function (x) { return placeCard(x, fv); }).join('')
       : '<div class="empty"><span class="ic">♡</span><b>' + esc(t('aSavedEmpty')) + '</b>' + esc(t('aSavedEmptySub')) + '</div>';
   }
+  function withTimeout(p, ms) { return Promise.race([p, new Promise(function (res, rej) { setTimeout(function () { rej(new Error('timeout')); }, ms); })]); }
+  var loadFailed = false;
   function loadPlaces() {
-    return db.ref('dir').once('value').then(function (s) {
+    loadFailed = false;
+    if (!places.length) $('places').innerHTML = '<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+    return withTimeout(db.ref('dir').once('value'), 15000).then(function (s) {
       var d = s.val() || {}, slugs = Object.keys(d).filter(function (k) { return d[k] && d[k].on; });
       return Promise.all(slugs.map(function (slug) {
         return Promise.all([db.ref('biz/' + slug + '/pub/profile').once('value'), db.ref('biz/' + slug + '/acct/active').once('value')])
@@ -267,7 +329,7 @@
           }).catch(function () { return null; });
       }));
     }).then(function (list) { places = list.filter(Boolean); chips(); renderPlaces(); renderSaved(); })
-      .catch(function () { $('places').innerHTML = '<div class="empty"><b>' + esc(t('aErr')) + '</b><button class="btn" type="button" id="retry">' + esc(t('aRetry')) + '</button></div>'; });
+      .catch(function () { if (places.length) return; loadFailed = true; $('count').textContent = ''; $('places').innerHTML = '<div class="empty"><span class="ic">📡</span><b>' + esc(t('aErr')) + '</b><button class="btn" type="button" id="retry">' + esc(t('aRetry')) + '</button></div>'; });
   }
 
   /* ---------- my visits: tickets and bookings saved on this phone, from every place ---------- */
@@ -358,10 +420,11 @@
   /* ---------- tabs ---------- */
   function go(name) {
     tab = name;
-    ['explore', 'visits', 'saved'].forEach(function (n) { $('p-' + n).hidden = n !== name; });
+    ['explore', 'visits', 'saved', 'settings'].forEach(function (n) { $('p-' + n).hidden = n !== name; });
     [].forEach.call(document.querySelectorAll('.tab'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
     $('search-box').hidden = name !== 'explore';
-    $('title').textContent = name === 'explore' ? 'VQ' : t(name === 'visits' ? 'aVisits' : 'aSaved');
+    $('title').textContent = name === 'explore' ? 'VQ' : t({ visits: 'aVisits', saved: 'aSaved', settings: 'aSettings' }[name]);
+    if (name === 'settings') renderSettings();
     if (name === 'saved') renderSaved();
     if (name === 'visits') startVisits();
     try { history.replaceState(null, '', '#' + name); } catch (e) {}
@@ -440,6 +503,48 @@
     $('scan-x').addEventListener('click', closeScan);
   }
 
+  /* ---------- settings ---------- */
+  function renderSettings() {
+    [].forEach.call(document.querySelectorAll('[data-setlang]'), function (b) { b.classList.toggle('on', b.getAttribute('data-setlang') === L()); });
+    $('set-contact').href = 'mailto:admin@vqueue.io?subject=' + encodeURIComponent(t('sMailSubject'));
+    $('set-biz').href = 'mailto:admin@vqueue.io?subject=' + encodeURIComponent(t('sBizMail'));
+    $('set-scan').hidden = $('scan').hidden;
+    $('push-group').hidden = !VQ.push.supported;
+    if (VQ.push.supported) VQ.push.status().then(function (st) {
+      $('push-sw').checked = st === 'on';
+      $('push-sub').textContent = t(st === 'on' ? 'sPushOn' : st === 'denied' ? 'sPushDenied' : st === 'prompt' ? 'sPushAsk' : 'sPushOff');
+    });
+  }
+  $('lang-seg').addEventListener('click', function (e) { var b = e.target.closest('[data-setlang]'); if (b) VQ.setLang(b.getAttribute('data-setlang'), true); });
+  $('push-sw').addEventListener('change', function () {
+    var on = $('push-sw').checked;
+    VQ.push.setEnabled(on).then(renderSettings, renderSettings);
+  });
+  $('push-sub').addEventListener('click', function () { VQ.push.status().then(function (st) { if (st === 'denied') VQ.openSettings(); }); });
+  $('set-scan').addEventListener('click', function () { $('scan').click(); });
+  $('set-clear').addEventListener('click', function () {
+    if (!confirm(t('sClearQ'))) return;
+    if (VQ.push.supported) VQ.push.setEnabled(false).then(function () { VQ.setStored('vq_push', null); });
+    var keys = [];
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^vq_(tk|bk|bkk|bkp|lv|a2off|favs|push_no|push_list|rate)/.test(k)) keys.push(k); } } catch (e) {}
+    keys.forEach(function (k) { VQ.setStored(k, null); });
+    Object.keys(watch).forEach(function (k) { try { watch[k].off(); } catch (e) {} });
+    watch = {}; vstate = {};
+    renderVisits(); renderPlaces(); renderSaved();
+    VQ.toast(t('sCleared'));
+  });
+  VQ.appInfo().then(function (i) { if (i && i.version) $('ver').textContent = 'VQ · ' + t('sVersion', { v: i.version + (i.build ? ' (' + i.build + ')' : '') }); });
+
+  /* pull down to refresh, and refresh when coming back to the app or back online */
+  function refresh() {
+    var w = Object.keys(watch); w.forEach(function (k) { try { watch[k].off(); } catch (e) {} }); watch = {}; vstate = {};
+    startVisits();
+    return loadPlaces();
+  }
+  VQ.pullRefresh(refresh);
+  window.addEventListener('vq:online', function () { if (loadFailed || !places.length) loadPlaces(); });
+  window.addEventListener('vq:resume', function () { startVisits(); if (loadFailed || !places.length) loadPlaces(); else renderPlaces(); if (tab === 'settings') renderSettings(); });
+
   VQ.setLang(VQ.getLang());
   VQ.bindLangButtons();
   function texts() {
@@ -452,7 +557,7 @@
   VQ.onLang(texts);
   loadPlaces();
   startVisits();
-  go(/^#(visits|saved)$/.test(location.hash) ? location.hash.slice(1) : (myKeys() && Object.keys(myKeys().tk).length ? 'visits' : 'explore'));
+  go(/^#(visits|saved|settings)$/.test(location.hash) ? location.hash.slice(1) : (myKeys() && Object.keys(myKeys().tk).length ? 'visits' : 'explore'));
   texts();
   setInterval(function () { if (places.length && tab === 'explore') renderPlaces(); }, 60000);
 })();
