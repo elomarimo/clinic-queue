@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VQ · Virtual Queue</title>
-<meta name="description" content="VQ: customers follow their turn and book appointments from their phones. For restaurants, cafés, clinics, hospitals, spas, beauty centers and service counters.">
+<meta name="description" content="VQ: customers follow their turn and book appointments from their phones. For restaurants, spas, beauty centers, salons, clinics and hospitals.">
 <meta name="theme-color" content="#0E0F13">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -161,7 +161,9 @@
   section.blk { padding: 90px 0; }
   .blk h2 { font-size: clamp(28px, 4vw, 46px); line-height: 1.2; margin: 0 0 12px; letter-spacing: -.01em; }
   .blk .sub { color: var(--muted); font-size: 18px; max-width: 56ch; margin: 0 0 44px; }
-  .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .types { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px; }
+  .type { grid-column: span 2; }
+  .type:nth-child(4), .type:nth-child(5) { grid-column: span 3; }
   .type { background: #fff; border-radius: 24px; padding: 28px 24px 30px; position: relative; overflow: hidden; border: 1px solid #E8E4DC; transition: transform .4s cubic-bezier(.2,.9,.2,1), box-shadow .4s; }
   .type:hover { transform: translateY(-6px); box-shadow: 0 24px 50px rgba(20,22,28,.1); }
   .type .ic { font-size: 40px; display: block; margin-bottom: 30px; transition: transform .5s cubic-bezier(.2,1.4,.3,1); }
@@ -259,12 +261,15 @@
     .scr-tk { font-size: 40px; }
     .line-svg { height: 18vh; opacity: .5; }
     .types { grid-template-columns: 1fr 1fr; }
+    .type, .type:nth-child(4) { grid-column: auto; }
+    .type:nth-child(5) { grid-column: 1 / -1; }
     .try { grid-template-columns: 1fr; }
     .zoom { padding: 48px 22px; }
   }
   @media (max-width: 560px) {
     .h-link.hide-sm { display: none; }
     .types { grid-template-columns: 1fr; }
+    .type:nth-child(5) { grid-column: auto; }
     .vstats { grid-template-columns: 1fr; }
     .vstat + .vstat { border-inline-start: 0; padding-inline-start: 0; border-top: 1px solid rgba(255,255,255,.12); }
     .vstat { padding: 26px 0 8px; }
@@ -386,11 +391,10 @@
     <p class="sub rv" style="--i:1" data-t="hForSub"></p>
     <div class="types">
       <div class="type rv" style="--i:0"><span class="k">01</span><span class="ic">🍔</span><b data-t="hT1"></b><p data-t="hT1p"></p></div>
-      <div class="type rv" style="--i:1"><span class="k">02</span><span class="ic">🩺</span><b data-t="hT2"></b><p data-t="hT2p"></p></div>
-      <div class="type rv" style="--i:2"><span class="k">03</span><span class="ic">💆</span><b data-t="hT3"></b><p data-t="hT3p"></p></div>
-      <div class="type rv" style="--i:3"><span class="k">04</span><span class="ic">🏥</span><b data-t="hT5"></b><p data-t="hT5p"></p></div>
-      <div class="type rv" style="--i:4"><span class="k">05</span><span class="ic">💅</span><b data-t="hT4"></b><p data-t="hT4p"></p></div>
-      <div class="type rv" style="--i:5"><span class="k">06</span><span class="ic">🏢</span><b data-t="hT6"></b><p data-t="hT6p"></p></div>
+      <div class="type rv" style="--i:1"><span class="k">02</span><span class="ic">💆</span><b data-t="hT3"></b><p data-t="hT3p"></p></div>
+      <div class="type rv" style="--i:2"><span class="k">03</span><span class="ic">💅</span><b data-t="hT4"></b><p data-t="hT4p"></p></div>
+      <div class="type rv" style="--i:3"><span class="k">04</span><span class="ic">🩺</span><b data-t="hT2"></b><p data-t="hT2p"></p></div>
+      <div class="type rv" style="--i:4"><span class="k">05</span><span class="ic">🏥</span><b data-t="hT5"></b><p data-t="hT5p"></p></div>
     </div>
   </div>
 </section>
@@ -401,7 +405,7 @@
     <div class="vstats">
       <div class="vstat rv"><b data-to="0">0</b><span data-t="hN1"></span></div>
       <div class="vstat rv" style="--i:1"><b data-to="2">0</b><span data-t="hN2"></span></div>
-      <div class="vstat rv" style="--i:2"><b data-to="6">0</b><span data-t="hN3"></span></div>
+      <div class="vstat rv" style="--i:2"><b data-to="5">0</b><span data-t="hN3"></span></div>
     </div>
   </div>
 </section>
@@ -479,7 +483,7 @@
     hLead: 'No crowd at the counter. Customers scan a QR code, follow their place in line, and get an alert when it is their turn. They can also book appointments online.',
     hContact: 'Talk to us on WhatsApp',
     hTry: 'Try it now',
-    hWho: 'For restaurants, cafés, clinics, hospitals, spas, beauty centers and service counters',
+    hWho: 'For restaurants, spas, beauty centers, salons, clinics and hospitals',
     hDemoBiz: 'Your business',
     hDemoYour: 'Your ticket',
     hDemoMin: 'min wait',
@@ -489,9 +493,8 @@
     hDemoTurn: "It's your turn!",
     hForTitle: 'Made for businesses where people wait',
     hForSub: 'Each business gets its own logo, colors, services and staff. Arabic and English.',
-    hT1: 'Restaurants and cafés', hT1p: 'Customers see when their order is ready. Use the order number from your POS receipt. Also for bakeries.',
+    hT1: 'Restaurants', hT1p: 'Customers see when their order is ready. Use the order number from your POS receipt.',
     hT5: 'Hospitals and medical complexes', hT5p: 'A queue for every department and doctor, online appointments, a screen in each waiting room, and delay notices for patients.',
-    hT6: 'Service counters', hT6p: 'Any place where customers take a number and wait: offices, service centers and customer service desks.',
     hT2: 'Clinics', hT2p: 'A separate line for each doctor, automatic ticket numbers, and online appointments.',
     hT3: 'Spas', hT3p: 'Clients book online with the therapist they want, and change or cancel by themselves.',
     hT4: 'Beauty centers and salons', hT4p: 'Online booking by service and specialist, with working hours and holidays you control.',
@@ -524,8 +527,8 @@
     hN1: 'apps for customers to download',
     hN2: 'languages: Arabic and English',
     hN3: 'types of business',
-    hM: 'Restaurants|Cafés|Clinics|Hospitals|Spas|Beauty centers|Salons',
-    hM2: 'Queue|Booking|TV screen|WhatsApp|Reports|Service counters'
+    hM: 'Restaurants|Spas|Beauty centers|Salons|Clinics|Hospitals',
+    hM2: 'Queue|Booking|TV screen|WhatsApp|Reports'
   });
   Object.assign(VQ.STR.ar, {
     hStaff: 'دخول الموظفين',
@@ -533,7 +536,7 @@
     hLead: 'يعني لا زحمة ولا وقفة في الطوابير ولا انتظار في ممرات الانتظار وكاونترات الاستقبال.\nزبونك يمسح رمز الـ QR، وياخد رقمه بكل سهولة، ويتابع دوره من تلفونه وين ما كان، وتوصله رسالة أول ما يجي دوره.\nوحتى يقدر يحجز موعده مسبقاً عن طريق الإنترنت بكل سهولة.',
     hContact: 'تواصل معانا عالواتساب',
     hTry: 'جربنا توا',
-    hWho: 'للمطاعم والمقاهي والعيادات والمستشفيات ومراكز السبا والتجميل وكاونترات الخدمة',
+    hWho: 'للمطاعم ومراكز السبا ومراكز التجميل والصالونات والعيادات والمستشفيات',
     hDemoBiz: 'نشاطك التجاري',
     hDemoYour: 'رقمك',
     hDemoMin: 'دقيقة انتظار',
@@ -543,9 +546,8 @@
     hDemoTurn: 'حان دورك!',
     hForTitle: 'مصمم للأماكن اللي تحتاج حجز وانتظار…',
     hForSub: 'كل نشاط يقدر يكون عنده شعاره الخاص، وألوانه، وخدماته، وموظفينه، مع دعم كامل للغتين العربية والإنجليزية.',
-    hT1: 'المطاعم والمقاهي', hT1p: 'الزبون يعرف إمتى يكون طلبه جاهز، عن طريق رقم الطلب الموجود في إيصال الكاشير. ويصلح حتى للمخابز.',
+    hT1: 'المطاعم', hT1p: 'الزبون يعرف إمتى يكون طلبه جاهز، عن طريق رقم الطلب الموجود في إيصال الكاشير.',
     hT5: 'المستشفيات والمجمعات الطبية', hT5p: 'طابور لكل قسم ودكتور، وحجز مواعيد أونلاين، وشاشة عرض في كل صالة انتظار، وتنبيه للمرضى لو صار تأخير.',
-    hT6: 'كاونترات الخدمة', hT6p: 'أي مكان الزبون ياخد فيه رقم ويستنى: المكاتب، ومراكز الخدمات، ومكاتب خدمة الزبائن.',
     hT2: 'العيادات', hT2p: 'طابور خاص بكل دكتور، مع أرقام دور تلقائية، وإمكانية حجز المواعيد أونلاين.',
     hT3: 'مراكز السبا', hT3p: 'الزبون يقدر يحجز أونلاين مع المعالج اللي يختاره، ويقدر يغيّر موعده أو يلغيه بروحه.',
     hT4: 'مراكز التجميل والصالونات', hT4p: 'حجز أونلاين حسب الخدمة والمختص، مع إمكانية تحديد ساعات العمل وأيام العطلة.',
@@ -578,8 +580,8 @@
     hN1: 'تطبيقات يحتاج الزبون ينزّلها',
     hN2: 'لغات: عربي وإنجليزي',
     hN3: 'أنواع أنشطة',
-    hM: 'المطاعم|المقاهي|العيادات|المستشفيات|مراكز السبا|مراكز التجميل|الصالونات',
-    hM2: 'الطابور|الحجز|شاشة العرض|واتساب|التقارير|كاونترات الخدمة'
+    hM: 'المطاعم|مراكز السبا|مراكز التجميل|الصالونات|العيادات|المستشفيات',
+    hM2: 'الطابور|الحجز|شاشة العرض|واتساب|التقارير'
   });
 
   var $ = function (id) { return document.getElementById(id); };
