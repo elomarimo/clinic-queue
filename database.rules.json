@@ -129,6 +129,10 @@
     "groups": {
       ".read": true,
       ".write": "auth != null && root.child('owners').child(auth.uid).val() === true"
+    },
+    "dir": {
+      ".read": true,
+      ".write": "auth != null && root.child('owners').child(auth.uid).val() === true"
     }
   }
 }

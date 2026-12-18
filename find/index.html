@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VQ · Find a place</title>
+<meta name="theme-color" content="#0E0F13">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VQ">
+<link rel="icon" href="../assets/vq-logo.png">
+<link rel="apple-touch-icon" href="../assets/vq-icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/vq.css?v=20261218a">
+<style>
+  :root { --night: #0E0F13; --accent: #F08A24; --paper: #F4F2EE; }
+  body { background: var(--paper); color: var(--ink); min-height: 100vh; }
+  .wrap-x { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .top { background: var(--night); color: #fff; padding: env(safe-area-inset-top) 0 0; position: relative; overflow: hidden; }
+  .top::before { content: ''; position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; background: radial-gradient(circle, rgba(240,138,36,.25), transparent 60%); top: -30vmax; inset-inline-end: -15vmax; pointer-events: none; }
+  .bar { display: flex; align-items: center; gap: 14px; height: 64px; position: relative; }
+  .bar a.logo { margin-inline-end: auto; display: flex; }
+  .bar a.logo img { width: 38px; height: 38px; border-radius: 10px; }
+  .lang-btn { color: #fff; }
+  .hero { padding: 18px 0 30px; position: relative; }
+  .hero h1 { font-size: clamp(30px, 5vw, 48px); margin: 0 0 6px; line-height: 1.15; }
+  .hero p { margin: 0 0 22px; color: rgba(255,255,255,.7); font-size: 16px; max-width: 52ch; }
+  .search { position: relative; max-width: 620px; }
+  .search input { width: 100%; height: 54px; border-radius: 16px; border: 0; padding: 0 50px; font: inherit; font-size: 16px; background: #fff; color: var(--ink); }
+  .search svg { position: absolute; top: 17px; inset-inline-start: 18px; color: #8A8E99; }
+  .filters { position: sticky; top: 0; z-index: 5; background: rgba(244,242,238,.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid #E4E0D8; }
+  .filters .wrap-x { display: flex; gap: 10px; align-items: center; padding-top: 12px; padding-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+  .filters .wrap-x::-webkit-scrollbar { display: none; }
+  .chip { flex: none; border: 1px solid #DDD8CE; background: #fff; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; color: var(--ink); white-space: nowrap; }
+  .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip.fav.on { background: #E5484D; border-color: #E5484D; }
+  select.city { flex: none; height: 38px; border-radius: 999px; border: 1px solid #DDD8CE; background: #fff; padding: 0 12px; font: inherit; font-size: 14px; color: var(--ink); }
+  .count { color: var(--muted); font-size: 14px; margin: 22px 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; padding-bottom: 60px; }
+  .card { background: #fff; border-radius: 22px; border: 1px solid #E8E4DC; overflow: hidden; display: flex; flex-direction: column; transition: transform .3s, box-shadow .3s; position: relative; }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 18px 40px rgba(20,22,28,.08); }
+  .card .band { height: 64px; background: var(--b, #17181D); position: relative; }
+  .card .logo { width: 64px; height: 64px; border-radius: 18px; background: #fff; border: 3px solid #fff; position: absolute; bottom: -30px; inset-inline-start: 18px; object-fit: cover; box-shadow: 0 6px 16px rgba(0,0,0,.12); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: var(--b, #17181D); overflow: hidden; }
+  .card .logo img { width: 100%; height: 100%; object-fit: cover; }
+  .heart { position: absolute; top: 12px; inset-inline-end: 12px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .heart.on { background: #fff; color: #E5484D; }
+  .card .body { padding: 40px 18px 18px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .card h3 { margin: 0; font-size: 19px; }
+  .meta { color: var(--muted); font-size: 14px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .st { font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; color: #1A7F4B; }
+  .st::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .st.closed { color: #B3261E; }
+  .acts { display: flex; gap: 8px; margin-top: auto; padding-top: 12px; }
+  .acts a { flex: 1; text-align: center; padding: 11px 10px; border-radius: 12px; font-weight: 700; font-size: 15px; text-decoration: none; }
+  .acts .go { background: var(--paper); color: var(--ink); }
+  .acts .bk { background: var(--b, #17181D); color: #fff; }
+  .empty { text-align: center; padding: 70px 20px; color: var(--muted); }
+  .empty b { display: block; font-size: 20px; color: var(--ink); margin-bottom: 6px; }
+  .sk { height: 230px; border-radius: 22px; background: linear-gradient(90deg, #ECE8E1, #F6F3EE, #ECE8E1); background-size: 200% 100%; animation: sk 1.2s infinite linear; }
+  @keyframes sk { to { background-position: -200% 0; } }
+  .foot { text-align: center; color: var(--muted); font-size: 13px; padding: 10px 0 calc(30px + env(safe-area-inset-bottom)); }
+  .foot a { color: var(--ink); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap-x">
+    <div class="bar">
+      <a class="logo" href="../" aria-label="VQ"><img src="../assets/vq-logo.png" alt="VQ"></a>
+      <button class="lang-btn" type="button"></button>
+    </div>
+    <div class="hero">
+      <h1 data-t="fTitle"></h1>
+      <p data-t="fSub"></p>
+      <div class="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input type="search" id="q" autocomplete="off" data-tp="fSearch">
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="filters" aria-label="Filters">
+  <div class="wrap-x" id="chips"></div>
+</nav>
+
+<main class="wrap-x">
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="grid" id="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+</main>
+
+<p class="foot"><span data-t="fFoot"></span> <a href="../" data-t="fFootLink"></a></p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
+<script src="../assets/vq.js?v=20261218a"></script>
+<script>
+(function () {
+  'use strict';
+  var VQ = window.VQ, t = VQ.t, esc = VQ.esc, B = VQ.book;
+  Object.assign(VQ.STR.en, {
+    fTitle: 'Find a place', fSub: 'Book an appointment or follow your turn at places that use VQ.',
+    fSearch: 'Search by name', fAll: 'All', fSaved: 'Saved', fAllCities: 'All cities',
+    fOpen: 'Open', fBook: 'Book', fCount: '{n} places', fCount1: '1 place',
+    fEmpty: 'No places here yet', fEmptySub: 'Try another category or city.', fEmptySaved: 'Tap the heart on a place to save it here.',
+    fOpenNow: 'Open now', fClosed: 'Closed', fSave: 'Save', fUnsave: 'Remove from saved',
+    fFoot: 'Is your business not listed?', fFootLink: 'Talk to VQ', fErr: 'Could not load places. Check your internet and try again.'
+  });
+  Object.assign(VQ.STR.ar, {
+    fTitle: 'دوّر على مكان', fSub: 'احجز موعدك أو تابع دورك في الأماكن اللي تستخدم VQ.',
+    fSearch: 'دوّر بالاسم', fAll: 'الكل', fSaved: 'المحفوظة', fAllCities: 'كل المدن',
+    fOpen: 'افتح', fBook: 'احجز', fCount: '{n} أماكن', fCount1: 'مكان واحد',
+    fEmpty: 'مافيش أماكن هنا لين توا', fEmptySub: 'جرّب فئة أو مدينة ثانية.', fEmptySaved: 'اضغط على القلب في أي مكان باش تحفظه هنا.',
+    fOpenNow: 'مفتوح الآن', fClosed: 'مغلق', fSave: 'احفظ', fUnsave: 'شيله من المحفوظة',
+    fFoot: 'نشاطك مش موجود هنا؟', fFootLink: 'تواصل مع VQ', fErr: 'ما قدرناش نحمّلو الأماكن. تأكد من الإنترنت وجرّب مرة ثانية.'
+  });
+
+  var $ = function (id) { return document.getElementById(id); };
+  var places = [], cat = 'all', city = '', favOnly = false;
+  var FAV_KEY = 'vq_favs';
+  function favs() { try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch (e) { return []; } }
+  function setFavs(a) { try { localStorage.setItem(FAV_KEY, JSON.stringify(a)); } catch (e) {} }
+  var L = function () { return VQ.getLang(); };
+
+  function isOpen(p) {
+    if (!p.hours) return null;
+    var now = new Date(), m = now.getHours() * 60 + now.getMinutes(), h = B.dayHours(p, VQ.dayKey());
+    return !!(h && m >= h.o && m < h.c);
+  }
+
+  function chips() {
+    var cs = Object.keys(VQ.DIR_CATS), used = {};
+    places.forEach(function (x) { used[x.cat] = 1; });
+    var cities = {}; places.forEach(function (x) { if (x.city) cities[x.city] = 1; });
+    var h = '<button class="chip' + (cat === 'all' && !favOnly ? ' on' : '') + '" data-cat="all">' + esc(t('fAll')) + '</button>';
+    cs.forEach(function (k) { h += '<button class="chip' + (cat === k && !favOnly ? ' on' : '') + '" data-cat="' + k + '"><span aria-hidden="true">' + VQ.DIR_CATS[k].icon + '</span>' + esc(VQ.DIR_CATS[k][L()]) + '</button>'; });
+    h += '<button class="chip fav' + (favOnly ? ' on' : '') + '" data-fav>♥ ' + esc(t('fSaved')) + '</button>';
+    var ck = Object.keys(cities);
+    if (ck.length > 1 || city) {
+      h += '<select class="city" id="city" aria-label="' + esc(t('fAllCities')) + '"><option value="">' + esc(t('fAllCities')) + '</option>' +
+        ck.map(function (k) { return '<option value="' + k + '"' + (k === city ? ' selected' : '') + '>' + esc((VQ.CITIES[k] || {})[L()] || k) + '</option>'; }).join('') + '</select>';
+    }
+    $('chips').innerHTML = h;
+  }
+
+  function render() {
+    var q = $('q').value.trim().toLowerCase(), fv = favs();
+    var list = places.filter(function (x) {
+      if (favOnly) return fv.indexOf(x.slug) >= 0;
+      if (cat !== 'all' && x.cat !== cat) return false;
+      if (city && x.city !== city) return false;
+      if (q && (x.p.name || '').toLowerCase().indexOf(q) < 0 && (x.p.nameAr || '').indexOf(q) < 0) return false;
+      return true;
+    });
+    list.sort(function (a, b) { return (fv.indexOf(b.slug) >= 0) - (fv.indexOf(a.slug) >= 0) || (isOpen(b.p) === true) - (isOpen(a.p) === true) || VQ.bizName(a.p).localeCompare(VQ.bizName(b.p)); });
+    $('count').textContent = list.length === 1 ? t('fCount1') : t('fCount', { n: list.length });
+    if (!list.length) {
+      $('grid').innerHTML = '<div class="empty" style="grid-column:1/-1"><b>' + esc(favOnly ? t('fSaved') : t('fEmpty')) + '</b>' + esc(favOnly ? t('fEmptySaved') : t('fEmptySub')) + '</div>';
+      return;
+    }
+    $('grid').innerHTML = list.map(function (x) {
+      var p = x.p, name = VQ.bizName(p), o = isOpen(p), on = fv.indexOf(x.slug) >= 0, c = VQ.DIR_CATS[x.cat] || VQ.DIR_CATS.restaurant;
+      var url = '../c/?b=' + encodeURIComponent(x.slug);
+      return '<article class="card" style="--b:' + esc(/^#[0-9a-f]{3,8}$/i.test(p.brand || '') ? p.brand : '#17181D') + '">' +
+        '<div class="band"><div class="logo">' + (p.logo ? '<img src="' + esc(p.logo) + '" alt="">' : esc(name.charAt(0))) + '</div>' +
+        '<button class="heart' + (on ? ' on' : '') + '" type="button" data-heart="' + esc(x.slug) + '" aria-pressed="' + on + '" aria-label="' + esc(on ? t('fUnsave') : t('fSave')) + '">' +
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3.2 4.5 7 4.5c2.1 0 3.6 1.1 5 2.9 1.4-1.8 2.9-2.9 5-2.9 3.8 0 6.1 3.7 4.6 7.2C19.5 16.4 12 21 12 21Z"></path></svg></button></div>' +
+        '<div class="body"><h3>' + esc(name) + '</h3>' +
+        '<div class="meta"><span>' + c.icon + ' ' + esc(c[L()]) + '</span>' + (x.city && VQ.CITIES[x.city] ? '<span>· ' + esc(VQ.CITIES[x.city][L()]) + '</span>' : '') + '</div>' +
+        (o === null ? '' : '<div><span class="st' + (o ? '' : ' closed') + '">' + esc(t(o ? 'fOpenNow' : 'fClosed')) + '</span></div>') +
+        '<div class="acts"><a class="go" href="' + url + '">' + esc(t('fOpen')) + '</a>' +
+        (B.enabledFor(p) ? '<a class="bk" href="' + url + '&book=1">' + esc(t('fBook')) + '</a>' : '') + '</div></div></article>';
+    }).join('');
+  }
+
+  $('chips').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cat]');
+    if (b) { cat = b.getAttribute('data-cat'); favOnly = false; chips(); render(); return; }
+    if (e.target.closest('[data-fav]')) { favOnly = !favOnly; chips(); render(); }
+  });
+  $('chips').addEventListener('change', function (e) { if (e.target.id === 'city') { city = e.target.value; render(); } });
+  $('grid').addEventListener('click', function (e) {
+    var h = e.target.closest('[data-heart]'); if (!h) return;
+    var s = h.getAttribute('data-heart'), a = favs(), i = a.indexOf(s);
+    if (i >= 0) a.splice(i, 1); else a.push(s);
+    setFavs(a); render();
+  });
+  $('q').addEventListener('input', render);
+
+  function load() {
+    var db = VQ.initFirebase().db;
+    db.ref('dir').once('value').then(function (s) {
+      var d = s.val() || {}, slugs = Object.keys(d).filter(function (k) { return d[k] && d[k].on; });
+      return Promise.all(slugs.map(function (slug) {
+        return Promise.all([
+          db.ref('biz/' + slug + '/pub/profile').once('value'),
+          db.ref('biz/' + slug + '/acct/active').once('value')
+        ]).then(function (r) {
+          var p = r[0].val();
+          if (!p || r[1].val() === false) return null;
+          return { slug: slug, p: p, cat: d[slug].cat || 'restaurant', city: d[slug].city || '' };
+        }).catch(function () { return null; });
+      }));
+    }).then(function (list) {
+      places = list.filter(Boolean);
+      chips(); render();
+    }).catch(function () {
+      $('grid').innerHTML = '<div class="empty" style="grid-column:1/-1"><b>' + esc(t('fErr')) + '</b></div>';
+    });
+  }
+
+  VQ.setLang(VQ.getLang());
+  VQ.bindLangButtons();
+  function texts() {
+    document.title = 'VQ · ' + t('fTitle');
+    $('q').setAttribute('placeholder', t('fSearch'));
+    if (places.length) { chips(); render(); }
+  }
+  VQ.onLang(texts);
+  texts();
+  load();
+  setInterval(function () { if (places.length) render(); }, 60000);
+})();
+</script>
+</body>
+</html>

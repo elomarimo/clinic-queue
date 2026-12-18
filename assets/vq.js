@@ -1359,3 +1359,21 @@ Object.assign(VQ.STR.ar, {
 });
 Object.assign(VQ.STR.en, { ivTitle: 'Invite back', ivSub: 'Regular customers (3+ visits) who have not come in 30 to 90 days. Tap WhatsApp to send them an invite with your booking link.', ivMeta: '{n} visits · last visit {d} days ago', ivSent: 'Sent' });
 Object.assign(VQ.STR.ar, { ivTitle: 'ادعوهم يرجعوا', ivSub: 'زبائن دائمين (3 زيارات أو أكثر) ما جوش من 30 لين 90 يوم. اضغط واتساب وتبعتلهم دعوة فيها رابط الحجز.', ivMeta: '{n} زيارات · آخر زيارة من {d} يوم', ivSent: 'تبعتت' });
+
+/* ---------- VQ directory: categories and cities ---------- */
+VQ.DIR_CATS = {
+  restaurant: { icon: '🍔', en: 'Restaurants', ar: 'المطاعم' },
+  spa: { icon: '💆', en: 'Spas', ar: 'مراكز السبا' },
+  beauty: { icon: '💅', en: 'Beauty centers and salons', ar: 'مراكز التجميل والصالونات' },
+  clinic: { icon: '🩺', en: 'Clinics', ar: 'العيادات' },
+  hospital: { icon: '🏥', en: 'Hospitals and medical complexes', ar: 'المستشفيات والمجمعات الطبية' }
+};
+VQ.CITIES = {
+  tripoli: { en: 'Tripoli', ar: 'طرابلس' }, benghazi: { en: 'Benghazi', ar: 'بنغازي' }, misrata: { en: 'Misrata', ar: 'مصراتة' },
+  zawiya: { en: 'Zawiya', ar: 'الزاوية' }, zliten: { en: 'Zliten', ar: 'زليتن' }, khoms: { en: 'Khoms', ar: 'الخمس' },
+  gharyan: { en: 'Gharyan', ar: 'غريان' }, sabratha: { en: 'Sabratha', ar: 'صبراتة' }, sirte: { en: 'Sirte', ar: 'سرت' },
+  bayda: { en: 'Bayda', ar: 'البيضاء' }, tobruk: { en: 'Tobruk', ar: 'طبرق' }, sabha: { en: 'Sabha', ar: 'سبها' },
+  derna: { en: 'Derna', ar: 'درنة' }, ajdabiya: { en: 'Ajdabiya', ar: 'أجدابيا' }
+};
+Object.assign(VQ.STR.en, { bDir: 'Show in VQ directory', bDirCat: 'Category', bDirCity: 'City', bDirNeedCity: 'Choose a city first' });
+Object.assign(VQ.STR.ar, { bDir: 'يظهر في دليل VQ', bDirCat: 'الفئة', bDirCity: 'المدينة', bDirNeedCity: 'اختار المدينة أولاً' });
