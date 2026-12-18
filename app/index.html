@@ -184,8 +184,11 @@
   var L = function () { return VQ.getLang(); };
   var db = VQ.initFirebase().db;
   var native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-  if (native || /[?&]app=1/.test(location.search)) VQ.setStored('vq_inapp', '1');
-  if (!native && /[?&]app=0/.test(location.search)) { VQ.setStored('vq_inapp', null); location.replace('../'); }   // undo the test mode in a normal browser
+  /* test mode in a normal browser (/app/?app=1) lasts only for this tab; ?app=0 ends it */
+  if (!native) {
+    VQ.setStored('vq_inapp', null);
+    try { if (/[?&]app=1/.test(location.search)) sessionStorage.setItem('vq_inapp', '1'); if (/[?&]app=0/.test(location.search)) sessionStorage.removeItem('vq_inapp'); } catch (e) {}
+  }
 
   /* ---------- places ---------- */
   var places = [], profiles = {}, cat = 'all', city = '', near = false, here = null, tab = 'explore';

@@ -578,7 +578,11 @@
 
   /* ---------- online booking (spas, beauty centers) ---------- */
   var B = VQ.book;
-  if (VQ.getStored('vq_inapp') === '1') { $('back-app').hidden = false; document.body.classList.add('in-app'); }
+  /* inside the VQ iPhone app only (or a test tab opened with /app/?app=1); a normal browser clears any old flag */
+  var nativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if (!nativeApp) VQ.setStored('vq_inapp', null);
+  var inApp = nativeApp || (function () { try { return sessionStorage.getItem('vq_inapp') === '1'; } catch (e) { return false; } })();
+  if (inApp) { $('back-app').hidden = false; document.body.classList.add('in-app'); }
   var locks = {}, locksOn = false, bk = null, bkError = '', myBk = null, myBkData = null, myBkRef = null, submitting = false;
   var pendingBook = P.has('book');
   function bookingOn() { return B.enabledFor(profile); }
@@ -710,7 +714,7 @@
   $('a2-sheet-ok').addEventListener('click', function () { $('a2-sheet').hidden = true; });
   $('a2-sheet').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
   window.addEventListener('beforeinstallprompt', function () { if (profile) renderA2Bar(); });
-  function standalone() { return VQ.getStored('vq_inapp') === '1' || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  function standalone() { return inApp || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
 
   function startBook() {
     unlockAudio();
