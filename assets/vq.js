@@ -1375,5 +1375,5 @@ VQ.CITIES = {
   bayda: { en: 'Bayda', ar: 'البيضاء' }, tobruk: { en: 'Tobruk', ar: 'طبرق' }, sabha: { en: 'Sabha', ar: 'سبها' },
   derna: { en: 'Derna', ar: 'درنة' }, ajdabiya: { en: 'Ajdabiya', ar: 'أجدابيا' }
 };
-Object.assign(VQ.STR.en, { bDir: 'Show in VQ directory', bDirCat: 'Category', bDirCity: 'City', bDirNeedCity: 'Choose a city first' });
-Object.assign(VQ.STR.ar, { bDir: 'يظهر في دليل VQ', bDirCat: 'الفئة', bDirCity: 'المدينة', bDirNeedCity: 'اختار المدينة أولاً' });
+Object.assign(VQ.STR.en, { bDir: 'Show in VQ directory', bDirCat: 'Category', bDirCity: 'City', bDirNeedCity: 'Choose a city first', bDirLl: 'Map location', bDirLlHelp: 'Optional, for "Near me": in Google Maps, press and hold on the place, then copy the numbers (latitude, longitude).' });
+Object.assign(VQ.STR.ar, { bDir: 'يظهر في دليل VQ', bDirCat: 'الفئة', bDirCity: 'المدينة', bDirNeedCity: 'اختار المدينة أولاً', bDirLl: 'الموقع على الخريطة', bDirLlHelp: 'اختياري، لميزة "قريب مني": في خرائط جوجل اضغط مطوّلاً على المكان وانسخ الأرقام (خط العرض، خط الطول).' });

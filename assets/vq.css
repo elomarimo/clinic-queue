@@ -1030,3 +1030,7 @@ div.wk-h { cursor: default; }
 @media (max-width: 900px) { .vq2 .ms-cols { grid-template-columns: minmax(0, 1fr); } }
 .vq2.vq2-in { display: block; min-height: 0; background: none; }
 .vq2 .qrow .who small.ltr { direction: ltr; text-align: start; unicode-bidi: isolate; }
+
+/* back to the VQ app (customer page opened inside the app) */
+.back-app { display: inline-flex; align-items: center; gap: 2px; color: inherit; text-decoration: none; font-weight: 700; font-size: 14px; padding: 6px 10px 6px 6px; border-radius: 10px; background: rgba(255,255,255,.14); margin-inline-end: auto; }
+[dir=rtl] .back-app svg { transform: scaleX(-1); }

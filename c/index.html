@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261218a">
+<link rel="stylesheet" href="../assets/vq.css?v=20261218b">
 <script>
   // Use this business's colors from the last visit, so the page never shows another business's colors
   (function () { try {
@@ -52,6 +52,7 @@
 <div id="cust-app">
   <header class="cust-head">
     <div class="ch-top">
+      <a class="back-app" id="back-app" href="../app/" hidden aria-label="VQ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"></path></svg><span>VQ</span></a>
       <span class="open-pill" id="open-pill" hidden><i></i><span id="open-txt"></span></span>
       <button class="lang-btn" type="button"></button>
     </div>
@@ -244,7 +245,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261218a"></script>
+<script src="../assets/vq.js?v=20261218b"></script>
 <script>
 (function () {
   'use strict';
@@ -577,6 +578,7 @@
 
   /* ---------- online booking (spas, beauty centers) ---------- */
   var B = VQ.book;
+  if (VQ.getStored('vq_inapp') === '1') { $('back-app').hidden = false; document.body.classList.add('in-app'); }
   var locks = {}, locksOn = false, bk = null, bkError = '', myBk = null, myBkData = null, myBkRef = null, submitting = false;
   var pendingBook = P.has('book');
   function bookingOn() { return B.enabledFor(profile); }
@@ -708,7 +710,7 @@
   $('a2-sheet-ok').addEventListener('click', function () { $('a2-sheet').hidden = true; });
   $('a2-sheet').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
   window.addEventListener('beforeinstallprompt', function () { if (profile) renderA2Bar(); });
-  function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  function standalone() { return VQ.getStored('vq_inapp') === '1' || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
 
   function startBook() {
     unlockAudio();

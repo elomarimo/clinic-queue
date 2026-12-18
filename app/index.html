@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VQ</title>
+<meta name="theme-color" content="#0E0F13">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VQ">
+<link rel="icon" href="../assets/vq-logo.png">
+<link rel="apple-touch-icon" href="../assets/vq-icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/vq.css?v=20261218b">
+<style>
+  :root { --night: #0E0F13; --accent: #F08A24; --paper: #F4F2EE; --tabh: 64px; }
+  html, body { height: 100%; }
+  body { background: var(--paper); color: var(--ink); -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+  .wrap-x { max-width: 760px; margin: 0 auto; padding: 0 18px; }
+  /* header */
+  .top { background: var(--night); color: #fff; padding-top: env(safe-area-inset-top); position: sticky; top: 0; z-index: 10; }
+  .bar { display: flex; align-items: center; gap: 10px; height: 58px; }
+  .bar img { width: 34px; height: 34px; border-radius: 9px; }
+  .bar h1 { font-size: 19px; margin: 0; margin-inline-end: auto; }
+  .ibtn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: transparent; color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .lang-btn { color: #fff; }
+  .search { position: relative; padding-bottom: 14px; }
+  .search input { width: 100%; height: 48px; border-radius: 14px; border: 0; padding: 0 44px; font: inherit; font-size: 16px; background: #fff; color: var(--ink); }
+  .search svg { position: absolute; top: 14px; inset-inline-start: 15px; color: #8A8E99; }
+  /* chips */
+  .achips { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; padding: 12px 18px; scrollbar-width: none; max-width: 760px; margin: 0 auto; }
+  .achips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; border: 1px solid #DDD8CE; background: #fff; border-radius: 999px; padding: 8px 13px; font: inherit; font-size: 14px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; color: var(--ink); white-space: nowrap; }
+  .chip.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip.near.on { background: var(--accent); border-color: var(--accent); }
+  select.city { flex: none; height: 37px; border-radius: 999px; border: 1px solid #DDD8CE; background: #fff; padding: 0 12px; font: inherit; font-size: 14px; color: var(--ink); }
+  /* panes */
+  main { padding-bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 20px); }
+  .pane[hidden] { display: none; }
+  .note { color: var(--muted); font-size: 14px; margin: 6px 0 12px; }
+  .list { display: grid; gap: 12px; }
+  @media (min-width: 640px) { .list.grid2 { grid-template-columns: 1fr 1fr; } }
+  /* place card */
+  .card { background: #fff; border-radius: 20px; border: 1px solid #E8E4DC; display: flex; gap: 14px; padding: 14px; align-items: center; position: relative; }
+  .logo { width: 62px; height: 62px; flex: none; border-radius: 16px; background: var(--b, #17181D); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; overflow: hidden; }
+  .logo img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
+  .cbody { flex: 1; min-width: 0; }
+  .cbody h3 { margin: 0 0 2px; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline-end: 34px; }
+  .meta { color: var(--muted); font-size: 13px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .st { font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; color: #1A7F4B; }
+  .st::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .st.closed { color: #B3261E; }
+  .acts { display: flex; gap: 8px; margin-top: 10px; }
+  .acts a { flex: 1; text-align: center; padding: 9px 8px; border-radius: 11px; font-weight: 700; font-size: 14px; text-decoration: none; }
+  .acts .go { background: var(--paper); color: var(--ink); }
+  .acts .bk { background: var(--b, #17181D); color: #fff; }
+  .heart { position: absolute; top: 10px; inset-inline-end: 10px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: transparent; color: #B9B3A8; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .heart.on { color: #E5484D; }
+  .dist { font-variant-numeric: tabular-nums; }
+  /* visit card */
+  .visit { background: #fff; border-radius: 20px; border: 1px solid #E8E4DC; padding: 16px; display: block; text-decoration: none; color: inherit; position: relative; overflow: hidden; }
+  .visit .head { display: flex; gap: 12px; align-items: center; }
+  .visit .logo { width: 46px; height: 46px; border-radius: 13px; font-size: 18px; }
+  .visit .kind { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
+  .visit b.nm { display: block; font-size: 16px; }
+  .vbig { display: flex; align-items: baseline; gap: 12px; margin-top: 12px; }
+  .vbig strong { font-size: 34px; line-height: 1; direction: ltr; font-variant-numeric: tabular-nums; color: var(--b, #17181D); }
+  .vbig span { color: var(--muted); font-size: 14px; }
+  .pill { display: inline-block; margin-top: 10px; border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 700; background: #EEF0F4; color: var(--muted); }
+  .pill.next { background: #FFF1E2; color: #A65B0B; }
+  .visit.turn { background: #D50000; color: #fff; border-color: #D50000; animation: tp 1.2s ease-in-out infinite; }
+  .visit.turn .kind, .visit.turn .vbig span { color: rgba(255,255,255,.85); }
+  .visit.turn .vbig strong { color: #fff; }
+  .visit.turn .pill { background: #fff; color: #D50000; }
+  @keyframes tp { 50% { box-shadow: 0 0 0 6px rgba(213,0,0,.25); } }
+  .sk { height: 92px; border-radius: 20px; background: linear-gradient(90deg, #ECE8E1, #F6F3EE, #ECE8E1); background-size: 200% 100%; animation: sk 1.2s infinite linear; }
+  @keyframes sk { to { background-position: -200% 0; } }
+  .empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+  .empty .ic { font-size: 40px; display: block; margin-bottom: 8px; }
+  .empty b { display: block; font-size: 18px; color: var(--ink); margin-bottom: 4px; }
+  .empty button { margin-top: 16px; }
+  h2.sec { font-size: 15px; margin: 22px 0 10px; color: var(--muted); font-weight: 600; }
+  /* tab bar */
+  .tabs { position: fixed; bottom: 0; inset-inline: 0; z-index: 20; background: rgba(255,255,255,.94); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid #E4E0D8; padding-bottom: env(safe-area-inset-bottom); }
+  .tabs .in { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 520px; margin: 0 auto; height: var(--tabh); }
+  .tab { border: 0; background: none; font: inherit; font-size: 12px; color: #8A8E99; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; position: relative; }
+  .tab.on { color: var(--ink); font-weight: 700; }
+  .tab .badge { position: absolute; top: 8px; inset-inline-start: calc(50% + 6px); min-width: 18px; height: 18px; border-radius: 9px; background: #D50000; color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap-x">
+    <div class="bar">
+      <img src="../assets/vq-logo.png" alt="">
+      <h1 id="title">VQ</h1>
+      <button class="ibtn" type="button" id="scan" hidden aria-label="Scan">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"></path></svg>
+      </button>
+      <button class="lang-btn" type="button"></button>
+    </div>
+    <div class="search" id="search-box">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input type="search" id="q" autocomplete="off">
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="pane" id="p-explore">
+    <div class="achips" id="chips"></div>
+    <div class="wrap-x"><p class="note" id="count" aria-live="polite"></p><div class="list grid2" id="places"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
+  </section>
+  <section class="pane" id="p-visits" hidden>
+    <div class="wrap-x"><div id="visits"></div></div>
+  </section>
+  <section class="pane" id="p-saved" hidden>
+    <div class="wrap-x" style="padding-top:14px"><div class="list grid2" id="saved"></div></div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Tabs">
+  <div class="in">
+    <button class="tab on" type="button" data-tab="explore">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m15.5 8.5-2 5-5 2 2-5z"></path></svg>
+      <span data-t="aExplore"></span></button>
+    <button class="tab" type="button" data-tab="visits">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"></path><path d="M14 6v12" stroke-dasharray="2 2"></path></svg>
+      <span data-t="aVisits"></span><i class="badge" id="vbadge" hidden></i></button>
+    <button class="tab" type="button" data-tab="saved">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3.2 4.5 7 4.5c2.1 0 3.6 1.1 5 2.9 1.4-1.8 2.9-2.9 5-2.9 3.8 0 6.1 3.7 4.6 7.2C19.5 16.4 12 21 12 21Z"></path></svg>
+      <span data-t="aSaved"></span></button>
+  </div>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
+<script src="../assets/vq.js?v=20261218b"></script>
+<script>
+(function () {
+  'use strict';
+  var VQ = window.VQ, t = VQ.t, esc = VQ.esc, B = VQ.book;
+  Object.assign(VQ.STR.en, {
+    aExplore: 'Explore', aVisits: 'My visits', aSaved: 'Saved', aSearch: 'Search places',
+    aAll: 'All', aNear: 'Near me', aAllCities: 'All cities', aOpen: 'Open', aBook: 'Book', aOpenNow: 'Open now', aClosed: 'Closed',
+    aCount: '{n} places', aCount1: '1 place', aEmpty: 'No places here yet', aEmptySub: 'Try another category or city.',
+    aNoLoc: 'Turn on location to see places near you.', aKm: '{n} km',
+    aSave: 'Save', aUnsave: 'Remove from saved', aSavedEmpty: 'Nothing saved yet', aSavedEmptySub: 'Tap the heart on a place to keep it here.',
+    aVisitsEmpty: 'No visits yet', aVisitsEmptySub: 'Your tickets and bookings from every place show up here.', aGoExplore: 'Explore places',
+    aTicket: 'TICKET', aBooking: 'BOOKING', aNow: 'Now', aUpcoming: 'Upcoming',
+    aAhead: '{n} ahead of you', aNext: 'You are next', aTurn: "It's your turn!", aTurnSub: 'Tap to open',
+    aConfirmed: 'Confirmed', aArrived: 'Checked in', aWith: 'with {name}', aErr: 'Could not load. Check your internet and try again.', aRetry: 'Try again'
+  });
+  Object.assign(VQ.STR.ar, {
+    aExplore: 'استكشف', aVisits: 'زياراتي', aSaved: 'المحفوظة', aSearch: 'دوّر على مكان',
+    aAll: 'الكل', aNear: 'قريب مني', aAllCities: 'كل المدن', aOpen: 'افتح', aBook: 'احجز', aOpenNow: 'مفتوح الآن', aClosed: 'مغلق',
+    aCount: '{n} أماكن', aCount1: 'مكان واحد', aEmpty: 'مافيش أماكن هنا لين توا', aEmptySub: 'جرّب فئة أو مدينة ثانية.',
+    aNoLoc: 'شغّل الموقع باش تشوف الأماكن القريبة منك.', aKm: '{n} كم',
+    aSave: 'احفظ', aUnsave: 'شيله من المحفوظة', aSavedEmpty: 'ما حفظت شي لين توا', aSavedEmptySub: 'اضغط على القلب في أي مكان باش يظهر هنا.',
+    aVisitsEmpty: 'مافيش زيارات لين توا', aVisitsEmptySub: 'أرقام دورك وحجوزاتك في كل الأماكن تظهر هنا.', aGoExplore: 'استكشف الأماكن',
+    aTicket: 'رقم الدور', aBooking: 'حجز', aNow: 'الآن', aUpcoming: 'الجاية',
+    aAhead: '{n} قبلك', aNext: 'أنت التالي', aTurn: 'جاء دورك!', aTurnSub: 'اضغط باش تفتح',
+    aConfirmed: 'مؤكد', aArrived: 'تم تسجيل الوصول', aWith: 'مع {name}', aErr: 'ما قدرناش نحمّلو. تأكد من الإنترنت وجرّب مرة ثانية.', aRetry: 'جرّب مرة ثانية'
+  });
+
+  var $ = function (id) { return document.getElementById(id); };
+  var L = function () { return VQ.getLang(); };
+  var db = VQ.initFirebase().db;
+  var native = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if (native || /[?&]app=1/.test(location.search)) VQ.setStored('vq_inapp', '1');
+
+  /* ---------- places ---------- */
+  var places = [], profiles = {}, cat = 'all', city = '', near = false, here = null, tab = 'explore';
+  function favs() { try { return JSON.parse(VQ.getStored('vq_favs') || '[]'); } catch (e) { return []; } }
+  function setFavs(a) { VQ.setStored('vq_favs', JSON.stringify(a)); }
+  function isOpen(p) {
+    if (!p || !p.hours) return null;
+    var now = new Date(), m = now.getHours() * 60 + now.getMinutes(), h = B.dayHours(p, VQ.dayKey());
+    return !!(h && m >= h.o && m < h.c);
+  }
+  /* location: from the owner's "lat, lng", or from a Google Maps link */
+  function coords(x) {
+    var s = (x.ll || '') + ' ' + ((x.p && x.p.maps) || ''), m = s.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/) || s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+    return m ? { lat: +m[1], lng: +m[2] } : null;
+  }
+  function km(a, b) {
+    var R = 6371, r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r;
+    var h = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function brandOf(p) { return /^#[0-9a-f]{3,8}$/i.test((p && p.brand) || '') ? p.brand : '#17181D'; }
+  function logoHtml(p) { var n = VQ.bizName(p) || 'V'; return p && p.logo ? '<img src="' + esc(p.logo) + '" alt="">' : esc(n.charAt(0)); }
+  function heart(slug, on) {
+    return '<button class="heart' + (on ? ' on' : '') + '" type="button" data-heart="' + esc(slug) + '" aria-pressed="' + on + '" aria-label="' + esc(on ? t('aUnsave') : t('aSave')) + '">' +
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3.2 4.5 7 4.5c2.1 0 3.6 1.1 5 2.9 1.4-1.8 2.9-2.9 5-2.9 3.8 0 6.1 3.7 4.6 7.2C19.5 16.4 12 21 12 21Z"></path></svg></button>';
+  }
+  function placeCard(x, fv) {
+    var p = x.p, o = isOpen(p), c = VQ.DIR_CATS[x.cat] || VQ.DIR_CATS.restaurant, url = '../c/?b=' + encodeURIComponent(x.slug);
+    var d = near && here && x.ll2 ? '<span class="dist">· ' + esc(t('aKm', { n: (Math.round(km(here, x.ll2) * 10) / 10).toLocaleString(L() === 'ar' ? 'ar-LY' : 'en') })) + '</span>' : '';
+    return '<article class="card" style="--b:' + esc(brandOf(p)) + '"><div class="logo">' + logoHtml(p) + '</div><div class="cbody">' +
+      '<h3>' + esc(VQ.bizName(p)) + '</h3>' +
+      '<div class="meta"><span>' + c.icon + ' ' + esc(c[L()]) + '</span>' + (x.city && VQ.CITIES[x.city] ? '<span>· ' + esc(VQ.CITIES[x.city][L()]) + '</span>' : '') + d + '</div>' +
+      (o === null ? '' : '<span class="st' + (o ? '' : ' closed') + '">' + esc(t(o ? 'aOpenNow' : 'aClosed')) + '</span>') +
+      '<div class="acts"><a class="go" href="' + url + '">' + esc(t('aOpen')) + '</a>' + (B.enabledFor(p) ? '<a class="bk" href="' + url + '&book=1">' + esc(t('aBook')) + '</a>' : '') + '</div>' +
+      '</div>' + heart(x.slug, fv.indexOf(x.slug) >= 0) + '</article>';
+  }
+  function chips() {
+    var cities = {}; places.forEach(function (x) { if (x.city) cities[x.city] = 1; });
+    var h = '<button class="chip near' + (near ? ' on' : '') + '" data-near>📍 ' + esc(t('aNear')) + '</button>' +
+      '<button class="chip' + (cat === 'all' ? ' on' : '') + '" data-cat="all">' + esc(t('aAll')) + '</button>';
+    Object.keys(VQ.DIR_CATS).forEach(function (k) { h += '<button class="chip' + (cat === k ? ' on' : '') + '" data-cat="' + k + '"><span aria-hidden="true">' + VQ.DIR_CATS[k].icon + '</span>' + esc(VQ.DIR_CATS[k][L()]) + '</button>'; });
+    var ck = Object.keys(cities);
+    if (ck.length > 1 || city) h += '<select class="city" id="city" aria-label="' + esc(t('aAllCities')) + '"><option value="">' + esc(t('aAllCities')) + '</option>' +
+      ck.map(function (k) { return '<option value="' + k + '"' + (k === city ? ' selected' : '') + '>' + esc((VQ.CITIES[k] || {})[L()] || k) + '</option>'; }).join('') + '</select>';
+    $('chips').innerHTML = h;
+  }
+  function renderPlaces() {
+    var q = $('q').value.trim().toLowerCase(), fv = favs();
+    var list = places.filter(function (x) {
+      if (cat !== 'all' && x.cat !== cat) return false;
+      if (city && x.city !== city) return false;
+      if (q && (x.p.name || '').toLowerCase().indexOf(q) < 0 && (x.p.nameAr || '').indexOf(q) < 0) return false;
+      return true;
+    });
+    if (near && here) list.sort(function (a, b) { return (a.ll2 ? km(here, a.ll2) : 1e9) - (b.ll2 ? km(here, b.ll2) : 1e9); });
+    else list.sort(function (a, b) { return (isOpen(b.p) === true) - (isOpen(a.p) === true) || VQ.bizName(a.p).localeCompare(VQ.bizName(b.p)); });
+    $('count').textContent = near && !here ? t('aNoLoc') : (list.length === 1 ? t('aCount1') : t('aCount', { n: list.length }));
+    $('places').innerHTML = list.length ? list.map(function (x) { return placeCard(x, fv); }).join('')
+      : '<div class="empty"><span class="ic">🔎</span><b>' + esc(t('aEmpty')) + '</b>' + esc(t('aEmptySub')) + '</div>';
+  }
+  function renderSaved() {
+    var fv = favs(), list = places.filter(function (x) { return fv.indexOf(x.slug) >= 0; });
+    $('saved').innerHTML = list.length ? list.map(function (x) { return placeCard(x, fv); }).join('')
+      : '<div class="empty"><span class="ic">♡</span><b>' + esc(t('aSavedEmpty')) + '</b>' + esc(t('aSavedEmptySub')) + '</div>';
+  }
+  function loadPlaces() {
+    return db.ref('dir').once('value').then(function (s) {
+      var d = s.val() || {}, slugs = Object.keys(d).filter(function (k) { return d[k] && d[k].on; });
+      return Promise.all(slugs.map(function (slug) {
+        return Promise.all([db.ref('biz/' + slug + '/pub/profile').once('value'), db.ref('biz/' + slug + '/acct/active').once('value')])
+          .then(function (r) {
+            var p = r[0].val(); if (!p || r[1].val() === false) return null;
+            profiles[slug] = p;
+            var x = { slug: slug, p: p, cat: d[slug].cat || 'restaurant', city: d[slug].city || '', ll: d[slug].ll || '' };
+            x.ll2 = coords(x); return x;
+          }).catch(function () { return null; });
+      }));
+    }).then(function (list) { places = list.filter(Boolean); chips(); renderPlaces(); renderSaved(); })
+      .catch(function () { $('places').innerHTML = '<div class="empty"><b>' + esc(t('aErr')) + '</b><button class="btn" type="button" id="retry">' + esc(t('aRetry')) + '</button></div>'; });
+  }
+
+  /* ---------- my visits: tickets and bookings saved on this phone, from every place ---------- */
+  var watch = {}, vstate = {};
+  function myKeys() {
+    var out = { tk: {}, bk: {} };
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i), v = localStorage.getItem(k);
+        if (!v) continue;
+        if (/^vq_tk_/.test(k)) out.tk[k.slice(6)] = v;
+        else if (/^vq_bk_/.test(k)) out.bk[k.slice(6)] = v;
+      }
+    } catch (e) {}
+    return out;
+  }
+  function profileOf(slug) {
+    if (profiles[slug]) return Promise.resolve(profiles[slug]);
+    return db.ref('biz/' + slug + '/pub/profile').once('value').then(function (s) { profiles[slug] = s.val() || {}; return profiles[slug]; });
+  }
+  function startVisits() {
+    var k = myKeys();
+    Object.keys(k.tk).forEach(function (slug) {
+      var key = 'tk:' + slug; if (watch[key]) return;
+      var tk = String(k.tk[slug]).toUpperCase(), ref = db.ref('biz/' + slug + '/pub/q');
+      watch[key] = ref;
+      profileOf(slug).then(function () {
+        ref.on('value', function (s) {
+          var q = s.val() || {}, me = null, w = [];
+          Object.keys(q).forEach(function (id) { var e = q[id]; if (!e) return; e.id = id; if (String(e.tk).toUpperCase() === tk) me = e; if (e.st === 'w') w.push(e); });
+          if (!me || (me.st !== 'w' && me.st !== 'c')) { vstate[key] = null; renderVisits(); return; }
+          w.sort(function (a, b) { return (b.vip ? 1 : 0) - (a.vip ? 1 : 0) || a.t - b.t; });
+          var lane = profiles[slug].perTeam && me.tm ? me.tm : null, ahead = 0;
+          for (var i = 0; i < w.length && w[i].id !== me.id; i++) if (!lane || !w[i].tm || w[i].tm === lane) ahead++;
+          vstate[key] = { type: 'tk', slug: slug, tk: me.tk, turn: me.st === 'c', ahead: ahead, t: me.t };
+          renderVisits();
+        });
+      });
+    });
+    Object.keys(k.bk).forEach(function (slug) {
+      var key = 'bk:' + slug; if (watch[key]) return;
+      var id = k.bk[slug], ref = db.ref('biz/' + slug + '/pub/bk/' + id);
+      watch[key] = ref;
+      Promise.all([profileOf(slug), db.ref('biz/' + slug + '/pub/services').once('value'), db.ref('biz/' + slug + '/pub/team').once('value')]).then(function (r) {
+        var svcs = r[1].val() || {}, team = r[2].val() || {};
+        ref.on('value', function (s) {
+          var b = s.val();
+          if (!b || (b.st !== 'ok' && b.st !== 'arr') || b.d < VQ.dayKey()) { vstate[key] = null; renderVisits(); return; }
+          vstate[key] = { type: 'bk', slug: slug, d: b.d, s: b.s, st: b.st, code: b.code, svc: VQ.svcName(svcs[b.svc]), tm: team[b.tm] && team[b.tm].name };
+          renderVisits();
+        });
+      });
+    });
+    renderVisits();
+  }
+  function renderVisits() {
+    var all = Object.keys(vstate).map(function (k) { return vstate[k]; }).filter(Boolean);
+    var now = all.filter(function (v) { return v.type === 'tk' || v.d === VQ.dayKey(); });
+    var later = all.filter(function (v) { return v.type === 'bk' && v.d !== VQ.dayKey(); });
+    now.sort(function (a, b) { return (b.turn ? 1 : 0) - (a.turn ? 1 : 0) || (a.type === 'tk' ? 0 : 1) - (b.type === 'tk' ? 0 : 1) || (a.s || 0) - (b.s || 0); });
+    later.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.s - b.s; });
+    var turns = all.filter(function (v) { return v.turn; }).length;
+    $('vbadge').hidden = !(now.length || turns); $('vbadge').textContent = turns ? '!' : now.length;
+    if (!all.length) {
+      $('visits').innerHTML = '<div class="empty"><span class="ic">🎟️</span><b>' + esc(t('aVisitsEmpty')) + '</b>' + esc(t('aVisitsEmptySub')) +
+        '<br><button class="btn" type="button" data-goexplore>' + esc(t('aGoExplore')) + '</button></div>';
+      return;
+    }
+    var h = '';
+    if (now.length) h += '<h2 class="sec">' + esc(t('aNow')) + '</h2><div class="list">' + now.map(visitCard).join('') + '</div>';
+    if (later.length) h += '<h2 class="sec">' + esc(t('aUpcoming')) + '</h2><div class="list">' + later.map(visitCard).join('') + '</div>';
+    $('visits').innerHTML = h;
+  }
+  function visitCard(v) {
+    var p = profiles[v.slug] || {}, url = '../c/?b=' + encodeURIComponent(v.slug);
+    var head = '<div class="head"><div class="logo">' + logoHtml(p) + '</div><div><span class="kind">' + esc(t(v.type === 'tk' ? 'aTicket' : 'aBooking')) + '</span><b class="nm">' + esc(VQ.bizName(p)) + '</b></div></div>';
+    if (v.type === 'tk') {
+      return '<a class="visit' + (v.turn ? ' turn' : '') + '" href="' + url + '" style="--b:' + esc(brandOf(p)) + '">' + head +
+        '<div class="vbig"><strong>' + esc(v.tk) + '</strong><span>' + esc(v.turn ? t('aTurnSub') : (v.ahead ? t('aAhead', { n: v.ahead }) : t('aNext'))) + '</span></div>' +
+        (v.turn ? '<span class="pill">' + esc(t('aTurn')) + '</span>' : '') + '</a>';
+    }
+    var day = v.d === VQ.dayKey() ? '' : B.fmtDay(v.d, { weekday: 'short', day: 'numeric', month: 'short' }) + ' · ';
+    return '<a class="visit" href="' + url + '" style="--b:' + esc(brandOf(p)) + '">' + head +
+      '<div class="vbig"><strong>' + esc(B.fmtClock(v.s)) + '</strong><span>' + esc(day) + esc(v.svc || '') + (v.tm ? ' · ' + esc(t('aWith', { name: v.tm })) : '') + '</span></div>' +
+      '<span class="pill">' + esc(t(v.st === 'arr' ? 'aArrived' : 'aConfirmed')) + (v.code ? ' · ' + esc(v.code) : '') + '</span></a>';
+  }
+
+  /* ---------- tabs ---------- */
+  function go(name) {
+    tab = name;
+    ['explore', 'visits', 'saved'].forEach(function (n) { $('p-' + n).hidden = n !== name; });
+    [].forEach.call(document.querySelectorAll('.tab'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
+    $('search-box').hidden = name !== 'explore';
+    $('title').textContent = name === 'explore' ? 'VQ' : t(name === 'visits' ? 'aVisits' : 'aSaved');
+    if (name === 'saved') renderSaved();
+    if (name === 'visits') startVisits();
+    try { history.replaceState(null, '', '#' + name); } catch (e) {}
+    scrollTo(0, 0);
+  }
+  document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) go(b.getAttribute('data-tab')); });
+  document.addEventListener('click', function (e) {
+    var h = e.target.closest('[data-heart]');
+    if (h) {
+      e.preventDefault();
+      var s = h.getAttribute('data-heart'), a = favs(), i = a.indexOf(s);
+      if (i >= 0) a.splice(i, 1); else a.push(s);
+      setFavs(a); renderPlaces(); if (tab === 'saved') renderSaved();
+      return;
+    }
+    if (e.target.closest('[data-goexplore]')) go('explore');
+    if (e.target.closest('#retry')) loadPlaces();
+  });
+  $('chips').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cat]');
+    if (b) { cat = b.getAttribute('data-cat'); chips(); renderPlaces(); return; }
+    if (e.target.closest('[data-near]')) {
+      near = !near; chips();
+      if (near && !here && navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function (pos) { here = { lat: pos.coords.latitude, lng: pos.coords.longitude }; renderPlaces(); },
+          function () { renderPlaces(); }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
+      }
+      renderPlaces();
+    }
+  });
+  $('chips').addEventListener('change', function (e) { if (e.target.id === 'city') { city = e.target.value; renderPlaces(); } });
+  $('q').addEventListener('input', renderPlaces);
+
+  /* scan a VQ poster QR with the camera (only inside the iPhone app) */
+  if (native && window.VQScan) {
+    $('scan').hidden = false;
+    $('scan').addEventListener('click', function () {
+      window.VQScan().then(function (text) {
+        var m = String(text || '').match(/[?&]b=([a-z0-9-]+)/i);
+        if (m) location.href = '../c/?b=' + m[1] + (String(text).match(/[?&]t=([A-Za-z0-9-]+)/) ? '&t=' + RegExp.$1 : '');
+      }).catch(function () {});
+    });
+  }
+
+  VQ.setLang(VQ.getLang());
+  VQ.bindLangButtons();
+  function texts() {
+    $('q').setAttribute('placeholder', t('aSearch'));
+    $('scan').setAttribute('aria-label', L() === 'ar' ? 'امسح الرمز' : 'Scan QR');
+    if (places.length) { chips(); renderPlaces(); renderSaved(); }
+    renderVisits();
+    go(tab);
+  }
+  VQ.onLang(texts);
+  loadPlaces();
+  startVisits();
+  go(/^#(visits|saved)$/.test(location.hash) ? location.hash.slice(1) : (myKeys() && Object.keys(myKeys().tk).length ? 'visits' : 'explore'));
+  texts();
+  setInterval(function () { if (places.length && tab === 'explore') renderPlaces(); }, 60000);
+})();
+</script>
+</body>
+</html>

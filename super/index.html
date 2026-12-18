@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/vq.css?v=20261218a">
+<link rel="stylesheet" href="../assets/vq.css?v=20261218b">
 <style>
   :root { --brand: #111111; --accent: #F08A24; }
   .create-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; }
@@ -100,8 +100,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-auth-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0/firebase-database-compat.min.js"></script>
-<script src="../assets/vq.js?v=20261218a"></script>
-<script src="../assets/vq-demo.js?v=20261218a"></script>
+<script src="../assets/vq.js?v=20261218b"></script>
+<script src="../assets/vq-demo.js?v=20261218b"></script>
 <script>
 (function () {
   'use strict';
@@ -201,13 +201,15 @@
     var cities = '<option value="">—</option>' + Object.keys(VQ.CITIES).map(function (k) { return '<option value="' + k + '"' + (k === d.city ? ' selected' : '') + '>' + esc(VQ.CITIES[k][L]) + '</option>'; }).join('');
     return '<div class="dir-line"><label class="dir-on"><input type="checkbox" data-dir' + (d.on ? ' checked' : '') + '> <span>' + esc(t('bDir')) + '</span></label>' +
       '<label class="contact-in"><span>' + esc(t('bDirCat')) + '</span><select data-dircat>' + cats + '</select></label>' +
-      '<label class="contact-in"><span>' + esc(t('bDirCity')) + '</span><select data-dircity>' + cities + '</select></label></div>';
+      '<label class="contact-in"><span>' + esc(t('bDirCity')) + '</span><select data-dircity>' + cities + '</select></label>' +
+      '<label class="contact-in" title="' + esc(t('bDirLlHelp')) + '"><span>' + esc(t('bDirLl')) + '</span><input type="text" dir="ltr" inputmode="decimal" data-dirll maxlength="40" placeholder="32.8872, 13.1913" value="' + esc(d.ll || '') + '"></label></div>';
   }
   function saveDir(row) {
     var slug = row.getAttribute('data-slug'), on = row.querySelector('[data-dir]').checked;
     var cat = row.querySelector('[data-dircat]').value, city = row.querySelector('[data-dircity]').value;
+    var llm = row.querySelector('[data-dirll]').value.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/), ll = llm ? (+llm[1]).toFixed(5) + ',' + (+llm[2]).toFixed(5) : null;
     if (on && !city) { row.querySelector('[data-dir]').checked = false; VQ.toast(t('bDirNeedCity'), true); return; }
-    db.ref('dir/' + slug).set({ on: on, cat: cat, city: city || null, t: Date.now() })
+    db.ref('dir/' + slug).set({ on: on, cat: cat, city: city || null, ll: ll, t: Date.now() })
       .then(function () { VQ.toast(t('saved')); }).catch(fail);
   }
 
@@ -346,7 +348,7 @@
       db.ref().update(gu).then(function () { VQ.toast(t('saved')); }).catch(fail);
       return;
     }
-    if (e.target.matches('[data-dir], [data-dircat], [data-dircity]')) { saveDir(e.target.closest('.biz-row')); return; }
+    if (e.target.matches('[data-dir], [data-dircat], [data-dircity], [data-dirll]')) { saveDir(e.target.closest('.biz-row')); return; }
     if (e.target.matches('[data-contact]')) {
       var sl = e.target.closest('.biz-row').getAttribute('data-slug');
       db.ref('index/' + sl + '/contact').set(e.target.value.trim() || null).then(function () { VQ.toast(t('saved')); }).catch(fail);
